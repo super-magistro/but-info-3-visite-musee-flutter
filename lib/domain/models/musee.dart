@@ -1,0 +1,77 @@
+// ignore_for_file: avoid_dynamic_calls
+import 'package:equatable/equatable.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:visite_musee/domain/models/contenu_langue.dart';
+import 'package:visite_musee/domain/models/decoupe.dart';
+import 'package:visite_musee/domain/models/salle.dart';
+
+class Musee extends Equatable {
+  const Musee({
+    required this.nom,
+    required this.logo,
+    required this.imageDemarrage,
+    required this.decoupes,
+    required this.salles,
+    required this.contenuFr,
+    required this.imageVisiteLibre,
+    required this.creditsPhoto,
+    required this.versionPublication,
+    required this.urlAvatar,
+    required this.nomAvatar,
+  });
+
+  factory Musee.fromJSON(final Map<String, dynamic> json) {
+    try {
+      dotenv.env['COULEUR_MUSEE'] = json['metadonnees']['couleurMusee'] as String;
+      return Musee(
+        versionPublication: json['version'] as String,
+        nom: json['metadonnees']['nomMusee'] as String,
+        logo: json['metadonnees']['logo'] as String,
+        imageDemarrage: json['metadonnees']['imageDemarrage'] as String,
+        decoupes: List<Map<String, dynamic>>.from(
+          json['contenu']['decoupes'] as Iterable<dynamic>,
+        ).map(Decoupe.fromJSON).toList(),
+        salles: List<Map<String, dynamic>>.from(
+          json['contenu']['salles'] as Iterable<dynamic>,
+        ).map(Salle.fromJSON).toList(),
+        contenuFr: ContenuLangue.fromJSON(
+          json['contenu']['Fr'] as Map<String, dynamic>,
+        ),
+        imageVisiteLibre:
+            (json['metadonnees']['imageVisiteLibre'] ?? '').split('/').last,
+        creditsPhoto: json['metadonnees']['creditsPhotographiques'] as String,
+        urlAvatar: (json['metadonnees']['urlAvatar']  ?? '').split('/').last,
+        nomAvatar: json['metadonnees']['nomAvatar'] as String,
+      );
+    } on Exception catch (_) {
+      throw Exception('Impossible de créer un objet Musee à partir du JSON');
+    }
+  }
+
+  final String nom;
+  final String logo;
+  final String imageDemarrage;
+  final List<Decoupe> decoupes;
+  final List<Salle> salles;
+  final ContenuLangue contenuFr;
+  final String imageVisiteLibre;
+  final String versionPublication;
+  final String creditsPhoto;
+  final String urlAvatar;
+  final String nomAvatar;
+
+  @override
+  List<Object?> get props => <Object?>[
+        nom,
+        logo,
+        imageDemarrage,
+        decoupes,
+        salles,
+        contenuFr,
+        imageVisiteLibre,
+        versionPublication,
+        creditsPhoto,
+        urlAvatar,
+        nomAvatar,
+      ];
+}

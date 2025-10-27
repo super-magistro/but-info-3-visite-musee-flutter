@@ -1,0 +1,118 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:get_it/get_it.dart';
+import 'package:provider/single_child_widget.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:visite_musee/domain/repository/actualite_repository.dart';
+import 'package:visite_musee/domain/repository/oeuvre_repository.dart';
+import 'package:visite_musee/domain/repository/parcours_repository.dart';
+import 'package:visite_musee/domain/repository/publication_repository.dart';
+import 'package:visite_musee/presentation/cubit/actualite/actualite_cubit.dart';
+import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
+import 'package:visite_musee/presentation/cubit/audioAnecdote/audio_anecdote_cubit.dart';
+import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
+import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
+import 'package:visite_musee/presentation/cubit/scanMusee/scan_cubit.dart';
+import 'package:visite_musee/routes/app_router.dart';
+import 'package:visite_musee/utils/connectivity_interface.dart';
+import 'package:visite_musee/utils/connectivity_plus_manager.dart';
+import 'package:visite_musee/utils/custom_navigation_observer.dart';
+import 'package:visite_musee/utils/file_system.dart';
+import 'package:visite_musee/utils/file_system_interface.dart';
+import 'package:visite_musee/utils/local_storage_interface.dart';
+import 'package:visite_musee/utils/shared_preference_manager.dart';
+
+final GetIt getIt = GetIt.instance;
+
+Future<void> setUpRepositoryCubit() async {
+  getIt
+    ..registerSingleton<PublicationRepository>(PublicationRepository())
+    ..registerSingleton<OeuvreRepository>(OeuvreRepository())
+    ..registerSingleton<PublicationCubit>(
+      PublicationCubit(
+        getIt<PublicationRepository>(),
+        null,
+      ),
+    )
+    ..registerSingleton<LocalStorageInterface>(
+      SharedPreferenceManager(
+        prefs: await SharedPreferences.getInstance(),
+      ),
+    )
+    ..registerSingleton<FileSystemInterface>(
+      FileSystem(),
+    )
+    ..registerSingleton<ScanCubit>(
+      ScanCubit(oeuvre: null, repository: getIt<OeuvreRepository>()),
+    )
+    ..registerSingleton<ConnectivityInterface>(ConnectivityPlusManager());
+}
+
+Future<void> main() async {
+  await dotenv.load();
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
+  await SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.manual,
+    overlays: <SystemUiOverlay>[],
+  );
+  await setUpRepositoryCubit();
+
+  runApp(
+    MultiBlocProvider(
+      providers: <SingleChildWidget>[
+        BlocProvider<AppCubit>(
+          create: (final BuildContext context) => AppCubit(),
+        ),
+        BlocProvider<ParcoursCubit>(
+          create: (final BuildContext context) => ParcoursCubit(
+            parcoursRepository: ParcoursRepository(),
+          ),
+        ),
+        BlocProvider<ActualiteCubit>(
+          create: (final BuildContext context) => ActualiteCubit(
+            ActualiteRepository(),
+          ),
+        ),
+        BlocProvider<AudioAnecdoteCubit>(
+          create: (final BuildContext context) => AudioAnecdoteCubit(),
+        ),
+      ],
+      child: VisiteMusee(),
+    ),
+  );
+}
+
+class VisiteMusee extends StatelessWidget {
+  VisiteMusee({super.key});
+
+  final AppRouter _appRouter = AppRouter();
+
+  @override
+  Widget build(final BuildContext context) => ResponsiveSizer(
+    builder: (final BuildContext context,final Orientation orientation, final ScreenType screenType) => MaterialApp(
+            onGenerateRoute: _appRouter.onGenerate,
+            initialRoute: '/page_accueil',
+            debugShowCheckedModeBanner: false,
+            darkTheme: ThemeData.dark(),
+            navigatorObservers: <NavigatorObserver>[CustomNavigatorObserver()],
+            themeMode: ThemeMode.dark,
+            builder: (final BuildContext context, final Widget? child) =>
+                MediaQuery(
+              data:
+                  MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
+              child: child!,
+            ),
+          ),
+  );
+}

@@ -1,0 +1,214 @@
+import 'dart:math';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:visite_musee/domain/models/musee.dart';
+import 'package:visite_musee/domain/models/oeuvre.dart';
+import 'package:visite_musee/domain/models/oeuvre_parcours.dart';
+import 'package:visite_musee/domain/models/oeuvre_personnalisee.dart';
+import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/repository/parcours_repository.dart';
+import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_action.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_espacement.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
+
+class ParcoursCubit extends Cubit<ParcoursState> {
+  final ParcoursRepository parcoursRepository;
+
+  ParcoursCubit({required this.parcoursRepository})
+      : super(const ParcoursInitial());
+
+  void lancerParcours(final String idParcours, final Musee musee) {
+    final Parcours parcoursChoisi =
+        parcoursRepository.recupererOeuvresParcours(idParcours, musee)!;
+    final Map<int, bool> oeuvresVues = <int, bool>{};
+
+    // Toute les oeuvres sont non visitées
+    for (final OeuvreParcours oeuvre in parcoursChoisi.oeuvres) {
+      oeuvresVues[oeuvre.position] = false;
+    }
+
+    emit(
+      ParcoursEnCoursState(parcoursChoisi, 0, const <Widget>[], oeuvresVues),
+    );
+  }
+
+  Future<void> continuerParcours(
+    final String? idOeuvre,
+    final BuildContext context,
+  ) async {
+    if (state is! ParcoursEnCoursState) {
+      return;
+    }
+
+    final ParcoursEnCoursState parcoursEnCoursState =
+        state as ParcoursEnCoursState;
+
+    final int index = parcoursEnCoursState.parcours.oeuvres.indexOf(
+      parcoursEnCoursState.parcours.oeuvres.firstWhere(
+        (final OeuvreParcours oeuvreParcours) =>
+            oeuvreParcours.oeuvreId == idOeuvre,
+      ),
+    );
+
+    // On se positionne sur l'oeuvre actuelle afin de pouvoir continuer le parcours à partir de l'oeuvre suivante
+    // Utile dans le cas où l'utilisateur saute une oeuvre grace a la grille dans le panneau "AU PROGRAMME"
+    allerOeuvrePrecise(index);
+    allerOeuvreSuivante();
+    await Navigator.pushNamedAndRemoveUntil(
+      context,
+      '/page_oeuvre_conversation',
+      (final Route<dynamic> route) => false,
+    );
+  }
+
+  void allerOeuvreSuivante() {
+    if (state is! ParcoursEnCoursState) {
+      return;
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+
+    emit(
+      parcoursState.copierAvec(
+        oeuvreActuelle: parcoursState.oeuvreActuelle + 1,
+      ),
+    );
+  }
+
+  void allerOeuvrePrecise(final int position) {
+    if (state is! ParcoursEnCoursState) {
+      return;
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+
+    emit(
+      parcoursState.copierAvec(
+        oeuvreActuelle: position,
+      ),
+    );
+  }
+
+  void validerOeuvreVue(final int position) {
+    if (state is! ParcoursEnCoursState) {
+      return;
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+
+    parcoursState.oeuvresVues[position] = true;
+    emit(
+      parcoursState.copierAvec(
+        oeuvresVues: parcoursState.oeuvresVues,
+      ),
+    );
+  }
+
+  void reinitialiserParcours() {
+    emit(const ParcoursInitial());
+  }
+
+  ConversationElementTexteMessage _randomMessage(final String oeuvreName) {
+    final Random random = Random();
+    final int randomNumber = random.nextInt(3);
+    String randomTexte = '';
+
+    switch (randomNumber) {
+      case 0:
+        randomTexte = 'Tu dois maintenant trouver **';
+      case 1:
+        randomTexte = 'Maintenant, il faut trouver : **';
+      case 2:
+        randomTexte = 'Passons à la suite, **';
+    }
+    return ConversationElementTexteMessage(
+      temporisation: 0,
+      '${randomTexte + oeuvreName}**',
+    );
+  }
+
+  void toggleFaireClignoterBoutonScan() {
+    final bool estPremiereOeuvre = state.oeuvreActuelle == 0;
+
+    if (!estPremiereOeuvre) {
+      return;
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+    final bool nouveauEtat = !parcoursState.faireClignoterBoutonScan;
+
+    if (parcoursState.faireClignoterBoutonScan != nouveauEtat) {
+      emit(
+        parcoursState.copierAvec(
+          faireClignoterBoutonScan: nouveauEtat,
+          scanDejaActive: true,
+        ),
+      );
+    }
+  }
+
+  List<ElementDeConversation> getConversation() {
+    if (state is! ParcoursEnCoursState) {
+      return <ElementDeConversation>[];
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+
+    final Oeuvre? oeuvre =
+        parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle].oeuvre;
+
+    final OeuvrePersonnalisee oeuvrePersonalisee = parcoursState
+        .parcours.oeuvres[parcoursState.oeuvreActuelle].personnalisation;
+
+    if (oeuvre == null) {
+      return <ElementDeConversation>[];
+    }
+
+    return <ElementDeConversation>[
+      if (parcoursState.oeuvreActuelle == 0)
+        ConversationElementTexteMessage(
+          temporisation: 0,
+          'Bonjour à toi et bienvenue sur le parcours **${parcoursState.parcours.titre}**',
+        ),
+      if (parcoursState.oeuvreActuelle == 0)
+        ConversationElementTexteMessage(
+          'Pour commencer tu vas devoir trouver **${parcoursState.parcours.oeuvres[0].oeuvre!.nom}**',
+        ),
+      if (parcoursState.oeuvreActuelle != 0)
+        _randomMessage(
+          oeuvre.nom,
+        ),
+      ConversationElementImageMessage(
+        oeuvre.imagePrincipale.nom,
+        imageDeBase: oeuvre.imageDeBase.nom,
+        auteur: oeuvre.imageDeBase.auteur,
+        legende: oeuvre.imageDeBase.legende,
+      ),
+      if (oeuvrePersonalisee.localisation != null)
+        ConversationElementTexteMessage(
+          oeuvrePersonalisee.localisation == ''
+              ? "Trouve l'oeuvre dans le musée !"
+              : oeuvrePersonalisee.localisation!,
+        )
+      else
+        const ConversationElementTexteMessage(
+          "Trouve l'oeuvre dans le musée !",
+        ),
+      if (oeuvrePersonalisee.imageLocalisation != null)
+        ConversationElementImageMessage(oeuvrePersonalisee.imageLocalisation!),
+      const ConversationElementTexteMessage(
+        "Une fois que tu as trouvé scanne le QR Code _ pour avoir plus d'infos !",
+      ),
+      if (!parcoursState.scanDejaActive)
+        ConversationElementAction(
+          action: toggleFaireClignoterBoutonScan,
+        ),
+      ConversationElementEspacement(hauteur: 40.sp),
+    ];
+  }
+}

@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:visite_musee/main.dart';
+import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
+import 'package:visite_musee/presentation/cubit/app/app_state.dart';
+import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
+import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
+import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
+import 'package:visite_musee/presentation/styles/couleurs.dart';
+import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
+import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
+
+class PageOeuvreConversation extends StatefulWidget {
+  const PageOeuvreConversation({super.key});
+
+  @override
+  State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
+}
+
+class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
+  late ConversationCubit conversation;
+  void Function()? onPanelClose;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final ParcoursCubit parcoursCubit = BlocProvider.of<ParcoursCubit>(context);
+    final AppCubit appCubit = BlocProvider.of<AppCubit>(context);
+
+    final bool premiereOeuvrePasse =
+        BlocProvider.of<ParcoursCubit>(context).state.oeuvreActuelle! >= 1;
+    final bool tutoAuProgrammeActif =
+        premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
+
+    const List<ElementDeConversation> conversationTutoAuProgramme =
+        <ElementDeConversation>[
+      ConversationElementTexteMessage(
+        'As-tu vu le bouton **Au Programme** en bas de ton écran ?',
+        temporisation: 0,
+      ),
+      ConversationElementTexteMessage(
+        'Appuie sur la flèche pour l’ouvrir avant que l’on reprenne notre parcours !',
+        estUnELementBloquant: true,
+      ),
+    ];
+
+    final List<ElementDeConversation> elementsAAfficher =
+        <ElementDeConversation>[
+      ...(tutoAuProgrammeActif
+          ? conversationTutoAuProgramme
+          : <ElementDeConversation>[]),
+      ...parcoursCubit.getConversation(),
+      // ConversationElementEspacement(hauteur: 20.sp),
+    ];
+
+    conversation = ConversationCubit(
+      theme: ConversationTheme.SOMBRE,
+      elementsAAfficher: elementsAAfficher,
+      avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
+    );
+
+    appCubit.stream.listen((final AppState appState) {
+      if (appState.tutoAuProgrammeFini && mounted) {
+        setState(() {
+          onPanelClose = () {
+            conversation..attendreProchainMessage()
+            ..forcerProchainMessage();
+            setState(() {
+              onPanelClose = null;
+            });
+          };
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+  }
+
+  @override
+  Widget build(final BuildContext context) => BarreDuBasParcours(
+        onPanelClose: onPanelClose,
+        body: Scaffold(
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(
+              (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
+            ),
+            child: const BarreDuHautParcours(),
+          ),
+          backgroundColor: AppCouleurs.noir,
+          body: SingleChildScrollView(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                Container(
+                  height: 100.h,
+                  padding: EdgeInsets.only(
+                    bottom: 40.sp,
+                  ),
+                  child: Conversation(
+                    conversationCubit: conversation,
+                    scrollable: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+}

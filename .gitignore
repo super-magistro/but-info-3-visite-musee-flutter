@@ -1,0 +1,67 @@
+
+./fastlane/report.xml
+./linux/
+./macos/
+./windows/
+
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+.atom/
+.buildlog/
+.history
+.svn/
+/gems/
+*.mocks.dart
+# IntelliJ related
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+#.vscode/
+
+# Flutter/Dart/Pub related
+**/doc/api/
+**/ios/Flutter/.last_build_id
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+/build/
+/vendor/
+/public/
+.env
+
+# Pour le gitlab-runner
+/builds/
+
+
+# Web related
+lib/generated_plugin_registrant.dart
+lib/generated_plugin_cmake
+
+# Symbolication related
+app.*.symbols
+
+# Obfuscation related
+app.*.map.json
+
+# Android Studio will place build artifacts here
+/android/app/debug
+/android/app/profile
+/android/app/release
+/fastlane/report.xml
+/fastlane/README.md
+/report.xml
+/fastlane/metadata/fr-FR/release_notes.txt
+
+**api-key-playstore.json
