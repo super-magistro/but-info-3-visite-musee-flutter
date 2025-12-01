@@ -1,4 +1,6 @@
 
+pubspec.lock
+ios/Podfile.lock
 ./fastlane/report.xml
 ./linux/
 ./macos/
