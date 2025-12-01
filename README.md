@@ -1,4 +1,7 @@
-# Visite Musée
+# Avoir le template de commit
+```
+git config commit.template .gitmessage.txt
+```
 
 ## Initialisation du projet
 

@@ -1,0 +1,16 @@
+# <type>(<scope>): <description>
+# ------------------------------------------------------------
+# Types : feat | fix | docs | style | test | ci | chore | revert
+# Scope : (optional) refers to a module, a screen, a package, etc.
+# Description : short sentence to introduce the change
+#
+# Body (optional) : explains why and how the change was made.
+# Need to pass a line before writing the body !
+#
+# Footer (optional) : complementary information (issues, breaking changes).
+# - "Closes #<id>" to refer to an issue within issue board## Exemple :
+# feat(auth): added authentification page for simple user
+#
+# Improves security by adding an authentification page for anyone wanting to connect (simple user)
+#
+# Closes #42
