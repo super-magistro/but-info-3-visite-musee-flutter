@@ -31,6 +31,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   void Function()? onPanelClose;
   /* clefs pour le tutoriel hihih */
   final GlobalKey exitKey = GlobalKey();
+  final GlobalKey scanKey = GlobalKey();
 
   @override
   void initState() {
@@ -88,9 +89,11 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
     /* lancement du tuto quand tout est build (je sais pas ce que je fais)*/
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Tutoriel.show(context: context, listeTarget: {
-        exitKey: "Appuyez ici pour quitter le parcours",
-      });
+      if (premiereOeuvrePasse == false) {
+        Tutoriel.show(context: context, listeTarget: {
+          exitKey: "Appuyez ici pour quitter le parcours",
+        });
+      }
     });
   }
 
