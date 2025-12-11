@@ -5,21 +5,27 @@ import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
+import 'package:visite_musee/presentation/styles/polices.dart';
+import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/molecules/carte_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/carte_parcours_detaillee.dart';
 import 'package:visite_musee/routes/app_router.dart';
+
+import '../../../domain/models/parcours_scenarise.dart';
 
 class SectionParcoursPageAccueilTelephone extends StatelessWidget {
   const SectionParcoursPageAccueilTelephone({
     required this.parcoursMoment,
     required this.parcours,
     required this.musee,
+    this.parcoursScenarises,
     super.key,
   });
 
   final Parcours parcoursMoment;
   final List<Parcours> parcours;
   final Musee musee;
+  final List<ParcoursScenarise>? parcoursScenarises;
 
   @override
   Widget build(final BuildContext context) {
@@ -33,6 +39,29 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
 
     return Column(
       children: <Widget>[
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final widthPerButton = (constraints.maxWidth / 2) - 2;
+
+            return ToggleButtons(
+              constraints: BoxConstraints.expand(
+                width: widthPerButton,
+              ),
+              borderWidth: 1,
+              borderColor: AppCouleurs.principale,
+              borderRadius: BorderRadius.circular(50.0),
+              children: <Widget>[
+                Texte(contenu: 'Classiques', taille: AppPolices.titre3),
+                Texte(contenu: 'Avec énigme', taille: AppPolices.titre3),
+              ],
+              isSelected: 0 == 0 ? <bool>[true, false] : <bool>[false, true],
+              onPressed: (int index) {},
+            );
+          },
+        ),
+        SizedBox(
+          height: AppEspacements.espacementGrille,
+        ),
         Align(
           alignment: Alignment.topLeft,
           child: CarteParcoursDetaillee(
@@ -57,12 +86,10 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
         GridView.builder(
           itemCount: parcoursGrilleMobile.length,
           shrinkWrap: true,
-          // Permet de fixer la grille dans la page
           physics: const NeverScrollableScrollPhysics(),
-          // Permet de fixer la grille dans la page
           itemBuilder: (final BuildContext context, final int index) {
             if (parcoursGrilleMobile[index].id == parcoursMoment.id) {
-              return Container(); // Exclure le parcours du moment
+              return Container();
             } else {
               return CarteParcours(
                 callback: () async {

@@ -1,0 +1,15 @@
+{
+  "parcours": [
+    {
+      "id": 1,
+      "titre": "Enquête au Muséum",
+      "descriptionCourte": "Aide Zarafa à retrouver Wilson !",
+      "image": 0,
+      "tags": [
+        "mini",
+        "test"
+      ],
+      "premiereEtape": null
+    }
+  ]
+}
