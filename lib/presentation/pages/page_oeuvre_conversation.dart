@@ -15,8 +15,12 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
+import '../utils/tutoriel.dart';
+
 class PageOeuvreConversation extends StatefulWidget {
-  const PageOeuvreConversation({super.key});
+  const PageOeuvreConversation({
+    super.key,
+  });
 
   @override
   State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
@@ -25,6 +29,8 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
+  /* clefs pour le tutoriel hihih */
+  final GlobalKey exitKey = GlobalKey();
 
   @override
   void initState() {
@@ -69,14 +75,22 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
       if (appState.tutoAuProgrammeFini && mounted) {
         setState(() {
           onPanelClose = () {
-            conversation..attendreProchainMessage()
-            ..forcerProchainMessage();
+            conversation
+              ..attendreProchainMessage()
+              ..forcerProchainMessage();
             setState(() {
               onPanelClose = null;
             });
           };
         });
       }
+    });
+
+    /* lancement du tuto quand tout est build (je sais pas ce que je fais)*/
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Tutoriel.show(context: context, listeTarget: {
+        exitKey: "Appuyez ici pour quitter le parcours",
+      });
     });
   }
 
@@ -93,7 +107,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
             preferredSize: Size.fromHeight(
               (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
             ),
-            child: const BarreDuHautParcours(),
+            child: BarreDuHautParcours(exitKey: exitKey),
           ),
           backgroundColor: AppCouleurs.noir,
           body: SingleChildScrollView(
