@@ -90,8 +90,11 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     /* lancement du tuto quand tout est build (je sais pas ce que je fais)*/
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (premiereOeuvrePasse == false) {
-        Tutoriel.show(context: context, listeTarget: {
-          exitKey: "Appuyez ici pour quitter le parcours",
+        Future.delayed(const Duration(milliseconds: 300), () {
+          Tutoriel.show(context: context, listeTarget: {
+            exitKey: "Appuyez ici pour quitter le parcours",
+            scanKey: "Amusez vous à scanner les QR codes que vous trouverez",
+          });
         });
       }
     });
@@ -104,6 +107,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) => BarreDuBasParcours(
+        scanKey: scanKey,
         onPanelClose: onPanelClose,
         body: Scaffold(
           appBar: PreferredSize(

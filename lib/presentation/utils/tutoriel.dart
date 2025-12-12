@@ -1,3 +1,5 @@
+import 'dart:developer' as developer;
+
 import 'package:flutter/material.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
@@ -7,33 +9,57 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
  */
 
 class Tutoriel {
-  /* builder auquel il faut passer les targets pour chaque tuto*/
+  /* builder -> you juste have to give him the targets for each tutoriel bb boy*/
   static TutorialCoachMark buildTutoriel({
     required BuildContext context,
     required List<TargetFocus> targets,
     double opacity = 0.9,
   }) {
     return TutorialCoachMark(
-      targets: targets,
-      pulseEnable: true,
-      colorShadow: Colors.black,
-      opacityShadow: opacity,
-    );
+        targets: targets,
+        pulseEnable: true,
+        colorShadow: Colors.black,
+        opacityShadow: opacity,
+        alignSkip: Alignment.bottomCenter,
+        textSkip: "Passer le tutoriel");
   }
 
-  /* lance le tuto, execute le builder, il faut juste lui passer un ptit context*/
+  /* lauches the tuto, executes the builder, just need to give it some context*/
   static void show({
     required BuildContext context,
     required Map<GlobalKey, String> listeTarget,
   }) {
+    /* liste ou on va mettre les target(étape) du tuto*/
     final List<TargetFocus> targets = [];
+    final double screenHeight = MediaQuery.of(context).size.height;
+
     listeTarget.forEach((key, text) {
-      targets
-          .add(TargetFocus(identify: key.toString(), keyTarget: key, contents: [
-        TargetContent(
-          child: Text(text),
-        ),
-      ]));
+      /* log pour mes petits tests */
+      developer.log("nouveau target");
+      developer.log(key.toString() + " " + text);
+
+      /* we get the position of the element that is currently in focus*/
+      final RenderBox box = key.currentContext!.findRenderObject() as RenderBox;
+      final Offset position = box.localToGlobal(Offset.zero);
+
+      /* we verify if te element is high or not (no drugs) tu adjust the position of the text*/
+      /* we do this because if we don't the text is always above it and then you can't see it if the element is high on the page*/
+      final ContentAlign align = position.dy < screenHeight / 2
+          /*the element is high so we put the text bellow and vice versa */
+          ? ContentAlign.bottom
+          : ContentAlign.top;
+
+      /* creation ofTargetFocus for every step of the tutoriel*/
+      targets.add(TargetFocus(
+          identify: key.toString(),
+          keyTarget: key,
+          enableOverlayTab: true,
+          contents: [
+            TargetContent(
+              align: align,
+              child: Text(text),
+            ),
+          ]));
     });
 
     buildTutoriel(context: (context), targets: targets).show(context: context);
