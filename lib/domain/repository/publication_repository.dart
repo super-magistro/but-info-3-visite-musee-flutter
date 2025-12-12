@@ -15,7 +15,11 @@ class PublicationRepository {
   }
 
   Future<Musee> trouverPublication() async {
-    final String jsonString = await rootBundle.loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
-    return Musee.fromJSON(jsonDecode(jsonString) as Map<String, dynamic>);
+    final String jsonString = await rootBundle
+        .loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
+    final String jsonScenariseString = await rootBundle
+        .loadString('assets/data/parcours-scenarises/parcours-scenarises.json');
+    return Musee.fromJSON(jsonDecode(jsonString) as Map<String, dynamic>,
+        jsonDecode(jsonScenariseString) as Map<String, dynamic>);
   }
 }
