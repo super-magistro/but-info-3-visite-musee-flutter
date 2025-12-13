@@ -35,7 +35,7 @@ class Response extends StatelessWidget {
         // Coins arrondis pour la bordure
         borderRadius: BorderRadius.circular(15.0),
       ),
-      
+
       // Le ClipRRect permet d'arrondir les coins de l'image elle-même.
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10.0), // Rayon plus petit que le conteneur
