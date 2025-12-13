@@ -9,6 +9,7 @@ import 'package:visite_musee/presentation/widgets/organismes/bandeau_explication
 import 'package:visite_musee/presentation/widgets/organismes/bienvenue_musee.dart';
 import 'package:visite_musee/presentation/widgets/organismes/grille_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/menu_bas.dart';
+import 'package:visite_musee/presentation/widgets/atomes/reponse.dart';
 
 class PageAccueil extends StatefulWidget {
   const PageAccueil({
@@ -57,6 +58,8 @@ class _PageAccueilState extends State<PageAccueil> {
                           BandeauExplicationVisiteLibre(
                             imageVisiteLibre: widget.musee.imageVisiteLibre,
                           ),
+                          const VerticalSpace(),
+                          Response(imageUrl: 'assets/data/images/0b992a24c22a642789d307bc7c3ca705.png', borderColor: Colors.red),
                           const VerticalSpace(),
                           GrilleParcours(
                             parcours: widget.musee.contenuFr.parcours,
