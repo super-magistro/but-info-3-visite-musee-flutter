@@ -9,7 +9,8 @@ variables:
 sonar-analysis:
   stage: sonar
   image: cirrusci/flutter:latest
-  
+  tags:
+    - docker
   before_script:
     - apt-get update -yqq 
     - apt-get install -y openjdk-17-jdk
