@@ -9,7 +9,7 @@ build-sonar:
   stage: build-sonar
   tags:
     - docker
-  image: cirrusci/flutter:latest
+  image: ghcr.io/circuslabs/flutter-and-android:latest
   before_script:
     - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -o sonar-scanner.zip
 
