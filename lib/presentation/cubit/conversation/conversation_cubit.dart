@@ -163,4 +163,25 @@ class ConversationCubit extends Cubit<ConversationState> {
     );
     state.unElementEstEnCoursDAffichage=true;
   }
+
+  // À ajouter dans ConversationCubit
+  void remplacerDernierMessage(final ElementDeConversation nouvelElement) {
+    _suprimmerChargement();
+
+    // 1. Crée le nouveau widget à partir du nouvel élément de données
+    final ElementDeConversationWidget nouveauWidget = nouvelElement.getWidget(theme: theme);
+
+    // 2. Supprime l'ancien widget de la liste visible
+    final List<ElementDeConversationWidget> nouvelleListeWidgets =
+    List<ElementDeConversationWidget>.from(state.elementsVisibles)
+      ..removeLast();
+
+    // 3. Ajoute le nouveau widget (mis à jour)
+    nouvelleListeWidgets.add(nouveauWidget);
+
+    // 4. Emet le nouvel état
+    emit(state.copierAvec(elementsVisibles: nouvelleListeWidgets));
+
+    // L'état bloquant/en cours n'est pas touché car on est juste en train de rafraîchir la vue.
+  }
 }
