@@ -16,10 +16,10 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
+import '../widgets/organismes/pop-up_flou.dart';
+
 class PageOeuvreConversation extends StatefulWidget {
-  const PageOeuvreConversation({
-    super.key,
-  });
+  const PageOeuvreConversation({super.key});
 
   @override
   State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
@@ -31,6 +31,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   /* keys for the tutoriel */
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
+  bool isPopUpActive = false;
 
   @override
   void initState() {
@@ -71,13 +72,24 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
 
+    if (!premiereOeuvrePasse) {
+      conversation.stream.listen((final dynamic state) {
+        if (state.elementsAAfficher.length == state.elementsVisibles.length &&
+            !isPopUpActive &&
+            mounted) {
+          setState(() {
+            isPopUpActive = true;
+          });
+        }
+      });
+    }
+
     appCubit.stream.listen((final AppState appState) {
       if (appState.tutoAuProgrammeFini && mounted) {
         setState(() {
           onPanelClose = () {
-            conversation
-              ..attendreProchainMessage()
-              ..forcerProchainMessage();
+            conversation..attendreProchainMessage()
+            ..forcerProchainMessage();
             setState(() {
               onPanelClose = null;
             });
@@ -105,7 +117,19 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   }
 
   @override
-  Widget build(final BuildContext context) => BarreDuBasParcours(
+  Widget build(final BuildContext context) {
+    return PopUp(
+      onTap: () {
+        if (isPopUpActive) {
+          setState(() {
+            isPopUpActive = false;
+          });
+        }
+      },
+      alertActive: isPopUpActive,
+      nomImage: 'zarafa_introduction_enquête.png',
+      texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
+      body: BarreDuBasParcours(
         scanKey: scanKey,
         onPanelClose: onPanelClose,
         body: Scaffold(
@@ -134,5 +158,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
