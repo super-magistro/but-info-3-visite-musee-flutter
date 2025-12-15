@@ -6,7 +6,7 @@ variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar" 
   GIT_DEPTH: "0"
 
-build-sonar:
+sonar-analysis:
   stage: sonar
   image: cirrusci/flutter:latest
   tags:
@@ -22,12 +22,12 @@ build-sonar:
     - mv sonar-scanner-4.8.0.2856-linux $SONAR_SCANNER_HOME
     - export PATH="$PATH:$SONAR_SCANNER_HOME/bin"
     
-    - flutter channel stable
+    - flutter doctor -v 
     - flutter upgrade --force
-    - flutter --version 
+    - flutter --version
     
     - flutter pub get 
-    
+
     - sonar-scanner --version 
   
   script:
