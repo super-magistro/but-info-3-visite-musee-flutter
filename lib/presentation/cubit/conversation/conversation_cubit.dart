@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+// Assurez-vous que ces chemins d'accès sont corrects dans votre projet
 import 'package:visite_musee/presentation/cubit/conversation/conversation_state.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
@@ -13,8 +14,8 @@ class ConversationCubit extends Cubit<ConversationState> {
     required this.avatarParDefaut,
     this.estUneListeImbriquee = false,
   }) : super(
-          ConversationState(elementsAAfficher: elementsAAfficher),
-        ) {
+    ConversationState(elementsAAfficher: elementsAAfficher),
+  ) {
     attendreProchainMessage();
   }
 
@@ -24,17 +25,18 @@ class ConversationCubit extends Cubit<ConversationState> {
   bool estUneListeImbriquee;
 
   void attendreProchainMessage() {
-    if (state.elementsAAfficher.isNotEmpty) {
+    if (state.elementsAAfficher.isNotEmpty && state.nombreElementDejaVues < state.elementsAAfficher.length) {
       state.unElementEstEnCoursDAffichage = true;
       final ElementDeConversation element =
-          state.elementsAAfficher[state.nombreElementDejaVues];
-
+      state.elementsAAfficher[state.nombreElementDejaVues];
+      print('CUBIT: Tente d\'afficher l\'index ${state.nombreElementDejaVues}. Élément: ${element.runtimeType}');
+      // Gère la temporisation avant l'affichage du message
       if (element.temporisation != 0) {
         _timer = Timer(
             Duration(milliseconds: (element.temporisation * (1 / 3)).toInt()),
-            () {
-          _afficherAttente(element);
-        });
+                () {
+              _afficherAttente(element);
+            });
       } else {
         _afficherMessage(element);
       }
@@ -56,7 +58,7 @@ class ConversationCubit extends Cubit<ConversationState> {
     }
     _timer?.cancel();
     _timer = null;
-    state.unElementEstEnCoursDAffichage=false;
+    state.unElementEstEnCoursDAffichage = false;
   }
 
   void _afficherMessage(final ElementDeConversation element) {
@@ -69,11 +71,43 @@ class ConversationCubit extends Cubit<ConversationState> {
     _ajouterMessageDansLeState(element.getWidget(theme: theme));
     state.nombreElementDejaVues++;
 
-    if (!element.estUnELementBloquant &&
-        state.elementsAAfficher.length > state.nombreElementDejaVues) {
+    print('CUBIT: Affiché ${element.runtimeType}. Est bloquant: ${element.estUnELementBloquant}. Nouveaux index vus: ${state.nombreElementDejaVues}');
+
+    // LOGIQUE DE BLOCAGE
+    if (element.estUnELementBloquant) {
+      state.unElementEstEnCoursDAffichage = false;
+      print('CUBIT: BLOCAGE ACTIF. En attente d\'interaction.');
+
+    } else if (state.elementsAAfficher.length > state.nombreElementDejaVues) {
+      attendreProchainMessage();
+    } else {
+      state.unElementEstEnCoursDAffichage = false;
+    }
+  }
+
+  // --- NOUVELLES MÉTHODES POUR L'AJOUT DYNAMIQUE DE MESSAGES (SOLUTION À L'ÉNIGME) ---
+
+  void ajouterElement(final ElementDeConversation element) {
+    ajouterElements([element]);
+  }
+
+  void ajouterElements(final List<ElementDeConversation> elements) {
+    // 1. Crée une nouvelle liste en ajoutant les nouveaux éléments à la file d'attente
+    final List<ElementDeConversation> nouvelleListeAAfficher =
+    List<ElementDeConversation>.from(state.elementsAAfficher)
+      ..addAll(elements);
+
+    // 2. Met à jour l'état avec la nouvelle file d'attente
+    emit(state.copierAvec(elementsAAfficher: nouvelleListeAAfficher));
+
+    // 3. Si le Cubit n'était pas en cours d'affichage mais qu'il y a des messages en attente,
+    // on relance le processus. Ceci gère le déblocage après l'énigme.
+    if (!state.unElementEstEnCoursDAffichage && state.elementsAAfficher.length > state.nombreElementDejaVues) {
       attendreProchainMessage();
     }
   }
+
+  // --- Méthodes existantes ---
 
   void passerMessages(final int nombre) {
     state.nombreElementDejaVues += nombre;
@@ -91,8 +125,9 @@ class ConversationCubit extends Cubit<ConversationState> {
 
   void _ajouterMessageDansLeState(final ElementDeConversationWidget element) {
     final List<ElementDeConversationWidget> nouvelleListe =
-        List<ElementDeConversationWidget>.from(state.elementsVisibles)
-          ..add(element);
+    List<ElementDeConversationWidget>.from(state.elementsVisibles)
+      ..add(element);
+    print('CUBIT: Widget ${element.runtimeType} ÉMIS dans elementsVisibles.');
     emit(state.copierAvec(elementsVisibles: nouvelleListe));
   }
 
@@ -111,8 +146,8 @@ class ConversationCubit extends Cubit<ConversationState> {
     emit(
       state.copierAvec(
         elementsVisibles:
-            List<ElementDeConversationWidget>.from(state.elementsVisibles)
-              ..removeLast(),
+        List<ElementDeConversationWidget>.from(state.elementsVisibles)
+          ..removeLast(),
         listeAvatars: List<String?>.from(state.listeAvatars)..removeLast(),
       ),
     );
