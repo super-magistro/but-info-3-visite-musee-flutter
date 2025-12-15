@@ -20,8 +20,22 @@ class Tutoriel {
         pulseEnable: true,
         colorShadow: Colors.black,
         opacityShadow: opacity,
-        alignSkip: Alignment.bottomCenter,
-        textSkip: "Passer le tutoriel");
+        alignSkip: Alignment.bottomLeft,
+        skipWidget: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          margin: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            border: BoxBorder.all(width: 2.0, color: const Color(0xFFFFFFFF)),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            'Passer le tutoriel',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+            ),
+          ),
+        ));
   }
 
   /* lauches the tuto, executes the builder, just need to give it some context*/
