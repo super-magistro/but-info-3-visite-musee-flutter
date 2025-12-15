@@ -7,14 +7,13 @@ import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
-import 'package:visite_musee/presentation/styles/polices.dart';
-import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/molecules/carte_parcours.dart';
 import 'package:visite_musee/routes/app_router.dart';
 
 import '../../../domain/models/parcours_scenarise.dart';
 import '../../cubit/parcoursScenarise/parcoursScenarise_state.dart';
 import '../organismes/carte_parcours_detaillee.dart';
+import '../organismes/toggle_types_parcours.dart';
 
 class SectionParcoursPageAccueilTelephone extends StatelessWidget {
   const SectionParcoursPageAccueilTelephone({
@@ -44,35 +43,9 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
       return Column(
         children: <Widget>[
           if (parcoursScenarises!.isNotEmpty)
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final widthPerButton = (constraints.maxWidth / 2) - 2;
-                return ToggleButtons(
-                  constraints: BoxConstraints.expand(
-                    width: widthPerButton,
-                  ),
-                  borderWidth: 1,
-                  borderColor: AppCouleurs.principale,
-                  borderRadius: BorderRadius.circular(50.0),
-                  children: <Widget>[
-                    Texte(contenu: 'Classiques', taille: AppPolices.titre3),
-                    Texte(contenu: 'Avec énigme', taille: AppPolices.titre3),
-                  ],
-                  isSelected: [
-                    !state.isParcoursScenariseSelected,
-                    state.isParcoursScenariseSelected,
-                  ],
-                  onPressed: (int index) {
-                    index == 0
-                        ? context
-                            .read<ParcoursScenariseCubit>()
-                            .selectParcoursScenarises(false)
-                        : context
-                            .read<ParcoursScenariseCubit>()
-                            .selectParcoursScenarises(true);
-                  },
-                );
-              },
+            ToggleTypesParcours(
+              isParcoursScenarisesSelected: state.isParcoursScenariseSelected,
+              isDeviceTablet: false,
             ),
           SizedBox(
             height: AppEspacements.espacementGrille,

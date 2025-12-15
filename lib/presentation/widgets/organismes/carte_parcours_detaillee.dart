@@ -108,23 +108,33 @@ class CarteParcoursDetaillee extends StatelessWidget {
                       ),
                       Spacer(),
                       if (isParcoursScenarise)
-                        Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: <Widget>[
-                              ...tags
-                                  .map((t) => Padding(
-                                        padding:
-                                            const EdgeInsets.only(right: 8.0),
-                                        child: Flexible(
-                                          flex: 10,
-                                          child: Tag(
-                                            nom: t,
-                                          ),
-                                        ),
-                                      ))
-                                  .toList(),
-                              Spacer(),
-                            ]),
+                        if (isParcoursScenarise)
+                          SizedBox(
+                            width: double.infinity,
+                            child: Text.rich(
+                              TextSpan(
+                                children: tags.map((t) {
+                                  return WidgetSpan(
+                                    alignment: PlaceholderAlignment.middle,
+                                    child: Padding(
+                                      padding:
+                                          const EdgeInsets.only(right: 8.0),
+                                      child: Tag(
+                                        nom: t,
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                height: 1.2,
+                              ),
+                            ),
+                          ),
                       SizedBox(height: AppEspacements.petit),
                       DetailsParcours(
                         description: infos.description,
