@@ -11,6 +11,11 @@ build-sonar:
     - docker
   image: ghcr.io/circuslabs/flutter-and-android:latest
   before_script:
+    - apt-get update -yqq 
+    - apt-get install -y openjdk-17-jdk
+    - update-alternatives --set java /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+    
+
     - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -o sonar-scanner.zip
 
     - ls -l
