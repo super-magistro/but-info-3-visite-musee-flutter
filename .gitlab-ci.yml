@@ -9,7 +9,7 @@ build-sonar:
   stage: build-sonar
   image: cirrusci/flutter:latest
   before_script:
-    - curl -L https://github.com/SonarSource/sonar-scanner-cli/releases/download/4.8.0.2856/sonar-scanner-4.8.0.2856-linux.zip -o sonar-scanner.zip
+    - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -o sonar-scanner.zip
 
     - ls -l
 
