@@ -6,21 +6,32 @@ variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar" 
   GIT_DEPTH: "0"
 
-sonar-analysis:
+build-sonar:
   stage: sonar
   image: cirrusci/flutter:latest
-  tags:
-    - docker
+  
   before_script:
+    # 1. Installation de Java 17
     - apt-get update -yqq 
     - apt-get install -y openjdk-17-jdk
     - update-alternatives --set java /usr/lib/jvm/java-17-openjdk-amd64/bin/java
     - java -version 
+    
+    # 2. Installation du SonarQube Scanner
     - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -o sonar-scanner.zip
     - unzip sonar-scanner.zip
     - mv sonar-scanner-4.8.0.2856-linux $SONAR_SCANNER_HOME
     - export PATH="$PATH:$SONAR_SCANNER_HOME/bin"
+    
+    # 3. MISE À JOUR CRITIQUE DE FLUTTER/DART (Ajouté ici)
+    - flutter channel stable
+    - flutter upgrade --force
+    - flutter --version # Vérifie la nouvelle version Dart/Flutter
+    
+    # 4. Récupération des dépendances (fonctionnera maintenant avec la nouvelle version Dart)
     - flutter pub get 
+    
+    # 5. Vérification finale du Scanner
     - sonar-scanner --version 
   
   script:
