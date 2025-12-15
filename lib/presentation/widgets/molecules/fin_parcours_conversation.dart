@@ -206,44 +206,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         temporisation: 500,
       ),
 
-      // ÉLÉMENT BLOQUANT : La grille de réponses
-      ConversationElementResponsesList(
-        suspectsData: suspectsData,
-        selectedSuspectId: _selectedSuspectId,
-        eliminatedSuspectsIds: _eliminatedSuspectsIds,
-        temporisation: 0,
-        estUnELementBloquant: true, // 🚨 CRUCIAL : Stoppe le Cubit
-
-        // 💡 LOGIQUE D'INTERACTION
-        onSuspectSelected: (suspectId) {
-          setState(() {
-
-            // 1. Gérer la sélection/désélection normale
-            if (_selectedSuspectId == suspectId) {
-              _selectedSuspectId = null;
-            } else {
-              _selectedSuspectId = suspectId;
-            }
-
-            // Si le suspect cliqué n'est PAS le bon et n'est PAS déjà éliminé
-            if (suspectId != _correctSuspectId && !_eliminatedSuspectsIds.contains(suspectId)) {
-              // Ajouter à la liste des éliminés
-              _eliminatedSuspectsIds.add(suspectId);
-              _selectedSuspectId = null; // Désélectionne pour la nouvelle tentative
-            }
-
-            // 🎯 Gérer la réponse CORRECTE et le déblocage de la conversation
-            else if (suspectId == _correctSuspectId && !_quizResolu) {
-              _quizResolu = true; // Empêche l'appel multiple
-              _selectedSuspectId = suspectId; // S'assure que le bon est sélectionné
-
-              // 🚨 DÉCLENCHEMENT DE LA SUITE
-              _ajouterElementsFinaux();
-            }
-          });
-
-        },
-      ),
+    // Utiliser la méthode de construction pour obtenir la version à jour de l'élément
+    _buildQuizElement(),
     ]; // Fin de la liste initiale
 
     // 🚨 3. RETRAIT DE LA LOGIQUE DE SUITE DE L'INITSTATE.
@@ -252,6 +216,50 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       theme: ConversationTheme.SOMBRE,
       elementsAAfficher: elementsAAfficher,
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',);
+  }
+
+  // À ajouter à la classe _FinParcoursConversationState
+  ConversationElementResponsesList _buildQuizElement() {
+    return ConversationElementResponsesList(
+      suspectsData: suspectsData,
+      selectedSuspectId: _selectedSuspectId,
+      eliminatedSuspectsIds: _eliminatedSuspectsIds,
+      temporisation: 0,
+      estUnELementBloquant: true,
+
+      onSuspectSelected: (suspectId) {
+        setState(() {
+          // Gérer la sélection/désélection normale
+          if (_selectedSuspectId == suspectId) {
+            _selectedSuspectId = null;
+          } else {
+            _selectedSuspectId = suspectId;
+          }
+
+          // Si le suspect cliqué n'est PAS le bon et n'est PAS déjà éliminé
+          if (suspectId != _correctSuspectId && !_eliminatedSuspectsIds.contains(suspectId)) {
+            _eliminatedSuspectsIds.add(suspectId);
+            _selectedSuspectId = null; // Désélectionne
+          }
+
+          // Si la conversation n'est PAS encore résolue, on met à jour la vue de la grille
+          if (!_quizResolu) {
+            // 🚨 IMPORTANT : Crée une nouvelle instance de l'élément de quiz avec les variables d'état mises à jour
+            final ElementDeConversation elementMisAJour = _buildQuizElement();
+
+            // 🚨 DEMANDE AU CUBIT DE REMPLACER LE DERNIER ÉLÉMENT AFFICHÉ (la grille)
+            conversation.remplacerDernierMessage(elementMisAJour);
+          }
+
+          // 3. Gérer la réponse CORRECTE
+          if (suspectId == _correctSuspectId && !_quizResolu) {
+            _quizResolu = true;
+            _selectedSuspectId = suspectId;
+            _ajouterElementsFinaux();
+          }
+        });
+      },
+    );
   }
 
 
