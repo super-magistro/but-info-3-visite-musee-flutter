@@ -23,8 +23,11 @@ class Musee extends Equatable {
     this.contenuScenarise,
   });
 
-  factory Musee.fromJSON(final Map<String, dynamic> json,
-      [final Map<String, dynamic>? jsonScenarise]) {
+  factory Musee.fromJSON(
+    final Map<String, dynamic> json, [
+    final Map<String, dynamic>? jsonScenarise,
+    final Map<String, dynamic>? jsonScenariseImage,
+  ]) {
     try {
       dotenv.env['COULEUR_MUSEE'] =
           json['metadonnees']['couleurMusee'] as String;
@@ -48,7 +51,10 @@ class Musee extends Equatable {
         urlAvatar: (json['metadonnees']['urlAvatar'] ?? '').split('/').last,
         nomAvatar: json['metadonnees']['nomAvatar'] as String,
         contenuScenarise: jsonScenarise != null
-            ? ContenuScenarise.fromJSON(jsonScenarise)
+            ? ContenuScenarise.fromJSON(
+                jsonScenarise,
+                jsonScenariseImage ?? {},
+              )
             : null,
       );
     } on Exception catch (_) {

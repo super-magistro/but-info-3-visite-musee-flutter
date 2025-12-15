@@ -61,6 +61,7 @@ class GrilleParcours extends StatelessWidget {
             parcoursMoment: parcoursMoment,
             parcours: parcours,
             musee: musee,
+            parcoursScenarises: parcoursScenarises,
           )
         else
           SectionParcoursPageAccueilTelephone(
