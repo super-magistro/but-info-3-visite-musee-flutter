@@ -29,7 +29,7 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
-  /* clefs pour le tutoriel hihih */
+  /* keys for the tutoriel */
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
 
@@ -87,7 +87,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
       }
     });
 
-    /* lancement du tuto quand tout est build (je sais pas ce que je fais)*/
+    /* launches the tutoriel when everything is built  */
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (premiereOeuvrePasse == false) {
         Future.delayed(const Duration(milliseconds: 300), () {

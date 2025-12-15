@@ -9,7 +9,7 @@ import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
  */
 
 class Tutoriel {
-  /* builder -> you juste have to give him the targets for each tutoriel bb boy*/
+  /* builder -> you juste have to give him the targets for each tutoriel */
   static TutorialCoachMark buildTutoriel({
     required BuildContext context,
     required List<TargetFocus> targets,
@@ -38,17 +38,17 @@ class Tutoriel {
         ));
   }
 
-  /* lauches the tuto, executes the builder, just need to give it some context*/
+  /* launches the tuto, executes the builder, just need to give it some context*/
   static void show({
     required BuildContext context,
     required Map<GlobalKey, String> listeTarget,
   }) {
-    /* liste ou on va mettre les target(étape) du tuto*/
+    /* liste where we are going to put the steps (tergets) of the tutoriel*/
     final List<TargetFocus> targets = [];
     final double screenHeight = MediaQuery.of(context).size.height;
 
     listeTarget.forEach((key, text) {
-      /* log pour mes petits tests */
+      /* log for the tests */
       developer.log("nouveau target");
       developer.log(key.toString() + " " + text);
 
