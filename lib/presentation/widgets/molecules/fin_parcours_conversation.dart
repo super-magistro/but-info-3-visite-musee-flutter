@@ -113,7 +113,10 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
   // NOUVELLES VARIABLES D'ÉTAT
   final String _correctSuspectId = 'orangutan';
-  bool _quizResolu = false; // Drapeau pour s'assurer que la suite n'est ajoutée qu'une fois
+  bool _quizResolu = false;
+
+  int _errorCount = 0;
+  final int _maxErrors = 3;// Drapeau pour s'assurer que la suite n'est ajoutée qu'une fois
 
   final List<Map<String, dynamic>> suspectsData = [
     {
@@ -142,20 +145,50 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
     },
   ];
 
+  void _ajouterElementsDefaite() {
+    final List<ElementDeConversation> elementsDeDefaite = [];
+
+    // Message de défaite
+    elementsDeDefaite.add(
+      const ConversationElementTexteMessage(
+        "Oups ! Tu as épuisé tes 3 tentatives. L'orang-outan était le coupable. Pas de panique, l'important est de continuer l'aventure !",
+      ),
+    );
+
+    // Message de fin de parcours (Texte original que vous aviez)
+    elementsDeDefaite.add(
+      const ConversationElementTexteMessage(
+        "Même sans avoir trouvé le coupable, le parcours est terminé. J'espère que tu as apprécié cette visite.",
+      ),
+    );
+
+    // Ajoutez la suggestion de parcours et les boutons (logique réutilisée)
+    _ajouterSuggestionEtBoutons(elementsDeDefaite);
+
+    // 🚨 Débloque et relance la conversation
+    conversation.ajouterElements(elementsDeDefaite);
+  }
+
   // 🚨 1. MÉTHODE POUR AJOUTER LA SUITE DE LA CONVERSATION
   void _ajouterElementsFinaux() {
-    final List<ElementDeConversation> elementsASuggestionner = [];
+    final List<ElementDeConversation> elementsDeVictoire = [];
 
-    // Message de confirmation/félicitations pour l'énigme
-    elementsASuggestionner.add(
+    // Message de confirmation/félicitations pour l'énigme (VICTOIRE)
+    elementsDeVictoire.add(
       const ConversationElementTexteMessage(
         "Absolument ! L'orang-outan est notre coupable. Bien joué ! Tu as résolu l'énigme !",
       ),
     );
 
-    // Logique du parcours suggéré
+    _ajouterSuggestionEtBoutons(elementsDeVictoire);
+
+    // Débloque et relance la conversation
+    conversation.ajouterElements(elementsDeVictoire);
+  }
+
+  void _ajouterSuggestionEtBoutons(List<ElementDeConversation> elements) {
     if (widget.parcoursSuggere != null) {
-      elementsASuggestionner.addAll(<ElementDeConversation>[
+      elements.addAll(<ElementDeConversation>[
         ConversationElementTexteMessage(
           "Cependant, je te suggère d'aller jeter un œil au parcours **${widget.parcoursSuggere?.titre}**.",
         ),
@@ -174,8 +207,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       ]);
     }
 
-    // Ajout des boutons et de l'espacement
-    elementsASuggestionner
+    elements
       ..add(
         ConversationElementMultiBouton(
           estUnELementBloquant: false,
@@ -185,9 +217,6 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         ),
       )
       ..add(ConversationElementEspacement(hauteur: 20.sp));
-
-    // 🚨 Débloque et relance la conversation en ajoutant les messages au Cubit
-    conversation.ajouterElements(elementsASuggestionner);
   }
 
   @override
@@ -218,7 +247,6 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',);
   }
 
-  // À ajouter à la classe _FinParcoursConversationState
   ConversationElementResponsesList _buildQuizElement() {
     return ConversationElementResponsesList(
       suspectsData: suspectsData,
@@ -228,7 +256,11 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       estUnELementBloquant: true,
 
       onSuspectSelected: (suspectId) {
+        // 🚨 On ne traite plus les clics si le quiz est déjà résolu (victoire ou défaite)
+        if (_quizResolu) return;
+
         setState(() {
+
           // Gérer la sélection/désélection normale
           if (_selectedSuspectId == suspectId) {
             _selectedSuspectId = null;
@@ -236,26 +268,36 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
             _selectedSuspectId = suspectId;
           }
 
+          // --- LOGIQUE D'ERREUR ---
           // Si le suspect cliqué n'est PAS le bon et n'est PAS déjà éliminé
           if (suspectId != _correctSuspectId && !_eliminatedSuspectsIds.contains(suspectId)) {
+
             _eliminatedSuspectsIds.add(suspectId);
             _selectedSuspectId = null; // Désélectionne
+
+            // 🚨 INCÉMENTATION DU COMPTEUR
+            _errorCount++;
+
+            // 🚨 VÉRIFIE SI LE JOUEUR A ÉCHOUÉ (3 erreurs)
+            if (_errorCount >= _maxErrors) {
+              final ElementDeConversation elementMisAJour = _buildQuizElement();
+              conversation.remplacerDernierMessage(elementMisAJour);
+              _quizResolu = true; // Fin de l'énigme
+              _ajouterElementsDefaite();
+            }
           }
 
-          // Si la conversation n'est PAS encore résolue, on met à jour la vue de la grille
-          if (!_quizResolu) {
-            // 🚨 IMPORTANT : Crée une nouvelle instance de l'élément de quiz avec les variables d'état mises à jour
-            final ElementDeConversation elementMisAJour = _buildQuizElement();
-
-            // 🚨 DEMANDE AU CUBIT DE REMPLACER LE DERNIER ÉLÉMENT AFFICHÉ (la grille)
-            conversation.remplacerDernierMessage(elementMisAJour);
-          }
-
-          // 3. Gérer la réponse CORRECTE
-          if (suspectId == _correctSuspectId && !_quizResolu) {
+          // --- LOGIQUE DE SUCCÈS ---
+          else if (suspectId == _correctSuspectId && !_quizResolu) {
             _quizResolu = true;
             _selectedSuspectId = suspectId;
             _ajouterElementsFinaux();
+          }
+
+          // 🚨 Si le quiz n'est pas résolu (ni victoire, ni défaite), on rafraîchit la vue
+          if (!_quizResolu) {
+            final ElementDeConversation elementMisAJour = _buildQuizElement();
+            conversation.remplacerDernierMessage(elementMisAJour);
           }
         });
       },
