@@ -159,4 +159,21 @@ class AppPolices {
     color: AppCouleurs.noir,
     letterSpacing: 0,
   );
+
+  static final TextStyle EventZarafa = GoogleFonts.poppins(
+    fontSize: 22.sp,
+    fontWeight: FontWeight.w500,
+    decoration: TextDecoration.none,
+    color: AppCouleurs.principale,
+  );
+
+  static final TextStyle EventZarafaStroke = GoogleFonts.poppins(
+    fontSize: 22.sp,
+    fontWeight: FontWeight.w500,
+    decoration: TextDecoration.none,
+    foreground: Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..color = AppCouleurs.blanc,
+  );
 }

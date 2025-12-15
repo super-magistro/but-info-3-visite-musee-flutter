@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -15,6 +17,8 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
+import '../widgets/organismes/pop-up_flou.dart';
+
 class PageOeuvreConversation extends StatefulWidget {
   const PageOeuvreConversation({super.key});
 
@@ -25,6 +29,7 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
+  bool isPopUpActive = false;
 
   @override
   void initState() {
@@ -33,8 +38,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     final ParcoursCubit parcoursCubit = BlocProvider.of<ParcoursCubit>(context);
     final AppCubit appCubit = BlocProvider.of<AppCubit>(context);
 
-    final bool premiereOeuvrePasse =
-        BlocProvider.of<ParcoursCubit>(context).state.oeuvreActuelle! >= 1;
+    final bool premiereOeuvrePasse = parcoursCubit.state.oeuvreActuelle! >= 1;
     final bool tutoAuProgrammeActif =
         premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
 
@@ -56,7 +60,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
           ? conversationTutoAuProgramme
           : <ElementDeConversation>[]),
       ...parcoursCubit.getConversation(),
-      // ConversationElementEspacement(hauteur: 20.sp),
     ];
 
     conversation = ConversationCubit(
@@ -65,12 +68,25 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
 
+    if (!premiereOeuvrePasse) {
+      conversation.stream.listen((final dynamic state) {
+        if (state.elementsAAfficher.length == state.elementsVisibles.length &&
+            !isPopUpActive &&
+            mounted) {
+          setState(() {
+            isPopUpActive = true;
+          });
+        }
+      });
+    }
+
     appCubit.stream.listen((final AppState appState) {
       if (appState.tutoAuProgrammeFini && mounted) {
         setState(() {
           onPanelClose = () {
-            conversation..attendreProchainMessage()
-            ..forcerProchainMessage();
+            conversation
+              ..attendreProchainMessage()
+              ..forcerProchainMessage();
             setState(() {
               onPanelClose = null;
             });
@@ -82,11 +98,24 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   void dispose() {
+    conversation.close();
     super.dispose();
   }
 
   @override
-  Widget build(final BuildContext context) => BarreDuBasParcours(
+  Widget build(final BuildContext context) {
+    return PopUp(
+      onTap: () {
+        if (isPopUpActive) {
+          setState(() {
+            isPopUpActive = false;
+          });
+        }
+      },
+      alertActive: isPopUpActive,
+      nomImage: 'zarafa_introduction_enquête.png',
+      texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
+      body: BarreDuBasParcours(
         onPanelClose: onPanelClose,
         body: Scaffold(
           appBar: PreferredSize(
@@ -114,5 +143,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
             ),
           ),
         ),
-      );
+      ),
+    );
+  }
 }
