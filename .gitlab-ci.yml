@@ -9,7 +9,7 @@ build-sonar:
   stage: build-sonar
   tags:
     - docker
-  image: ghcr.io/circuslabs/flutter-and-android:latest
+  image: cirrusci/flutter:latest
   before_script:
     - apt-get update -yqq 
     - apt-get install -y openjdk-17-jdk
