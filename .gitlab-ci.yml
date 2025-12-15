@@ -2,7 +2,7 @@ stages:
   - build-sonar
 
 variables:
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar" 
+  SONAR_SCANNER_HOME: "${CI_PROJECT_DIR}/.sonar-scanner" 
   GIT_DEPTH: "0"
 
 build-sonar:
@@ -10,24 +10,27 @@ build-sonar:
   image: cirrusci/flutter:latest
   before_script:
     - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -o sonar-scanner.zip
-
-    - ls -l
-
-    - unzip sonar-scanner.zip
-    - mv sonar-scanner-4.8.0.2856-linux /opt/sonar-scanner
-
-    - export PATH=$PATH:/opt/sonar-scanner/bin
     
-    - sonar-scanner --version
+    - unzip sonar-scanner.zip
+    - mv sonar-scanner-4.8.0.2856-linux $SONAR_SCANNER_HOME 
+    
+    - export PATH="$PATH:$SONAR_SCANNER_HOME/bin" 
+    
+    - sonar-scanner --version 
     - flutter --version
+  
   script:
-    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+    - sonar-scanner \
+        -Dsonar.projectKey=visite-musee-y-21 \
+        -Dsonar.host.url="${SONAR_HOST_URL}" \
+        -Dsonar.token="${SONAR_TOKEN}"
+  
   cache:
     policy: pull-push
     key: "sonar-cache-$CI_COMMIT_REF_SLUG"
     paths:
-      - "${SONAR_USER_HOME}/cache"
-      - sonar-scanner/
+      - "${SONAR_SCANNER_HOME}" 
+  
   allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == 'dev'
