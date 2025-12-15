@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 /**
- * @brief logique du tutoriel pour les parcours + design
- * @
+ * @brief Logic of the tutriel and its design
  */
 
 class Tutoriel {
