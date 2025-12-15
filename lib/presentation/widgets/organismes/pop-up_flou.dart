@@ -28,45 +28,53 @@ class PopUp extends StatelessWidget {
     final double currentBlurValue = alertActive ? activeBlurValue : 0.0;
 
     return GestureDetector(
-        onTap: onTap,
-        child: Stack(
-          children: <Widget>[
-            ImageFiltered(
-                imageFilter: ImageFilter.blur(
-                  sigmaX: currentBlurValue,
-                  sigmaY: currentBlurValue,
-                ),
-                child: body),
-            if (alertActive)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: -10,
-                child: Image(
-                  image: AssetImage(
-                      'assets/parcours_scénarisés/illustration_zarafa/$nomImage'),
-                ),
+      onTap: onTap,
+      child: Stack(
+        children: <Widget>[
+          ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: currentBlurValue,
+              sigmaY: currentBlurValue,
+            ),
+            child: body
+          ),
+          if (alertActive)
+            Container(
+              color: Colors.transparent,
+            ),
+          if (alertActive)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: -10,
+              child: Image(
+                image: AssetImage(
+                    'assets/parcours_scénarisés/illustration_zarafa/$nomImage'),
               ),
-            if (alertActive)
-              Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 10,
-                  child: Stack(
-                      alignment: AlignmentGeometry.center,
-                      children: <Widget>[
-                        Texte(
-                          contenu: texteAlerte,
-                          alignement: TextAlign.center,
-                          taille: AppPolices.EventZarafaStroke,
-                        ),
-                        Texte(
-                          contenu: texteAlerte,
-                          alignement: TextAlign.center,
-                          taille: AppPolices.EventZarafa,
-                        ),
-                      ])),
-          ],
-        ));
+            ),
+          if (alertActive)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 10,
+              child: Stack(
+                alignment: AlignmentGeometry.center,
+                children: <Widget>[
+                  Texte(
+                    contenu: texteAlerte,
+                    alignement: TextAlign.center,
+                    taille: AppPolices.EventZarafaStroke,
+                  ),
+                  Texte(
+                    contenu: texteAlerte,
+                    alignement: TextAlign.center,
+                    taille: AppPolices.EventZarafa,
+                  ),
+                ]
+              )
+            ),
+        ],
+      )
+    );
   }
 }
