@@ -95,6 +95,8 @@ class CarteParcoursDetaillee extends StatelessWidget {
                                   nom: tags[0],
                                 ),
                               ),
+                            if (isParcoursScenarise)
+                              Flexible(flex: 2, child: Container()),
                             Flexible(
                               child: IndicateurNombreOeuvre(
                                 // On utilise les infos du ViewModel
