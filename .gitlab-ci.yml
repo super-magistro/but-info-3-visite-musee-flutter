@@ -2,32 +2,34 @@ stages:
   - build-sonar
 
 variables:
-  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
-  GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Définit l'emplacement du cache de la tâche d'analyse
+  GIT_DEPTH: "0"  # Récupère tous les branches du projet, nécessaire pour la tâche d'analyse
 
 build-sonar:
   stage: build-sonar
-  image:
-    name: sonarsource/sonar-scanner-cli:11
-    entrypoint: [ "" ]
+  image: cirrusci/flutter:latest  # Utilisation de l'image Docker contenant Flutter
   before_script:
-    # Install Flutter SDK
+    # Mise à jour des paquets et installation de SonarQube Scanner
     - apt-get update -y
-    - apt-get install -y curl unzip
-    - curl -L https://storage.googleapis.com/download.flutter.dev/flutter_linux_3.7.7-stable.tar.xz -o flutter.tar.xz
-    - tar -xvf flutter.tar.xz
-    - mv flutter /opt/flutter
-    - export PATH=$PATH:/opt/flutter/bin
-    # Ensure flutter is available
+    - apt-get install -y curl unzip openjdk-11-jre
+    # Téléchargement et installation de SonarQube Scanner
+    - curl -L https://github.com/SonarSource/sonar-scanner-cli/releases/download/4.8.0.2856/sonar-scanner-4.8.0.2856-linux.zip -o sonar-scanner.zip
+    - unzip sonar-scanner.zip
+    - mv sonar-scanner-4.8.0.2856-linux /opt/sonar-scanner
+    - export PATH=$PATH:/opt/sonar-scanner/bin
+    # Vérification de l'installation de SonarQube Scanner
+    - sonar-scanner --version
+    # Vérification de la version de Flutter
     - flutter --version
+  script:
+    # Lancer SonarQube Scanner
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
   cache:
     policy: pull-push
     key: "sonar-cache-$CI_COMMIT_REF_SLUG"
     paths:
       - "${SONAR_USER_HOME}/cache"
       - sonar-scanner/
-  script:
-    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
   allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == 'dev'
