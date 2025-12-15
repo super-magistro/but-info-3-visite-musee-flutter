@@ -97,10 +97,6 @@ class _PageAccueilState extends State<PageAccueil> {
                             musee: widget.musee,
                           ),
                           const VerticalSpace(),
-                          BandeauExplicationVisiteLibre(
-                            imageVisiteLibre: widget.musee.imageVisiteLibre,
-                          ),
-                          const VerticalSpace(),
                           ResponsesList(
                             suspectsData: suspectsData,
                             selectedSuspectId: _selectedSuspectId,
@@ -132,7 +128,12 @@ class _PageAccueilState extends State<PageAccueil> {
                               });
                             },
                           ),
-                            const VerticalSpace(),
+                          const VerticalSpace(),
+
+                          BandeauExplicationVisiteLibre(
+                            imageVisiteLibre: widget.musee.imageVisiteLibre,
+                          ),
+                          const VerticalSpace(),
                           GrilleParcours(
                             parcours: widget.musee.contenuFr.parcours,
                             parcoursMoment:
