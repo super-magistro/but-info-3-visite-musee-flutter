@@ -1,44 +1,32 @@
 import 'dart:convert';
-import 'dart:io';
 
+import 'package:flutter/services.dart'; // Nécessaire pour rootBundle
 import 'package:visite_musee/domain/models/image_depuis_scenario.dart';
-
-import '../../presentation/styles/variables.dart';
-import '../models/musee.dart';
 
 class ImageDepuisScenarioRepository {
   Future<ImageDepuisScenario> retrouverUneImageDepuisScenario(
-      final int i) async {
-    List<ImageDepuisScenario> listeImagesDepuisScenario;
+      final int idRecherche) async {
     try {
-      final publicationFile = File('${path}publication.json');
-      final String res = await publicationFile.readAsString();
-      final Map<String, dynamic> json = jsonDecode(res);
+      final String response = await rootBundle
+          .loadString('assets/data/parcours-scenarises/images.json');
+      final Map<String, dynamic> data =
+          jsonDecode(response) as Map<String, dynamic>;
+      final List<dynamic> imagesList = data['images'] as List<dynamic>;
 
-      final publicationFileScenarise =
-          File('assets/data/parcours-scenarises/parcours-scenarises.json');
-      final String resScenarise = await publicationFileScenarise.readAsString();
-      final Map<String, dynamic> jsonScenarise = jsonDecode(resScenarise);
+      final Map<String, dynamic> imageJson = imagesList.firstWhere(
+        (element) => element['id'] == idRecherche,
+        orElse: () => null,
+      );
 
-      final imageDepuisScenarioFile =
-          File('assets/data/parcours-scenarises/images.json');
-      final String resImages = await imageDepuisScenarioFile.readAsString();
-      final Map<String, dynamic> jsonImages = jsonDecode(resImages);
-
-      listeImagesDepuisScenario =
-          Musee.fromJSON(json, jsonScenarise, jsonImages)
-                  .contenuScenarise
-                  ?.images ??
-              [];
-
-      for (final ImageDepuisScenario element in listeImagesDepuisScenario) {
-        if (element.id == i) {
-          return element;
-        }
+      if (imageJson == null) {
+        throw Exception(
+            "Image avec l'id $idRecherche introuvable dans le JSON");
       }
-      throw Exception();
-    } on Exception {
-      throw Exception();
+
+      return ImageDepuisScenario.fromJSON(imageJson);
+    } catch (e) {
+      print("Erreur Repository Image: $e");
+      throw Exception("Impossible de charger l'image id: $idRecherche");
     }
   }
 }

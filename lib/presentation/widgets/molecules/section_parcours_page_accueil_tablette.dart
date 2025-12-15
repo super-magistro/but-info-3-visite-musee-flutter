@@ -34,8 +34,6 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    print(
-        'parcoursScenarises dans section_parcours_page_accueil_tablette: $parcoursScenarises');
     final List<Parcours> parcoursLaterauxTabletteClassiques = <Parcours>[];
     final List<Parcours> parcoursGrilleTabletteClassiques = <Parcours>[];
     final List<ParcoursScenarise> parcoursLaterauxTabletteScenarises =
@@ -130,6 +128,10 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                   infos: state.isParcoursScenariseSelected
                       ? InfosCarteParcours.fromScenarise(parcoursScenarises![0])
                       : InfosCarteParcours.fromParcours(parcoursMoment),
+                  tags: (state.isParcoursScenariseSelected
+                      ? parcoursScenarises![0].tags
+                      : ['Parcours du moment']),
+                  isParcoursScenarise: state.isParcoursScenariseSelected,
                 ),
               ),
               if (!state.isParcoursScenariseSelected)

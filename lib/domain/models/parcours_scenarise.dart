@@ -8,6 +8,7 @@ class ParcoursScenarise extends Equatable {
   final int image;
   final List<String> tags;
   final int premiereEtape;
+  final int duree;
 
   const ParcoursScenarise({
     required this.id,
@@ -17,6 +18,7 @@ class ParcoursScenarise extends Equatable {
     required this.image,
     required this.tags,
     required this.premiereEtape,
+    required this.duree,
   });
 
   factory ParcoursScenarise.fromJSON(final Map<String, dynamic> json) {
@@ -29,6 +31,7 @@ class ParcoursScenarise extends Equatable {
         image: json['image'] as int,
         tags: List<String>.from(json['tags'] as Iterable<dynamic>),
         premiereEtape: json['premiereEtape'] as int,
+        duree: json['duree'] as int,
       );
       return parcoursScenarise;
     } on Exception catch (_) {
@@ -45,5 +48,6 @@ class ParcoursScenarise extends Equatable {
         image,
         tags,
         premiereEtape,
+        duree,
       ];
 }

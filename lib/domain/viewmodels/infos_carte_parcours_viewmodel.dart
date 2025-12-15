@@ -10,15 +10,16 @@ class InfosCarteParcours {
   final Future<String> imagePath;
   final int nombreEtapesOuOeuvres;
   final String? duree;
+  final List<String> tags;
 
-  InfosCarteParcours({
-    required this.id,
-    required this.titre,
-    required this.description,
-    required this.imagePath,
-    required this.nombreEtapesOuOeuvres,
-    this.duree,
-  });
+  InfosCarteParcours(
+      {required this.id,
+      required this.titre,
+      required this.description,
+      required this.imagePath,
+      required this.nombreEtapesOuOeuvres,
+      this.duree,
+      this.tags = const <String>[]});
 
   factory InfosCarteParcours.fromParcours(Parcours p) {
     return InfosCarteParcours(
@@ -28,6 +29,7 @@ class InfosCarteParcours {
       imagePath: Future.value(p.image),
       nombreEtapesOuOeuvres: p.oeuvres.length,
       duree: p.duree.toString(),
+      tags: ['Parcours du moment'],
     );
   }
 
@@ -38,9 +40,11 @@ class InfosCarteParcours {
       description: p.descriptionCourte,
       imagePath: ImageDepuisScenarioRepository()
           .retrouverUneImageDepuisScenario(p.image)
-          .then((value) => value.url),
-      nombreEtapesOuOeuvres: 1,
+          .then((imageObjet) => imageObjet.url)
+          .catchError((_) => ""),
+      nombreEtapesOuOeuvres: p.duree,
       duree: null,
+      tags: p.tags,
     );
   }
 }

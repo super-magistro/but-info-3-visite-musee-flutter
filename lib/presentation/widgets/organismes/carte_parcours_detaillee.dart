@@ -15,13 +15,15 @@ class CarteParcoursDetaillee extends StatelessWidget {
     required this.couleurMusee,
     required this.onClick,
     super.key,
-    this.nomTag = 'Parcours du moment',
+    required this.tags,
+    required this.isParcoursScenarise,
   });
 
   final InfosCarteParcours infos;
-  final String nomTag;
+  final List<String> tags;
   final Color couleurMusee;
   final VoidCallback onClick;
+  final bool isParcoursScenarise;
 
   @override
   Widget build(final BuildContext context) => SizedBox(
@@ -37,7 +39,6 @@ class CarteParcoursDetaillee extends StatelessWidget {
             ),
             child: Stack(
               children: [
-                // 1. L'IMAGE EN FOND (Gérée par le FutureBuilder)
                 Positioned.fill(
                   child: ClipRRect(
                     borderRadius: AppDecoration.normalRadius,
@@ -45,12 +46,11 @@ class CarteParcoursDetaillee extends StatelessWidget {
                       future: infos.imagePath,
                       builder: (context, snapshot) {
                         if (snapshot.hasData && snapshot.data != null) {
-                          // Si l'image est chargée
                           return DecoratedBox(
                             decoration: BoxDecoration(
                               image: DecorationImage(
                                 image: ImageStockage(
-                                  snapshot.data!, // Le chemin string
+                                  snapshot.data!,
                                 ),
                                 fit: BoxFit.cover,
                                 colorFilter: ColorFilter.mode(
@@ -88,12 +88,13 @@ class CarteParcoursDetaillee extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Flexible(
-                              flex: 2,
-                              child: Tag(
-                                nom: nomTag,
+                            if (!isParcoursScenarise)
+                              Flexible(
+                                flex: 2,
+                                child: Tag(
+                                  nom: tags[0],
+                                ),
                               ),
-                            ),
                             Flexible(
                               child: IndicateurNombreOeuvre(
                                 // On utilise les infos du ViewModel
@@ -103,8 +104,27 @@ class CarteParcoursDetaillee extends StatelessWidget {
                           ],
                         ),
                       ),
+                      Spacer(),
+                      if (isParcoursScenarise)
+                        Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              ...tags
+                                  .map((t) => Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 8.0),
+                                        child: Flexible(
+                                          flex: 10,
+                                          child: Tag(
+                                            nom: t,
+                                          ),
+                                        ),
+                                      ))
+                                  .toList(),
+                              Spacer(),
+                            ]),
+                      SizedBox(height: AppEspacements.petit),
                       DetailsParcours(
-                        // On utilise les infos du ViewModel partout ici
                         description: infos.description,
                         nbMaxLigne: 3,
                         duree:
