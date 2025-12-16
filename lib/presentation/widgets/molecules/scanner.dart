@@ -195,21 +195,29 @@ class Scanner extends StatelessWidget {
                                             ? 3.w
                                             : 4.w,
                                       ),
-                                      SizedBox(height: 5.h),
-                                      BoutonActionConversation(
-                                        texte: "Passer l'étape",
-                                        onTap: () async => {
-                                          BlocProvider.of<ParcoursCubit>(context).allerOeuvreSuivante(),
-                                          await Navigator.pushNamedAndRemoveUntil(
-                                            context,
-                                            '/page_oeuvre_conversation',
-                                                (final Route<dynamic> route) => false,
-                                          ),
-                                        },
-                                        messageFontSize: Device.screenType == ScreenType.tablet
-                                            ? 3.w
-                                            : 4.w,
-                                      ),
+                                      if (parcoursState.oeuvreActuelle != parcoursState.parcours!.oeuvres.length-1)
+                                      ...[
+                                        SizedBox(height: 5.h),
+                                        BoutonActionConversation(
+                                          texte: "Passer l'étape",
+                                          onTap: () async =>
+                                          {
+                                            BlocProvider.of<ParcoursCubit>(
+                                                context).allerOeuvreSuivante(),
+                                            await Navigator
+                                                .pushNamedAndRemoveUntil(
+                                              context,
+                                              '/page_oeuvre_conversation',
+                                                  (final Route<
+                                                  dynamic> route) => false,
+                                            ),
+                                          },
+                                          messageFontSize: Device.screenType ==
+                                              ScreenType.tablet
+                                              ? 3.w
+                                              : 4.w,
+                                        )
+                                      ],
                                       SizedBox(height: 5.h),
                                       BoutonActionConversation(
                                         texte: "Annuler",
