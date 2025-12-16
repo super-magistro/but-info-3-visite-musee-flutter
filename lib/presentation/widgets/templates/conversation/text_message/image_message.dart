@@ -25,40 +25,44 @@ class ImageMessage extends ElementDeConversationWidget {
   final String? legende;
 
   @override
-  Widget build(final BuildContext context) => Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: <Widget>[
-          Align(
-            alignment: Alignment.centerLeft,
-            child: GestureDetector(
-              onTap: () async {
-                await showDialog<Widget>(
-                  context: context,
-                  barrierColor: AppCouleurs.noirFonce,
-                  builder: (final _) => ImagePleinEcran(
-                    nomImage: imageFocus ?? image,
-                    auteur: auteur,
-                    legende: legende,
-                  ),
-                );
-              },
-              child: Container(
-                constraints: BoxConstraints(minWidth: 40.w, maxWidth: 40.w),
-                height: 40.w,
-                width: 40.w,
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: ImageStockage(
-                      image,
-                    ),
-                    fit: BoxFit.cover,
-                  ),
-                  borderRadius:
-                      BorderRadius.circular(AppDecoration.messageRadiusValue),
+  Widget build(final BuildContext context) {
+    print("🛠️ DEBUG: Création du widget ImageMessage pour l'image: $image");
+    return Row(
+
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: <Widget>[
+        Align(
+          alignment: Alignment.centerLeft,
+          child: GestureDetector(
+            onTap: () async {
+              await showDialog<Widget>(
+                context: context,
+                barrierColor: AppCouleurs.noirFonce,
+                builder: (final _) => ImagePleinEcran(
+                  nomImage: imageFocus ?? image,
+                  auteur: auteur,
+                  legende: legende,
                 ),
+              );
+            },
+            child: Container(
+              constraints: BoxConstraints(minWidth: 40.w, maxWidth: 40.w),
+              height: 40.w,
+              width: 40.w,
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                  image: ImageStockage(
+                    image,
+                  ),
+                  fit: BoxFit.cover,
+                ),
+                borderRadius:
+                BorderRadius.circular(AppDecoration.messageRadiusValue),
               ),
             ),
           ),
-        ],
-      );
+        ),
+      ],
+    );
+  }
 }
