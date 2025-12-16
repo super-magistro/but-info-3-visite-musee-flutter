@@ -8,6 +8,7 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
+import 'package:visite_musee/presentation/widgets/organismes/alerte_zarafa.dart';
 import 'package:visite_musee/presentation/utils/tutoriel.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
@@ -15,8 +16,6 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/convers
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
-
-import '../widgets/organismes/pop-up_flou.dart';
 
 class PageOeuvreConversation extends StatefulWidget {
   const PageOeuvreConversation({super.key});
@@ -31,7 +30,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   /* keys for the tutoriel */
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
-  bool isPopUpActive = false;
+  bool isAlerteActive = false;
 
   @override
   void initState() {
@@ -40,8 +39,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     final ParcoursCubit parcoursCubit = BlocProvider.of<ParcoursCubit>(context);
     final AppCubit appCubit = BlocProvider.of<AppCubit>(context);
 
-    final bool premiereOeuvrePasse =
-        BlocProvider.of<ParcoursCubit>(context).state.oeuvreActuelle! >= 1;
+    final bool premiereOeuvrePasse = parcoursCubit.state.oeuvreActuelle! >= 1;
     final bool tutoAuProgrammeActif =
         premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
 
@@ -75,10 +73,10 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     if (!premiereOeuvrePasse) {
       conversation.stream.listen((final dynamic state) {
         if (state.elementsAAfficher.length == state.elementsVisibles.length &&
-            !isPopUpActive &&
+            !isAlerteActive &&
             mounted) {
           setState(() {
-            isPopUpActive = true;
+            isAlerteActive = true;
           });
         }
       });
@@ -88,8 +86,9 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
       if (appState.tutoAuProgrammeFini && mounted) {
         setState(() {
           onPanelClose = () {
-            conversation..attendreProchainMessage()
-            ..forcerProchainMessage();
+            conversation
+              ..attendreProchainMessage()
+              ..forcerProchainMessage();
             setState(() {
               onPanelClose = null;
             });
@@ -118,15 +117,15 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) {
-    return PopUp(
+    return AlerteZarafa(
       onTap: () {
-        if (isPopUpActive) {
+        if (isAlerteActive) {
           setState(() {
-            isPopUpActive = false;
+            isAlerteActive = false;
           });
         }
       },
-      alertActive: isPopUpActive,
+      alerteActive: isAlerteActive,
       nomImage: 'zarafa_introduction_enquête.png',
       texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
       body: BarreDuBasParcours(
