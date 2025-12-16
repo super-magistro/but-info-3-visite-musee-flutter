@@ -183,7 +183,12 @@ class Scanner extends StatelessWidget {
                                     children: [
                                       BoutonActionConversation(
                                         texte: "Passer le scan",
-                                        onTap: () => context.read<BoolCubit>().toggle(),
+                                        onTap: () => {
+                                          Navigator.pushNamed(
+                                            context,
+                                            '/page_info_oeuvre_dans_parcours',
+                                          ),
+                                        },
                                         messageFontSize: Device.screenType == ScreenType.tablet
                                             ? 3.w
                                             : 4.w,
