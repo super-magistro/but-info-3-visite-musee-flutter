@@ -10,7 +10,6 @@ import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
-// Les imports existants...
 import 'package:visite_musee/presentation/widgets/templates/conversation/bouton_message/bouton_pour_conversation.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/bouton_message/element_multi_bouton_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
@@ -19,7 +18,8 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_gallerie_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart'; // ConversationElementResponsesList
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
 
 // Assurez-vous d'importer votre widget de grille
 import 'package:visite_musee/presentation/widgets/organismes/Responses_list.dart';
@@ -108,6 +108,11 @@ class FinParcoursConversation extends StatefulWidget {
 class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
 
+  final List<String> _indicesImages = [
+    'assets/data/images/6c1b46adfe27f1452afbcd425c892f8e.png', // Image pour la 1ère erreur
+    'assets/data/images/8bdab72941fbcefd66d8ad83b22f9135.jpg', // Image pour la 2ème erreur
+  ];
+
   String? _selectedSuspectId;
   Set<String> _eliminatedSuspectsIds = {};
 
@@ -134,13 +139,13 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
     {
       'id': 'lemur',
       'name': 'Le Lémurien',
-      'imagePath': 'assets/data/images/1b78c84a09553a045d21a21cd364d068.png',
+      'imagePath': 'assets/data/images/1b78c84a09553a045d21a21cd364d068.jpg',
       'borderColor': Colors.limeAccent,
     },
     {
       'id': 'shark',
       'name': 'Le Requin',
-      'imagePath': 'assets/data/images/1bc110119cd0189c60e703a5a677f94e.png',
+      'imagePath': 'assets/data/images/1bc110119cd0189c60e703a5a677f94e.jpg',
       'borderColor': Colors.green,
     },
   ];
@@ -255,52 +260,62 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       temporisation: 0,
       estUnELementBloquant: true,
 
-      onSuspectSelected: (suspectId) {
-        // 🚨 On ne traite plus les clics si le quiz est déjà résolu (victoire ou défaite)
-        if (_quizResolu) return;
+        onSuspectSelected: (suspectId) {
+          if (_quizResolu) return;
 
-        setState(() {
-
-          // Gérer la sélection/désélection normale
-          if (_selectedSuspectId == suspectId) {
-            _selectedSuspectId = null;
-          } else {
-            _selectedSuspectId = suspectId;
-          }
-
-          // --- LOGIQUE D'ERREUR ---
-          // Si le suspect cliqué n'est PAS le bon et n'est PAS déjà éliminé
-          if (suspectId != _correctSuspectId && !_eliminatedSuspectsIds.contains(suspectId)) {
-
-            _eliminatedSuspectsIds.add(suspectId);
-            _selectedSuspectId = null; // Désélectionne
-
-            // 🚨 INCÉMENTATION DU COMPTEUR
-            _errorCount++;
-
-            // 🚨 VÉRIFIE SI LE JOUEUR A ÉCHOUÉ (3 erreurs)
-            if (_errorCount >= _maxErrors) {
-              final ElementDeConversation elementMisAJour = _buildQuizElement();
-              conversation.remplacerDernierMessage(elementMisAJour);
-              _quizResolu = true; // Fin de l'énigme
-              _ajouterElementsDefaite();
+          setState(() {
+            // 1. Mise à jour des données locales
+            if (_selectedSuspectId == suspectId) {
+              _selectedSuspectId = null;
+            } else {
+              _selectedSuspectId = suspectId;
             }
-          }
 
-          // --- LOGIQUE DE SUCCÈS ---
-          else if (suspectId == _correctSuspectId && !_quizResolu) {
-            _quizResolu = true;
-            _selectedSuspectId = suspectId;
-            _ajouterElementsFinaux();
-          }
+            // 2. LOGIQUE D'ERREUR
+            // --- DANS onSuspectSelected ---
+            if (suspectId != _correctSuspectId && !_eliminatedSuspectsIds.contains(suspectId)) {
 
-          // 🚨 Si le quiz n'est pas résolu (ni victoire, ni défaite), on rafraîchit la vue
-          if (!_quizResolu) {
-            final ElementDeConversation elementMisAJour = _buildQuizElement();
-            conversation.remplacerDernierMessage(elementMisAJour);
-          }
-        });
-      },
+              _eliminatedSuspectsIds.add(suspectId);
+              _selectedSuspectId = null;
+              _errorCount++;
+
+              if (_errorCount <= 2) {
+                // 1. On supprime l'ancienne grille (le dernier message affiché)
+                conversation.supprimerDernierMessage(); //
+
+                // 2. On prépare l'indice et la nouvelle grille mise à jour
+                final elementIndice = ConversationElementImageMessage(
+                  _indicesImages[_errorCount - 1],
+                  legende: "Indice n°$_errorCount : Regarde bien ce détail...",
+                  temporisation: 500,
+                );
+
+                final nouvelleGrille = _buildQuizElement(); //
+
+                // 3. On ajoute l'indice PUIS la nouvelle grille
+                // La grille redeviendra l'élément bloquant en bas de liste
+                conversation.ajouterElements([elementIndice, nouvelleGrille]); //
+              }
+              // ... reste de la logique (défaite)
+
+              if (_errorCount >= _maxErrors) {
+                conversation.remplacerDernierMessage(_buildQuizElement());
+                _quizResolu = true;
+                _ajouterElementsDefaite();
+              }
+            }
+            // 3. LOGIQUE DE SUCCÈS
+            else if (suspectId == _correctSuspectId) {
+              _quizResolu = true;
+              _ajouterElementsFinaux();
+            }
+
+            // Si on n'est pas en victoire/défaite, on rafraîchit la grille actuelle
+            if (!_quizResolu && _errorCount == 0) {
+              conversation.remplacerDernierMessage(_buildQuizElement());
+            }
+          });
+        }
     );
   }
 
