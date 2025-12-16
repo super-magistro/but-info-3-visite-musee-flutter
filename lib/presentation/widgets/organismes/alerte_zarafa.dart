@@ -1,38 +1,37 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:visite_musee/presentation/styles/polices.dart';
+import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
-import '../../styles/polices.dart';
-import '../atomes/texte.dart';
-
-class PopUp extends StatelessWidget {
-  final bool alertActive;
+class AlerteZarafa extends StatelessWidget {
+  final bool alerteActive;
   final Widget body;
   final String nomImage;
   final String texteAlerte;
   final onTap;
 
-  const PopUp({
+  const AlerteZarafa({
     super.key,
     required this.body,
     required this.nomImage,
     required this.texteAlerte,
     required this.onTap,
-    required this.alertActive,
+    required this.alerteActive,
   });
 
-  static const double activeBlurValue = 10.0;
+  static const double activeAnimationValue = 10.0;
   static const Duration animationDuration = Duration(milliseconds: 1000);
 
   @override
   Widget build(final BuildContext context) {
-    final double currentBlurValue = alertActive ? activeBlurValue : 0.0;
+    final double currentAnimationValue = alerteActive ? activeAnimationValue : 0.0;
 
     return TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: currentBlurValue, end: currentBlurValue),
+        tween: Tween<double>(begin: currentAnimationValue, end: currentAnimationValue),
         duration: animationDuration,
         curve: Curves.easeInOut,
-        builder: (final BuildContext context, final double currentBlurValue,
+        builder: (final BuildContext context, final double currentAnimationValue,
             final Widget? child) {
           return GestureDetector(
               onTap: onTap,
@@ -40,26 +39,26 @@ class PopUp extends StatelessWidget {
                 children: <Widget>[
                   ImageFiltered(
                       imageFilter: ImageFilter.blur(
-                        sigmaX: currentBlurValue,
-                        sigmaY: currentBlurValue,
+                        sigmaX: currentAnimationValue,
+                        sigmaY: currentAnimationValue,
                       ),
                       child: body
                   ),
-                  if (alertActive)
+                  if (alerteActive)
                     Container(
                       color: Colors.transparent,
                     ),
-                  if (alertActive)
+                  if (alerteActive)
                     Positioned(
                       left: 0,
                       right: 0,
-                      bottom: -50+4*currentBlurValue,
+                      bottom: -50+4*currentAnimationValue,
                       child: Image(
                         image: AssetImage(
                             'assets/parcours_scénarisés/illustration_zarafa/$nomImage'),
                       ),
                     ),
-                  if (alertActive)
+                  if (alerteActive)
                     Positioned(
                         left: 0,
                         right: 0,
