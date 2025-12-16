@@ -294,9 +294,15 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
                   estUnELementBloquant: false, // L'image ne doit pas bloquer la suite
                 );
 
+                final elementIndiceText = ConversationElementTexteMessage(
+                  "Tu t'es trompé(e) mais ce n'est pas grave car j'ai l'indice n°$_errorCount ! pour toi !",
+                  temporisation: 500,
+                );
+
                 // 🚨 REDÉMARRAGE : On injecte l'indice PUIS la nouvelle grille
                 // La nouvelle grille (via _buildQuizElement) rebloquera le Cubit après l'image.
                 conversation.ajouterElements([
+                  elementIndiceText,
                   elementIndice,
                   _buildQuizElement()
                 ]);
