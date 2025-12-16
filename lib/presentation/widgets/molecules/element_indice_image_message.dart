@@ -68,35 +68,9 @@ class IndiceImageMessage extends ElementDeConversationWidget {
                   },
                 ),
               ),
-              if (auteur != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8, left: 4),
-                  child: Text(
-                    "© $auteur",
-                    style: TextStyle(
-                      color: textColor.withOpacity(0.7),
-                      fontSize: 10.sp,
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
-        if (legende != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 6, left: 12),
-            child: SizedBox(
-              width: 70.w,
-              child: Text(
-                legende!,
-                style: TextStyle(
-                  color: AppCouleurs.gris,
-                  fontSize: 13.sp,
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
-            ),
-          ),
       ],
     );
   }

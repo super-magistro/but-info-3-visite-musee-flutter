@@ -26,7 +26,6 @@ class ImageMessage extends ElementDeConversationWidget {
 
   @override
   Widget build(final BuildContext context) {
-    print("🛠️ DEBUG: Création du widget ImageMessage pour l'image: $image");
     return Row(
 
       crossAxisAlignment: CrossAxisAlignment.end,
