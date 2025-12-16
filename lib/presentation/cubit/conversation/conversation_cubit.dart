@@ -6,6 +6,11 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_state.
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
+import 'package:visite_musee/domain/models/quizz.dart';
+import 'package:visite_musee/domain/models/response.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_quiz_message.dart';
+import 'dart:async';
+
 
 class ConversationCubit extends Cubit<ConversationState> {
   ConversationCubit({
@@ -184,5 +189,50 @@ class ConversationCubit extends Cubit<ConversationState> {
     emit(state.copierAvec(elementsVisibles: nouvelleListeWidgets));
 
     // L'état bloquant/en cours n'est pas touché car on est juste en train de rafraîchir la vue.
+  }
+
+  void gererSelectionReponse({
+    required Reponse reponse,
+    required Quiz quiz,
+    required int errorCount,
+    required Function onVictoire,
+    required Function onDefaite,
+  }) {
+    if (reponse.bonneReponse) {
+      fermerQuiz();
+      onVictoire();
+    } else {
+      // On calcule si on a encore des indices bonus disponibles
+      if (errorCount < 2) {
+        // On rafraîchit la grille pour permettre une nouvelle tentative
+        actualiserGrilleQuiz(quiz, (r) {
+          gererSelectionReponse(
+            reponse: r,
+            quiz: quiz,
+            errorCount: errorCount + 1,
+            onVictoire: onVictoire,
+            onDefaite: onDefaite,
+          );
+        });
+      } else {
+        fermerQuiz();
+        onDefaite();
+      }
+    }
+  }
+
+  /// Remplace la grille actuelle par une nouvelle (utile pour rafraîchir après une erreur)
+  void actualiserGrilleQuiz(Quiz quiz, Function(Reponse) onAction) {
+    remplacerDernierMessage(
+      ConversationElementQuiz(
+        quiz: quiz,
+        onAction: onAction,
+      ),
+    );
+  }
+
+  /// Retire la grille et prépare la suite
+  void fermerQuiz() {
+    supprimerDernierMessage();
   }
 }
