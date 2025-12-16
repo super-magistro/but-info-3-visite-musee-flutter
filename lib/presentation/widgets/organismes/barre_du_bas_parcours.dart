@@ -230,7 +230,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
           onPanelSlide: (final double position) {
             setState(() {
               couleurAssombrissement =
-                  Colors.black.withOpacity(0.45 * position);
+                  Colors.black.withValues(alpha: 0.45 * position);
             });
           },
           controller: _panelController,
