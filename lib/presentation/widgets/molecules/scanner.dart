@@ -191,7 +191,14 @@ class Scanner extends StatelessWidget {
                                       SizedBox(height: 5.h),
                                       BoutonActionConversation(
                                         texte: "Passer l'étape",
-                                        onTap: () => context.read<BoolCubit>().toggle(),
+                                        onTap: () async => {
+                                          BlocProvider.of<ParcoursCubit>(context).allerOeuvreSuivante(),
+                                          await Navigator.pushNamedAndRemoveUntil(
+                                            context,
+                                            '/page_oeuvre_conversation',
+                                                (final Route<dynamic> route) => false,
+                                          ),
+                                        },
                                         messageFontSize: Device.screenType == ScreenType.tablet
                                             ? 3.w
                                             : 4.w,
