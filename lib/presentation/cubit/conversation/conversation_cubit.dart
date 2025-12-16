@@ -92,17 +92,18 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void ajouterElements(final List<ElementDeConversation> elements) {
-    // 1. Crée une nouvelle liste en ajoutant les nouveaux éléments à la file d'attente
+    // 1. On crée la nouvelle liste locale
     final List<ElementDeConversation> nouvelleListeAAfficher =
     List<ElementDeConversation>.from(state.elementsAAfficher)
       ..addAll(elements);
 
-    // 2. Met à jour l'état avec la nouvelle file d'attente
+    // 2. On émet l'état
     emit(state.copierAvec(elementsAAfficher: nouvelleListeAAfficher));
 
-    // 3. Si le Cubit n'était pas en cours d'affichage mais qu'il y a des messages en attente,
-    // on relance le processus. Ceci gère le déblocage après l'énigme.
-    if (!state.unElementEstEnCoursDAffichage && state.elementsAAfficher.length > state.nombreElementDejaVues) {
+    // 3. 🚨 CORRECTION : On vérifie sur la variable locale 'nouvelleListeAAfficher'
+    // On retire aussi la vérification de 'unElementEstEnCoursDAffichage'
+    // car si on vient de faire 'supprimerDernierMessage', on veut forcer la suite.
+    if (nouvelleListeAAfficher.length > state.nombreElementDejaVues) {
       attendreProchainMessage();
     }
   }

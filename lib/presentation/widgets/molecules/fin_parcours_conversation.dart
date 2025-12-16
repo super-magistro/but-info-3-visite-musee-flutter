@@ -20,6 +20,8 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_indice_message.dart';
+
 
 // Assurez-vous d'importer votre widget de grille
 import 'package:visite_musee/presentation/widgets/organismes/Responses_list.dart';
@@ -109,8 +111,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
 
   final List<String> _indicesImages = [
-    'assets/data/images/6c1b46adfe27f1452afbcd425c892f8e.png', // Image pour la 1ère erreur
-    'assets/data/images/8bdab72941fbcefd66d8ad83b22f9135.jpg', // Image pour la 2ème erreur
+    'assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png', // Image pour la 1ère erreur
+    'assets/data/images/01d44737db96e5fa1d898ae3080278d6.jpg', // Image pour la 2ème erreur
   ];
 
   String? _selectedSuspectId;
@@ -259,59 +261,67 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       eliminatedSuspectsIds: _eliminatedSuspectsIds,
       temporisation: 0,
       estUnELementBloquant: true,
-
         onSuspectSelected: (suspectId) {
+          // 1. Sécurité : on ne fait rien si le quiz est déjà fini
           if (_quizResolu) return;
 
           setState(() {
-            // 1. Mise à jour des données locales
+            // 2. Gestion de la sélection visuelle (bordure jaune)
             if (_selectedSuspectId == suspectId) {
               _selectedSuspectId = null;
             } else {
               _selectedSuspectId = suspectId;
             }
 
-            // 2. LOGIQUE D'ERREUR
-            // --- DANS onSuspectSelected ---
+            // 3. LOGIQUE D'ERREUR (Le suspect n'est pas l'orang-outan)
             if (suspectId != _correctSuspectId && !_eliminatedSuspectsIds.contains(suspectId)) {
-
               _eliminatedSuspectsIds.add(suspectId);
               _selectedSuspectId = null;
               _errorCount++;
 
+              // --- ENVOI D'UN INDICE (Tentative 1 et 2) ---
               if (_errorCount <= 2) {
-                // 1. On supprime l'ancienne grille (le dernier message affiché)
-                conversation.supprimerDernierMessage(); //
+                // 🚨 CRUCIAL : On supprime la grille actuelle qui bloque le Cubit
+                conversation.supprimerDernierMessage();
 
-                // 2. On prépare l'indice et la nouvelle grille mise à jour
-                final elementIndice = ConversationElementImageMessage(
-                  _indicesImages[_errorCount - 1],
+                // On déclare l'indice en utilisant votre classe existante
+                final elementIndice = ConversationElementIndiceImageMessage(
+                  _indicesImages[_errorCount - 1], // Chemin de l'image (vérifiez bien l'extension .jpg/.png)
+                  imageDeBase: _indicesImages[_errorCount - 1],
+                  auteur: "Wilson",
                   legende: "Indice n°$_errorCount : Regarde bien ce détail...",
                   temporisation: 500,
+                  estUnELementBloquant: false, // L'image ne doit pas bloquer la suite
                 );
 
-                final nouvelleGrille = _buildQuizElement(); //
+                // 🚨 REDÉMARRAGE : On injecte l'indice PUIS la nouvelle grille
+                // La nouvelle grille (via _buildQuizElement) rebloquera le Cubit après l'image.
+                conversation.ajouterElements([
+                  elementIndice,
+                  _buildQuizElement()
+                ]);
 
-                // 3. On ajoute l'indice PUIS la nouvelle grille
-                // La grille redeviendra l'élément bloquant en bas de liste
-                conversation.ajouterElements([elementIndice, nouvelleGrille]); //
+                return; // On sort pour éviter de rafraîchir deux fois
               }
-              // ... reste de la logique (défaite)
 
+              // --- DÉFAITE (Tentative 3) ---
               if (_errorCount >= _maxErrors) {
-                conversation.remplacerDernierMessage(_buildQuizElement());
                 _quizResolu = true;
                 _ajouterElementsDefaite();
+                return;
               }
             }
-            // 3. LOGIQUE DE SUCCÈS
+
+            // 4. LOGIQUE DE VICTOIRE (L'orang-outan est trouvé)
             else if (suspectId == _correctSuspectId) {
               _quizResolu = true;
+              _selectedSuspectId = suspectId;
               _ajouterElementsFinaux();
+              return;
             }
 
-            // Si on n'est pas en victoire/défaite, on rafraîchit la grille actuelle
-            if (!_quizResolu && _errorCount == 0) {
+            // 5. RAFRAÎCHISSEMENT SIMPLE (Si clic sur un déjà éliminé ou désélection)
+            if (!_quizResolu) {
               conversation.remplacerDernierMessage(_buildQuizElement());
             }
           });
