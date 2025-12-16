@@ -148,27 +148,29 @@ class Scanner extends StatelessWidget {
                         ],
                       ),
                     ),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        bottom: 1.h,
-                      ),
-                      child: Align(
-                        alignment: AlignmentGeometry.bottomCenter,
-                        child: BoutonActionConversation(
-                          texte: "Passer",
-                          onTap: () => context.read<BoolCubit>().toggle(),
-                          messageFontSize: Device.screenType == ScreenType.tablet
+                    if (parcoursState.parcours?.id != null)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: 2.h,
+                        ),
+                        child: Align(
+                          alignment: AlignmentGeometry.bottomCenter,
+                          child: BoutonActionConversation(
+                            texte: "Passer",
+                            onTap: () => context.read<BoolCubit>().toggle(),
+                            messageFontSize: Device.screenType ==
+                                ScreenType.tablet
                                 ? 3.w
                                 : 4.w,
-                        ),
-                      )
-                    ),
+                          ),
+                        )
+                      ),
                     BlocBuilder<BoolCubit, bool>(
                       builder: (
                           final BuildContext context,
-                          final bool afficherPopupConfirmationHorsParcours,
+                          final bool popupMenuSkipVisible,
                           ) {
-                        if (afficherPopupConfirmationHorsParcours) {
+                        if (popupMenuSkipVisible) {
                           return Stack(
                             children: <Widget>[
                               Container(

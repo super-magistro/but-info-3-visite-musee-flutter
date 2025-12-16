@@ -8,14 +8,13 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
+import 'package:visite_musee/presentation/utils/tutoriel.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
-
-import '../utils/tutoriel.dart';
 
 class PageOeuvreConversation extends StatefulWidget {
   const PageOeuvreConversation({
