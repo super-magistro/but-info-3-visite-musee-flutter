@@ -92,7 +92,7 @@ flutter:
     - assets/fonts/Poppins/
     - assets/images_temporaires/
     - assets/identite_musee/
-    - assets/parcours_scénarisés/illustration_zarafa/
+    - assets/parcours_scénarisés/calque_assets/
     - assets/fonts/
     - assets/utils/
     - assets/logos/

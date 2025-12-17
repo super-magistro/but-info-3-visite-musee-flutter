@@ -9,35 +9,66 @@ import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/fin_parcours_conversation.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
+import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
-class PageFinParcoursConversation extends StatelessWidget {
+class PageFinParcoursConversation extends StatefulWidget {
   const PageFinParcoursConversation({
     required this.parcours,
     required this.parcoursSuggere,
+    required this.aGagne,
     super.key,
   });
 
   final Parcours parcours;
   final Parcours? parcoursSuggere;
+  final bool aGagne; 
 
   @override
-  Widget build(final BuildContext context) =>
-      BlocBuilder<ParcoursCubit, ParcoursState>(
-        builder:
-            (final BuildContext context, final ParcoursState parcoursState) {
-          if (parcoursState is! ParcoursEnCoursState) {
-            return const SizedBox();
-          }
-          return PageDeBase(
+  State<PageFinParcoursConversation> createState() => _PageFinParcoursConversationState();
+}
+
+class _PageFinParcoursConversationState extends State<PageFinParcoursConversation> {
+  //alerte is displayed when the widget is loaded
+  bool isAlerteActive = true;
+
+  @override
+  Widget build(final BuildContext context) {
+    final String imageZarafa = widget.aGagne
+        ? 'zarafa_outro_win.png' // Happy picture
+        : 'zarafa_outro_lose.png';  // Sad picture
+
+    final String texteZarafa = widget.aGagne
+        ? 'Bravo !\nEnquête résolue avec succès !'
+        : 'Oh non !\nPeut-être la parochaine fois...';
+
+    return BlocBuilder<ParcoursCubit, ParcoursState>(
+      builder: (final BuildContext context, final ParcoursState parcoursState) {
+        if (parcoursState is! ParcoursEnCoursState) {
+          return const SizedBox();
+        }
+        // wrap the whole thing in Calque
+        return Calque(
+          alerteActive: isAlerteActive,
+          nomImage: imageZarafa,
+          texteAlerte: texteZarafa,
+          onTap: () {
+            // Shut the displayed pop-up to reveal the summary of the parcours
+            if (isAlerteActive) {
+              setState(() {
+                isAlerteActive = false;
+              });
+            }
+          },
+          body: PageDeBase(
             sansMarge: true,
             sansMenu: true,
             children: <Widget>[
               ImageParcoursDetaillee(
-                nomParcours: parcours.titre,
-                image: parcours.image,
-                nombreOeuvre: parcours.oeuvres.length,
-                duree: int.parse(parcours.duree),
+                nomParcours: widget.parcours.titre,
+                image: widget.parcours.image,
+                nombreOeuvre: widget.parcours.oeuvres.length,
+                duree: int.parse(widget.parcours.duree),
               ),
               Padding(
                 padding: EdgeInsets.only(
@@ -55,8 +86,8 @@ class PageFinParcoursConversation extends StatelessWidget {
                 child: Column(
                   children: <Widget>[
                     TitreDetailParcours(
-                      titre: parcours.titre,
-                      nbOeuvre: parcours.oeuvres.length,
+                      titre: widget.parcours.titre,
+                      nbOeuvre: widget.parcours.oeuvres.length,
                     ),
                     Container(
                       height: MediaQuery.of(context).size.height * 0.66,
@@ -69,8 +100,8 @@ class PageFinParcoursConversation extends StatelessWidget {
                         ),
                       ),
                       child: FinParcoursConversation(
-                        nomParcours: parcours.titre,
-                        parcoursSuggere: parcoursSuggere,
+                        nomParcours: widget.parcours.titre,
+                        parcoursSuggere: widget.parcoursSuggere,
                         context: context,
                       ),
                     ),
@@ -78,7 +109,9 @@ class PageFinParcoursConversation extends StatelessWidget {
                 ),
               ),
             ],
-          );
-        },
-      );
+          ),
+        );
+      },
+    );
+  }
 }

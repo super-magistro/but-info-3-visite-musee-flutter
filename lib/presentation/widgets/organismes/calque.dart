@@ -4,20 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
-class AlerteZarafa extends StatelessWidget {
+class Calque extends StatelessWidget {
   final bool alerteActive;
   final Widget body;
   final String nomImage;
   final String texteAlerte;
-  final onTap;
+  final VoidCallback onTap;
 
-  const AlerteZarafa({
+  final String? routeName;
+
+  const Calque({
     super.key,
     required this.body,
     required this.nomImage,
     required this.texteAlerte,
     required this.onTap,
     required this.alerteActive,
+    this.routeName,
   });
 
   static const double activeAnimationValue = 10.0;
@@ -34,7 +37,12 @@ class AlerteZarafa extends StatelessWidget {
         builder: (final BuildContext context, final double currentAnimationValue,
             final Widget? child) {
           return GestureDetector(
-              onTap: onTap,
+              onTap: () {
+                onTap();
+                if (routeName != null) {
+                  Navigator.of(context).pushNamed(routeName!);
+                }
+              },
               child: Stack(
                 children: <Widget>[
                   ImageFiltered(
@@ -52,10 +60,10 @@ class AlerteZarafa extends StatelessWidget {
                     Positioned(
                       left: 0,
                       right: 0,
-                      bottom: -50+4*currentAnimationValue,
+                      bottom: -50 + 4 * currentAnimationValue,
                       child: Image(
                         image: AssetImage(
-                            'assets/parcours_scénarisés/illustration_zarafa/$nomImage'),
+                            'assets/parcours_scénarisés/calque_assets/$nomImage'),
                       ),
                     ),
                   if (alerteActive)
