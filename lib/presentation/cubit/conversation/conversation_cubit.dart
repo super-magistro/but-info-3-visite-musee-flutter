@@ -11,6 +11,8 @@ import 'package:visite_musee/domain/models/response.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_quiz_message.dart';
 import 'dart:async';
 
+import '../../widgets/templates/conversation/text_message/element_text_message.dart';
+
 
 class ConversationCubit extends Cubit<ConversationState> {
   ConversationCubit({
@@ -193,40 +195,74 @@ class ConversationCubit extends Cubit<ConversationState> {
 
   void gererSelectionReponse({
     required Reponse reponse,
+    required int indexClique,
     required Quiz quiz,
-    required int errorCount,
+    required List<int> indicesErreurs,
     required Function onVictoire,
     required Function onDefaite,
   }) {
     if (reponse.bonneReponse) {
-      fermerQuiz();
+      // --- VICTOIRE ---
+      fermerQuiz(); // Retire la grille de l'écran
       onVictoire();
     } else {
-      // On calcule si on a encore des indices bonus disponibles
-      if (errorCount < 2) {
-        // On rafraîchit la grille pour permettre une nouvelle tentative
-        actualiserGrilleQuiz(quiz, (r) {
-          gererSelectionReponse(
-            reponse: r,
-            quiz: quiz,
-            errorCount: errorCount + 1,
-            onVictoire: onVictoire,
-            onDefaite: onDefaite,
+      // --- ERREUR ---
+      // 1. On mémorise la mauvaise réponse
+      final nouveauxIndicesErreurs = List<int>.from(indicesErreurs)..add(indexClique);
+
+      if (nouveauxIndicesErreurs.length < 2) {
+        // PREMIÈRE MAUVAISE RÉPONSE
+
+        // 2. On fait disparaître le quiz immédiatement
+        fermerQuiz();
+
+        // 3. On ajoute le message de dialogue (le compagnon réagit)
+        ajouterElement(
+          const ConversationElementTexteMessage(
+            "Mmmh... non, ce n'est pas tout à fait ça. Regarde bien l'œuvre ! Il te reste une chance.",
+            temporisation: 500,
+          ),
+        );
+
+        // 4. On fait réapparaître la grille de quiz après le message
+        // On utilise un délai pour simuler le temps de réflexion/parole
+        Future.delayed(const Duration(milliseconds: 1200), () {
+          ajouterElement(
+            ConversationElementQuiz(
+              quiz: quiz,
+              indicesErreurs: nouveauxIndicesErreurs, // ✅ La case cliquée sera grise
+              onAction: (r, i) {
+                gererSelectionReponse(
+                  reponse: r,
+                  indexClique: i,
+                  quiz: quiz,
+                  indicesErreurs: nouveauxIndicesErreurs,
+                  onVictoire: onVictoire,
+                  onDefaite: onDefaite,
+                );
+              },
+            ),
           );
         });
       } else {
-        fermerQuiz();
+        // DEUXIÈME MAUVAISE RÉPONSE (ÉCHEC FINAL)
+        fermerQuiz(); //
         onDefaite();
       }
     }
   }
 
   /// Remplace la grille actuelle par une nouvelle (utile pour rafraîchir après une erreur)
-  void actualiserGrilleQuiz(Quiz quiz, Function(Reponse) onAction) {
+  void actualiserGrilleQuiz({
+    required Quiz quiz,
+    required Function(Reponse, int) onAction, // ✅ Ajout de l'int index
+    List<int> indicesErreurs = const [],      // ✅ Ajout des index à griser
+  }) {
     remplacerDernierMessage(
       ConversationElementQuiz(
         quiz: quiz,
         onAction: onAction,
+        indicesErreurs: indicesErreurs, // ✅ On transmet les erreurs au constructeur
       ),
     );
   }
