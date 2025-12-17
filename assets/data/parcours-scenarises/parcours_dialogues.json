@@ -1,0 +1,55 @@
+{
+  "dialogues_par_oeuvre": {
+    "1473": {
+      "messages_introduction": [
+        "Regarde cette tête en terre cuite !",
+        "On peut y voir des détails incroyables sur sa coiffure et son visage."
+      ],
+      "quiz": {
+        "id": "q_1473",
+        "titre": "Coiffure Traditionnelle",
+        "question": "Comment sont coiffés les cheveux de cette femme ?",
+        "reponses": [
+          { "id": "r1473_1", "titre": "En tresses", "bonne_reponse": true },
+          { "id": "r1473_2", "titre": "En chignon", "bonne_reponse": false },
+          { "id": "r1473_3", "titre": "Rasés", "bonne_reponse": false },
+          { "id": "r1473_4", "titre": "En queue de cheval", "bonne_reponse": false }
+        ]
+      }
+    },
+    "1474": {
+      "messages_introduction": [
+        "Cette œuvre est un peu différente des autres.",
+        "Elle montre une expression très particulière, n'est-ce pas ?"
+      ],
+      "quiz": {
+        "id": "q_1474",
+        "titre": "Expressions du visage",
+        "question": "Quelle émotion semble dégager ce visage ?",
+        "reponses": [
+          { "id": "r1474_1", "titre": "La joie", "bonne_reponse": false },
+          { "id": "r1474_2", "titre": "La surprise", "bonne_reponse": true },
+          { "id": "r1474_3", "titre": "La colère", "bonne_reponse": false },
+          { "id": "r1474_4", "titre": "La tristesse", "bonne_reponse": false }
+        ]
+      }
+    },
+    "1475": {
+      "messages_introduction": [
+        "Sais-tu que ce moulage a été réalisé il y a plus de 100 ans ?",
+        "C'est un témoignage précieux du passé."
+      ],
+      "quiz": {
+        "id": "q_1475",
+        "titre": "Matières et Techniques",
+        "question": "En quelle matière penses-tu que ce moulage est fait ?",
+        "reponses": [
+          { "id": "r1475_1", "titre": "En plâtre", "bonne_reponse": true },
+          { "id": "r1475_2", "titre": "En plastique", "bonne_reponse": false },
+          { "id": "r1475_3", "titre": "En bois", "bonne_reponse": false },
+          { "id": "r1475_4", "titre": "En métal", "bonne_reponse": false }
+        ]
+      }
+    }
+  }
+}
