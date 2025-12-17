@@ -6,7 +6,8 @@ import '../repository/image_depuis_scenario_repository.dart';
 class InfosCarteParcours {
   final int id;
   final String titre;
-  final String description;
+  final String descriptionCourte;
+  final String descriptionLongue;
   final Future<String> imagePath;
   final int nombreEtapesOuOeuvres;
   final String? duree;
@@ -15,7 +16,8 @@ class InfosCarteParcours {
   InfosCarteParcours(
       {required this.id,
       required this.titre,
-      required this.description,
+      required this.descriptionCourte,
+      required this.descriptionLongue,
       required this.imagePath,
       required this.nombreEtapesOuOeuvres,
       this.duree,
@@ -25,7 +27,8 @@ class InfosCarteParcours {
     return InfosCarteParcours(
       id: int.parse(p.id),
       titre: p.titre,
-      description: p.descriptionCourte,
+      descriptionCourte: p.descriptionCourte,
+      descriptionLongue: p.description,
       imagePath: Future.value(p.image),
       nombreEtapesOuOeuvres: p.oeuvres.length,
       duree: p.duree.toString(),
@@ -37,7 +40,8 @@ class InfosCarteParcours {
     return InfosCarteParcours(
       id: p.id,
       titre: p.titre,
-      description: p.descriptionCourte,
+      descriptionCourte: p.descriptionCourte,
+      descriptionLongue: p.descriptionLongue ?? '',
       imagePath: ImageDepuisScenarioRepository()
           .retrouverUneImageDepuisScenario(p.image)
           .then((imageObjet) => imageObjet.url)

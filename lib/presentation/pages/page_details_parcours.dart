@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
@@ -13,16 +12,19 @@ import 'package:visite_musee/presentation/widgets/molecules/lancement_parcours_c
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
+import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+
 class PageDetailsParcours extends StatelessWidget {
   const PageDetailsParcours({
-    required this.parcours,
+    required this.infos,
     this.estParcoursDuMoment = false,
+    required this.isParcoursScenarise,
     super.key,
   });
 
   final bool estParcoursDuMoment;
-
-  final Parcours parcours;
+  final InfosCarteParcours infos;
+  final bool isParcoursScenarise;
 
   @override
   Widget build(final BuildContext context) =>
@@ -36,12 +38,20 @@ class PageDetailsParcours extends StatelessWidget {
             sansMarge: true,
             sansMenu: true,
             children: <Widget>[
-              ImageParcoursDetaillee(
-                nomParcours: parcours.titre,
-                image: parcours.image,
-                nombreOeuvre: parcours.oeuvres.length,
-                duree: int.parse(parcours.duree),
-              ),
+              FutureBuilder<String>(
+                  future: infos.imagePath,
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return const SizedBox();
+                    } else {
+                      return ImageParcoursDetaillee(
+                        nomParcours: infos.titre,
+                        image: snapshot.data!,
+                        nombreOeuvre: infos.nombreEtapesOuOeuvres,
+                        duree: infos.nombreEtapesOuOeuvres,
+                      );
+                    }
+                  }),
               Padding(
                 padding: EdgeInsets.only(
                   top: AppEspacements.petit,
@@ -64,8 +74,8 @@ class PageDetailsParcours extends StatelessWidget {
                   children: <Widget>[
                     TitreDetailParcours(
                       estParcoursDuMoment: estParcoursDuMoment,
-                      titre: parcours.titre,
-                      nbOeuvre: parcours.oeuvres.length,
+                      titre: infos.titre,
+                      nbOeuvre: infos.nombreEtapesOuOeuvres,
                     ),
                     Container(
                       height: MediaQuery.of(context).size.height * 0.66,
@@ -78,7 +88,7 @@ class PageDetailsParcours extends StatelessWidget {
                         ),
                       ),
                       child: LancementParcoursConversation(
-                        description: parcours.description,
+                        description: infos.descriptionLongue,
                         oeuvres: parcoursState.parcours.oeuvres,
                       ),
                     ),
