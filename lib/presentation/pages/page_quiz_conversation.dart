@@ -50,9 +50,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
 
   Future<void> _initialiserContenuQuiz() async {
     try {
-      // Chargement via le repository (nom direct ou slug)
       final quiz = await QuizRepository.trouverQuizDuMusee();
 
+      if (!mounted) return;
       setState(() => _isLoading = false);
 
       conversationCubit.ajouterElements([
@@ -60,10 +60,14 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           "C'est l'heure du défi ! Réponds correctement pour continuer l'aventure.",
           temporisation: 500,
         ),
+        // ✅ Correction ici : retrait du 'const' car quiz.question est une variable
+        ConversationElementTexteMessage(
+          quiz.question,
+          temporisation: 500,
+        ),
         _buildQuizElement(quiz),
       ]);
     } catch (e) {
-      // En cas d'erreur ou fichier manquant, on skip vers la suite
       _terminerLeQuiz();
     }
   }
@@ -88,14 +92,17 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         } else {
           // --- ERREUR ---
           setState(() {
+            conversationCubit.supprimerDernierMessage();
             _errorCount++;
-            _indicesCliques.add(index); // On mémorise l'index pour le griser
+            _indicesCliques.add(index);
           });
 
           if (_errorCount >= 2) {
             // DEUXIÈME CHANCE PERDUE
             conversationCubit.ajouterElement(
-              const ConversationElementTexteMessage("Dommage ! La réponse était : ..."),
+              ConversationElementTexteMessage(
+                "Dommage ! La réponse était : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
+              ),
             );
             Future.delayed(const Duration(seconds: 2), () {
               if (mounted) {
@@ -107,6 +114,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             // PREMIÈRE CHANCE PERDUE
             conversationCubit.ajouterElement(
               const ConversationElementTexteMessage("Ce n'est pas ça... Il te reste une chance !"),
+            );
+            conversationCubit.ajouterElement(
+                _buildQuizElement(quiz)
             );
           }
         }
