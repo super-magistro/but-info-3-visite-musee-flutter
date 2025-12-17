@@ -87,6 +87,7 @@ class AppRouter {
               PageFinParcoursConversation(
                 parcours: arguments.parcours,
                 parcoursSuggere: arguments.parcoursSuggere,
+                aGagne: true // @todo : mettre à jour avec le vrai paramètre de victoir ou de défaite
               ),
           transitionDuration: Duration.zero,
         );
