@@ -8,8 +8,8 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
-import 'package:visite_musee/presentation/widgets/organismes/alerte_zarafa.dart';
 import 'package:visite_musee/presentation/utils/tutoriel.dart';
+import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
@@ -112,12 +112,13 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   void dispose() {
+    conversation.close();
     super.dispose();
   }
 
   @override
   Widget build(final BuildContext context) {
-    return AlerteZarafa(
+    return Calque(
       onTap: () {
         if (isAlerteActive) {
           setState(() {
