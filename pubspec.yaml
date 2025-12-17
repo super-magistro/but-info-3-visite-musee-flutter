@@ -89,6 +89,7 @@ flutter:
     - assets/icons/
     - assets/data/museum-de-la-rochelle.json
     - assets/data/musee-hebre-rochefort.json
+    - assets/data/quiz_exemple.json
     - assets/fonts/Poppins/
     - assets/images_temporaires/
     - assets/identite_musee/
