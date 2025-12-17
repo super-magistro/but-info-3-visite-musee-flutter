@@ -32,8 +32,8 @@ class PageQuizConversation extends StatefulWidget {
 class _PageQuizConversationState extends State<PageQuizConversation> {
   late ConversationCubit conversationCubit;
   bool _isLoading = true;
+  List<int> _indicesCliques = [];
   int _errorCount = 0;
-
   @override
   void initState() {
     super.initState();
@@ -71,33 +71,45 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   ConversationElementQuiz _buildQuizElement(Quiz quiz) {
     return ConversationElementQuiz(
       quiz: quiz,
-      onAction: (reponse) {
-        conversationCubit.gererSelectionReponse(
-          reponse: reponse,
-          quiz: quiz,
-          errorCount: _errorCount,
-          onVictoire: () {
-            conversationCubit.ajouterElement(
-              const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
-            );
-
-            Future.delayed(const Duration(seconds: 2), () {
+      // On passe la liste des index déjà cliqués au widget pour qu'il les grise
+      indicesErreurs: _indicesCliques,
+      onAction: (reponse, index) { // On récupère aussi l'index du bouton cliqué
+        if (reponse.bonneReponse) {
+          // --- VICTOIRE ---
+          conversationCubit.ajouterElement(
+            const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
+          );
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) {
               context.read<ParcoursCubit>().allerOeuvreSuivante();
-              if (mounted) _terminerLeQuiz();
-            });
-          },
-          onDefaite: () {
-            conversationCubit.ajouterElement(
-              const ConversationElementTexteMessage("On dirait que Wilson t'a distrait..."),
-            );
+              _terminerLeQuiz();
+            }
+          });
+        } else {
+          // --- ERREUR ---
+          setState(() {
+            _errorCount++;
+            _indicesCliques.add(index); // On mémorise l'index pour le griser
+          });
 
+          if (_errorCount >= 2) {
+            // DEUXIÈME CHANCE PERDUE
+            conversationCubit.ajouterElement(
+              const ConversationElementTexteMessage("Dommage ! La réponse était : ..."),
+            );
             Future.delayed(const Duration(seconds: 2), () {
-              context.read<ParcoursCubit>().allerOeuvreSuivante();
-              if (mounted) _terminerLeQuiz();
+              if (mounted) {
+                context.read<ParcoursCubit>().allerOeuvreSuivante();
+                _terminerLeQuiz();
+              }
             });
-            },
-        );
-        if (!reponse.bonneReponse) _errorCount++;
+          } else {
+            // PREMIÈRE CHANCE PERDUE
+            conversationCubit.ajouterElement(
+              const ConversationElementTexteMessage("Ce n'est pas ça... Il te reste une chance !"),
+            );
+          }
+        }
       },
     );
   }

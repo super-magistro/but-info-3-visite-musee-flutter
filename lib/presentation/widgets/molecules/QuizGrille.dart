@@ -5,20 +5,21 @@ import 'package:visite_musee/presentation/widgets/atomes/QuizCase.dart';
 
 class QuizGrille extends StatelessWidget {
   final List<Reponse> reponses;
-  final Function(Reponse) onReponseSelected;
+  final List<int> indicesErreurs; // ✅ Nouvelle liste
+  final Function(Reponse, int) onReponseSelected; // ✅ Ajout de l'index
 
   const QuizGrille({
     required this.reponses,
     required this.onReponseSelected,
+    this.indicesErreurs = const [], // ✅ Défaut vide
     super.key,
   });
 
-  // Liste des couleurs fixes par ordre d'apparition dans la maquette
   static const List<Color> _paletteCouleurs = [
-    Color(0xFFB19CD9), // Violet (Singe hurleur)
-    Color(0xFFD2B48C), // Sable/Doré (Mandrill)
-    Color(0xFF008000), // Vert (Macron)
-    Color(0xFFE5A1A1), // Rose/Rouge (Orang-outan)
+    Color(0xFF203BBD),
+    Color(0xFFEFCE39),
+    Color(0xFF008000),
+    Color(0xFFE80B0B),
   ];
 
   @override
@@ -27,14 +28,16 @@ class QuizGrille extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: List.generate(reponses.length, (index) {
         final reponse = reponses[index];
-
-        // On récupère la couleur selon l'index (boucle si plus de 4)
         final couleur = _paletteCouleurs[index % _paletteCouleurs.length];
+
+        // ✅ On vérifie si cette case doit être grisée
+        final bool estGrisee = indicesErreurs.contains(index);
 
         return QuizCase(
           titre: reponse.titre,
-          couleur: couleur,
-          onTap: () => onReponseSelected(reponse),
+          couleur: estGrisee ? Colors.grey[400]! : couleur, // ✅ Couleur grise si erreur
+          estActive: !estGrisee, // ✅ Désactivation logique
+          onTap: () => onReponseSelected(reponse, index),
         );
       }),
     );

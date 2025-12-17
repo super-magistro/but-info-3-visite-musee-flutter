@@ -10,11 +10,13 @@ import 'package:visite_musee/presentation/widgets/organismes/QuizMessageWidget.d
 
 class ConversationElementQuiz extends ElementDeConversation {
   final Quiz quiz;
-  final Function(Reponse) onAction;
+  final Function(Reponse, int) onAction; // Ajout de l'index pour savoir quel bouton griser
+  final List<int> indicesErreurs; // Liste des index à griser
 
   const ConversationElementQuiz({
     required this.quiz,
     required this.onAction,
+    this.indicesErreurs = const [], // Par défaut, aucune erreur
     super.estUnELementBloquant = true,
     super.temporisation = 500,
   });
@@ -24,7 +26,8 @@ class ConversationElementQuiz extends ElementDeConversation {
     ConversationTheme theme = ConversationTheme.SOMBRE,
   }) => QuizMessageWidget(
     reponses: quiz.reponses,
-    onSelection: onAction,
+    indicesErreurs: indicesErreurs, // On transmet les erreurs au Widget UI
+    onSelection: (reponse, index) => onAction(reponse, index),
     theme: theme,
   );
 }
