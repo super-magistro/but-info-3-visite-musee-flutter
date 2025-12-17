@@ -95,6 +95,19 @@ class AppRouter {
           ),
           transitionDuration: Duration.zero,
         );
+
+      case '/page_quiz_conversation':
+        final PageQuizConversationArguments arguments =
+            routeSettings.arguments! as PageQuizConversationArguments;
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (final BuildContext context,
+                  final Animation<double> animation,
+                  final Animation<double> secondaryAnimation) =>
+              PageQuizConversation(
+            musee: arguments.musee,
+          ),
+          transitionDuration: Duration.zero,
+        );
       case '/page_fin_parcours_conversation':
         final PageFinParcoursConversationArguments arguments =
         routeSettings.arguments! as PageFinParcoursConversationArguments;
@@ -195,6 +208,12 @@ class PageFinParcoursConversationArguments {
     this.parcoursSuggere,
     required this.aGagne,
   });
+}
+
+class PageQuizConversationArguments {
+  PageQuizConversationArguments(this.musee);
+
+  final Musee musee;
 }
 
 class PageQuizConversationArguments {
