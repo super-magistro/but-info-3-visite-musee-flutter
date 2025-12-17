@@ -8,6 +8,7 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
+import 'package:visite_musee/presentation/utils/tutoriel.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
@@ -16,7 +17,9 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 class PageOeuvreConversation extends StatefulWidget {
-  const PageOeuvreConversation({super.key});
+  const PageOeuvreConversation({
+    super.key,
+  });
 
   @override
   State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
@@ -25,6 +28,9 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
+  /* keys for the tutoriel */
+  final GlobalKey exitKey = GlobalKey();
+  final GlobalKey scanKey = GlobalKey();
 
   @override
   void initState() {
@@ -69,12 +75,25 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
       if (appState.tutoAuProgrammeFini && mounted) {
         setState(() {
           onPanelClose = () {
-            conversation..attendreProchainMessage()
-            ..forcerProchainMessage();
+            conversation
+              ..attendreProchainMessage()
+              ..forcerProchainMessage();
             setState(() {
               onPanelClose = null;
             });
           };
+        });
+      }
+    });
+
+    /* launches the tutoriel when everything is built  */
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (premiereOeuvrePasse == false) {
+        Future.delayed(const Duration(milliseconds: 300), () {
+          Tutoriel.show(context: context, listeTarget: {
+            exitKey: "Appuyez ici pour quitter le parcours",
+            scanKey: "Amusez vous à scanner les QR codes que vous trouverez",
+          });
         });
       }
     });
@@ -87,13 +106,14 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) => BarreDuBasParcours(
+        scanKey: scanKey,
         onPanelClose: onPanelClose,
         body: Scaffold(
           appBar: PreferredSize(
             preferredSize: Size.fromHeight(
               (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
             ),
-            child: const BarreDuHautParcours(),
+            child: BarreDuHautParcours(exitKey: exitKey),
           ),
           backgroundColor: AppCouleurs.noir,
           body: SingleChildScrollView(

@@ -7,7 +7,11 @@ import 'package:visite_musee/presentation/widgets/molecules/popup.dart';
 import 'package:visite_musee/presentation/widgets/organismes/contenu_popup_quitter_parcours.dart';
 
 class BoutonQuitterParcours extends StatelessWidget {
+  final Key? keyTuto;
+  final VoidCallback? onTap;
   const BoutonQuitterParcours({
+    this.keyTuto,
+    this.onTap,
     super.key,
     this.haveBackground = false,
   });
@@ -15,6 +19,7 @@ class BoutonQuitterParcours extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
+        key: keyTuto,
         onTap: () async {
           await showDialog<String>(
             context: context,

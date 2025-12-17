@@ -10,7 +10,9 @@ import 'package:visite_musee/presentation/widgets/molecules/logo_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_parcours.dart';
 
 class BarreDuHautParcours extends StatelessWidget {
+  final GlobalKey exitKey;
   const BarreDuHautParcours({
+    required this.exitKey,
     super.key,
   });
 
@@ -29,13 +31,13 @@ class BarreDuHautParcours extends StatelessWidget {
               padding: EdgeInsets.symmetric(
                 horizontal: AppEspacements.moyenGrand,
               ),
-              child: const Row(
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
-                  LogoParcours(),
-                  TitreParcours(),
-                  Spacer(),
-                  BoutonQuitterParcours(),
+                  const LogoParcours(),
+                  const TitreParcours(),
+                  const Spacer(),
+                  BoutonQuitterParcours(keyTuto: exitKey),
                 ],
               ),
             ),

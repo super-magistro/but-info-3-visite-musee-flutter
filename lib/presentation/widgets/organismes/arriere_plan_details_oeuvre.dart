@@ -35,6 +35,7 @@ class ArrierePlanDetailsOeuvre extends StatefulWidget {
 }
 
 class _ArrierePlanDetailsOeuvreState extends State<ArrierePlanDetailsOeuvre> {
+  GlobalKey exit = GlobalKey();
   @override
   void initState() {
     super.initState();
