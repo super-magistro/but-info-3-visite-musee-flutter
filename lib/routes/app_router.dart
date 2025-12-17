@@ -19,7 +19,9 @@ import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuv
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
 
+import '../domain/models/musee.dart';
 import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../presentation/pages/page_quiz_conversation.dart';
 
 class AppRouter {
   Route<dynamic>? onGenerate(final RouteSettings routeSettings) {
@@ -85,6 +87,19 @@ class AppRouter {
             final Animation<double> secondaryAnimation,
           ) =>
               const PageInfoOeuvreDansParcours(),
+          transitionDuration: Duration.zero,
+        );
+
+      case '/page_quiz_conversation':
+        final PageQuizConversationArguments arguments =
+            routeSettings.arguments! as PageQuizConversationArguments;
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (final BuildContext context,
+                  final Animation<double> animation,
+                  final Animation<double> secondaryAnimation) =>
+              PageQuizConversation(
+            musee: arguments.musee,
+          ),
           transitionDuration: Duration.zero,
         );
       case '/page_fin_parcours_conversation':
@@ -189,4 +204,10 @@ class PageFinParcoursConversationArguments {
 
   final Parcours parcours;
   final Parcours? parcoursSuggere;
+}
+
+class PageQuizConversationArguments {
+  PageQuizConversationArguments(this.musee);
+
+  final Musee musee;
 }
