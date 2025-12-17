@@ -16,6 +16,7 @@ import 'package:visite_musee/presentation/cubit/actualite/actualite_cubit.dart';
 import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 import 'package:visite_musee/presentation/cubit/audioAnecdote/audio_anecdote_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/cubit/scanMusee/scan_cubit.dart';
 import 'package:visite_musee/routes/app_router.dart';
@@ -87,6 +88,9 @@ Future<void> main() async {
         BlocProvider<AudioAnecdoteCubit>(
           create: (final BuildContext context) => AudioAnecdoteCubit(),
         ),
+        BlocProvider<ParcoursScenariseCubit>(
+          create: (final BuildContext context) => ParcoursScenariseCubit(),
+        ),
       ],
       child: VisiteMusee(),
     ),
@@ -100,19 +104,21 @@ class VisiteMusee extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => ResponsiveSizer(
-    builder: (final BuildContext context,final Orientation orientation, final ScreenType screenType) => MaterialApp(
-            onGenerateRoute: _appRouter.onGenerate,
-            initialRoute: '/page_accueil',
-            debugShowCheckedModeBanner: false,
-            darkTheme: ThemeData.dark(),
-            navigatorObservers: <NavigatorObserver>[CustomNavigatorObserver()],
-            themeMode: ThemeMode.dark,
-            builder: (final BuildContext context, final Widget? child) =>
-                MediaQuery(
-              data:
-                  MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
-              child: child!,
-            ),
+        builder: (final BuildContext context, final Orientation orientation,
+                final ScreenType screenType) =>
+            MaterialApp(
+          onGenerateRoute: _appRouter.onGenerate,
+          initialRoute: '/page_accueil',
+          debugShowCheckedModeBanner: false,
+          darkTheme: ThemeData.dark(),
+          navigatorObservers: <NavigatorObserver>[CustomNavigatorObserver()],
+          themeMode: ThemeMode.dark,
+          builder: (final BuildContext context, final Widget? child) =>
+              MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: TextScaler.noScaling),
+            child: child!,
           ),
-  );
+        ),
+      );
 }

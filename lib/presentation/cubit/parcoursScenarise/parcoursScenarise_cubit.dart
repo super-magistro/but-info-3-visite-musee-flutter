@@ -1,0 +1,10 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_state.dart';
+
+class ParcoursScenariseCubit extends Cubit<ParcoursScenariseState> {
+  ParcoursScenariseCubit() : super(const ParcoursScenariseState());
+
+  void selectParcoursScenarises(bool isSelected) {
+    emit(state.copyWith(isParcoursScenariseSelected: isSelected));
+  }
+}

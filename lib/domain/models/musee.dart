@@ -5,6 +5,8 @@ import 'package:visite_musee/domain/models/contenu_langue.dart';
 import 'package:visite_musee/domain/models/decoupe.dart';
 import 'package:visite_musee/domain/models/salle.dart';
 
+import 'contenu_scenarise.dart';
+
 class Musee extends Equatable {
   const Musee({
     required this.nom,
@@ -18,11 +20,17 @@ class Musee extends Equatable {
     required this.versionPublication,
     required this.urlAvatar,
     required this.nomAvatar,
+    this.contenuScenarise,
   });
 
-  factory Musee.fromJSON(final Map<String, dynamic> json) {
+  factory Musee.fromJSON(
+    final Map<String, dynamic> json, [
+    final Map<String, dynamic>? jsonScenarise,
+    final Map<String, dynamic>? jsonScenariseImage,
+  ]) {
     try {
-      dotenv.env['COULEUR_MUSEE'] = json['metadonnees']['couleurMusee'] as String;
+      dotenv.env['COULEUR_MUSEE'] =
+          json['metadonnees']['couleurMusee'] as String;
       return Musee(
         versionPublication: json['version'] as String,
         nom: json['metadonnees']['nomMusee'] as String,
@@ -40,8 +48,14 @@ class Musee extends Equatable {
         imageVisiteLibre:
             (json['metadonnees']['imageVisiteLibre'] ?? '').split('/').last,
         creditsPhoto: json['metadonnees']['creditsPhotographiques'] as String,
-        urlAvatar: (json['metadonnees']['urlAvatar']  ?? '').split('/').last,
+        urlAvatar: (json['metadonnees']['urlAvatar'] ?? '').split('/').last,
         nomAvatar: json['metadonnees']['nomAvatar'] as String,
+        contenuScenarise: jsonScenarise != null
+            ? ContenuScenarise.fromJSON(
+                jsonScenarise,
+                jsonScenariseImage ?? {},
+              )
+            : null,
       );
     } on Exception catch (_) {
       throw Exception('Impossible de créer un objet Musee à partir du JSON');
@@ -59,6 +73,7 @@ class Musee extends Equatable {
   final String creditsPhoto;
   final String urlAvatar;
   final String nomAvatar;
+  final ContenuScenarise? contenuScenarise;
 
   @override
   List<Object?> get props => <Object?>[
@@ -73,5 +88,6 @@ class Musee extends Equatable {
         creditsPhoto,
         urlAvatar,
         nomAvatar,
+        contenuScenarise,
       ];
 }

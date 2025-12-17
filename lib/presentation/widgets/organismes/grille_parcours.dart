@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/models/parcours_scenarise.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/section_page_accueil.dart';
@@ -13,12 +14,14 @@ class GrilleParcours extends StatelessWidget {
     required this.parcours,
     required this.parcoursMoment,
     required this.musee,
+    this.parcoursScenarises,
     super.key,
   });
 
   final List<Parcours> parcours;
   final Parcours parcoursMoment;
   final Musee musee;
+  final List<ParcoursScenarise>? parcoursScenarises;
 
   @override
   Widget build(final BuildContext context) {
@@ -58,12 +61,14 @@ class GrilleParcours extends StatelessWidget {
             parcoursMoment: parcoursMoment,
             parcours: parcours,
             musee: musee,
+            parcoursScenarises: parcoursScenarises,
           )
         else
           SectionParcoursPageAccueilTelephone(
             parcoursMoment: parcoursMoment,
             parcours: parcours,
             musee: musee,
+            parcoursScenarises: parcoursScenarises,
           ),
       ],
     );

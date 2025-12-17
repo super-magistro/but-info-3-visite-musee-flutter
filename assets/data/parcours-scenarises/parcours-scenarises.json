@@ -1,0 +1,18 @@
+{
+  "parcours": [
+    {
+      "id": 1,
+      "titre": "Panique au bal du Muséum !",
+      "descriptionCourte": "Mène l’enquête et retrouve la star du Grand Bal du Muséum...",
+      "descriptionLongue": "Le Grand Bal annuel va commencer, mais la star du spectacle a été volée ! Mène l'enquête auprès des animaux.",
+      "image": 0,
+      "tags": [
+        "Enquête",
+        "Facile",
+        "Famille"
+      ],
+      "duree": 7,
+      "premiereEtape": 1
+    }
+  ]
+}
