@@ -11,7 +11,7 @@ class BoutonActionConversation extends StatelessWidget {
         required this.onTap,
         required this.messageFontSize,
         Key? key,
-      this.icon,})
+        this.icon,})
       : super(key: key);
   final String texte;
   final VoidCallback onTap;
@@ -20,24 +20,28 @@ class BoutonActionConversation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double horizontalPadding = Device.screenType == ScreenType.tablet ? 3.w : 5.w;
+
     return GestureDetector(
       onTap: onTap,
-      child: DecoratedBox(
+      child: Container(
+        height: 5.h,
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         decoration: BoxDecoration(
           color: AppCouleurs.principale,
           borderRadius: AppDecoration.normalRadius,
         ),
-        child: Padding(
-          padding: EdgeInsets.all(1.5.w),
-          child: Row(
-            children: [
-              Texte(contenu: texte, taille: AppPolices.petitTexte.copyWith(fontSize: messageFontSize),),
-              if (icon == null) Container() else icon!
-            ],
-          ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            Texte(
+              contenu: texte,
+              taille: AppPolices.petitTexte.copyWith(fontSize: messageFontSize),
+            ),
+          ],
         ),
       ),
     );
   }
 }
-//bouton appelé nulle part

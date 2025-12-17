@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:visite_musee/presentation/widgets/atomes/icone.dart';
 
 class BoutonScan extends StatelessWidget {
+  final Key? keyTuto;
   const BoutonScan({
+    this.keyTuto,
     required this.indexOngletActif,
     this.disabled = false,
     this.onTap,
@@ -20,6 +22,7 @@ class BoutonScan extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
+        key: keyTuto,
         onTap: () async {
           if (disabled) {
             return;

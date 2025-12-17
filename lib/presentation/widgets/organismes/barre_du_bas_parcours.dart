@@ -17,7 +17,9 @@ import 'package:visite_musee/presentation/widgets/organismes/popup_info.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
 
 class BarreDuBasParcours extends StatefulWidget {
+  final GlobalKey scanKey;
   const BarreDuBasParcours({
+    required this.scanKey,
     required this.body,
     super.key,
     this.onPanelClose,
@@ -198,16 +200,22 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                       return Align(
                         alignment: Alignment.centerRight,
                         child: BlinkingOpacity(
-                          key: UniqueKey(),
-                          isEnabled: parcoursState.faireClignoterBoutonScan,
-                          child: BoutonScan(
-                            onTap: () {
-                              BlocProvider.of<ParcoursCubit>(context)
-                                  .toggleFaireClignoterBoutonScan();
-                            },
-                            indexOngletActif: OngletsApp.aucun,
-                          ),
-                        ),
+                            key: UniqueKey(),
+                            isEnabled: parcoursState.faireClignoterBoutonScan,
+                            child: Visibility(
+                              visible: true,
+                              maintainSize: true,
+                              maintainAnimation: true,
+                              maintainState: true,
+                              child: BoutonScan(
+                                keyTuto: widget.scanKey,
+                                onTap: () {
+                                  BlocProvider.of<ParcoursCubit>(context)
+                                      .toggleFaireClignoterBoutonScan();
+                                },
+                                indexOngletActif: OngletsApp.aucun,
+                              ),
+                            )),
                       );
                     }
                     return const SizedBox();
@@ -222,7 +230,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
           onPanelSlide: (final double position) {
             setState(() {
               couleurAssombrissement =
-                  Colors.black.withOpacity(0.45 * position);
+                  Colors.black.withValues(alpha: 0.45 * position);
             });
           },
           controller: _panelController,
