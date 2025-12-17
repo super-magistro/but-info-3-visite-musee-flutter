@@ -16,6 +16,10 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 
+import '../../../main.dart';
+import '../../../routes/app_router.dart';
+import '../publicationCubit/publication_cubit.dart';
+
 class ParcoursCubit extends Cubit<ParcoursState> {
   final ParcoursRepository parcoursRepository;
 
@@ -58,11 +62,17 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     // On se positionne sur l'oeuvre actuelle afin de pouvoir continuer le parcours à partir de l'oeuvre suivante
     // Utile dans le cas où l'utilisateur saute une oeuvre grace a la grille dans le panneau "AU PROGRAMME"
     allerOeuvrePrecise(index);
-    allerOeuvreSuivante();
-    await Navigator.pushNamedAndRemoveUntil(
+
+    // 3. NAVIGATION VERS LE QUIZ (Nouvelle étape)
+    // On récupère le musée depuis le PublicationCubit (via getIt ou context)
+    // Note: Assurez-vous d'importer PageQuizConversationArguments
+    await Navigator.pushNamed(
       context,
-      '/page_oeuvre_conversation',
-      (final Route<dynamic> route) => false,
+      '/page_quiz_conversation',
+      arguments: PageQuizConversationArguments(
+        // On suppose que le musée est accessible via votre injection de dépendance
+        getIt<PublicationCubit>().musee!,
+      ),
     );
   }
 
