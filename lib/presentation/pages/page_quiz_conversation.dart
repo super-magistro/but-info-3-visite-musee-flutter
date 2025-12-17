@@ -51,9 +51,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   Future<void> _initialiserContenuQuiz() async {
     try {
       // Chargement via le repository (nom direct ou slug)
-      print("C'est good");
       final quiz = await QuizRepository.trouverQuizDuMusee();
-      print("ca marche bien");
 
       setState(() => _isLoading = false);
 
@@ -66,7 +64,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
       ]);
     } catch (e) {
       // En cas d'erreur ou fichier manquant, on skip vers la suite
-      //_terminerLeQuiz();
+      _terminerLeQuiz();
     }
   }
 
@@ -82,11 +80,21 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             conversationCubit.ajouterElement(
               const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
             );
+
+            Future.delayed(const Duration(seconds: 2), () {
+              context.read<ParcoursCubit>().allerOeuvreSuivante();
+              if (mounted) _terminerLeQuiz();
+            });
           },
           onDefaite: () {
             conversationCubit.ajouterElement(
               const ConversationElementTexteMessage("On dirait que Wilson t'a distrait..."),
             );
+
+            Future.delayed(const Duration(seconds: 2), () {
+              context.read<ParcoursCubit>().allerOeuvreSuivante();
+              if (mounted) _terminerLeQuiz();
+            });
             },
         );
         if (!reponse.bonneReponse) _errorCount++;
