@@ -99,13 +99,16 @@ class AppRouter {
         final PageFinParcoursConversationArguments arguments =
         routeSettings.arguments! as PageFinParcoursConversationArguments;
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
+          pageBuilder: (
+              final BuildContext context,
               final Animation<double> animation,
-              final Animation<double> secondaryAnimation,) =>
+              final Animation<double> secondaryAnimation,
+              ) =>
               PageFinParcoursConversation(
                 parcours: arguments.parcours,
                 parcoursSuggere: arguments.parcoursSuggere,
-                aGagne: true // @todo : mettre à jour avec le vrai paramètre de victoir ou de défaite
+                // Utilisation du paramètre dynamique provenant de l'énigme
+                aGagne: arguments.aGagne,
               ),
           transitionDuration: Duration.zero,
         );
@@ -183,10 +186,15 @@ class PageDetailParcoursArguments {
 }
 
 class PageFinParcoursConversationArguments {
-  PageFinParcoursConversationArguments(this.parcours, this.parcoursSuggere);
-
   final Parcours parcours;
   final Parcours? parcoursSuggere;
+  final bool aGagne;
+
+  PageFinParcoursConversationArguments({
+    required this.parcours,
+    this.parcoursSuggere,
+    required this.aGagne,
+  });
 }
 
 class PageQuizConversationArguments {
