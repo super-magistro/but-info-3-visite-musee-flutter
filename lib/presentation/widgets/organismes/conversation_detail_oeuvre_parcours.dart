@@ -65,18 +65,21 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
       oeuvre: oeuvre,
       estDerniereOeuvre: estDerniereOeuvre,
       estDansParcours: true,
-      naviguerVersFinDeParcours: () async {
-        final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
+          naviguerVersFinDeParcours: () async {
+            final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
 
-        await Navigator.pushNamed(
-          context,
-          '/page_fin_parcours_conversation',
-          arguments: PageFinParcoursConversationArguments(
-            parcoursState.parcours!,
-            parcoursSuggere,
-          ),
-        );
-      },
+            await Navigator.pushNamed(
+              context,
+              '/page_fin_parcours_conversation',
+              arguments: PageFinParcoursConversationArguments(
+                // ✅ Utilisez les variables déjà définies plus haut dans votre build
+                parcours: parcoursState.parcours!,
+                parcoursSuggere: parcoursSuggere,
+                // ✅ Par défaut on met true (ou la logique de votre choix)
+                aGagne: true,
+              ),
+            );
+          },
       continuerParcours: () async {
         await BlocProvider.of<ParcoursCubit>(context)
             .continuerParcours(oeuvre.id, context);

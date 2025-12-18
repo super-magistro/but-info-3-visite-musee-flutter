@@ -32,12 +32,14 @@ class FinParcoursConversation extends StatefulWidget {
     required this.nomParcours,
     required this.parcoursSuggere,
     required this.context,
+    this.onResultatEnigme, // Nouveau callback
     super.key,
   });
 
   final String nomParcours;
   final Parcours? parcoursSuggere;
   final BuildContext context;
+  final Function(bool aGagne)? onResultatEnigme;
 
   Future<void> changerDeParcours(final BuildContext context) async {
     if (getIt<PublicationCubit>().musee != null) {
@@ -169,11 +171,19 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       ),
     );
 
+
     // Ajoutez la suggestion de parcours et les boutons (logique réutilisée)
     _ajouterSuggestionEtBoutons(elementsDeDefaite);
 
     // 🚨 Débloque et relance la conversation
     conversation.ajouterElements(elementsDeDefaite);
+
+    Future.delayed(const Duration(milliseconds: 300), () {
+      if (widget.onResultatEnigme != null) {
+        // On force l'état à false pour afficher la Zarafa triste
+        widget.onResultatEnigme!(false);
+      }
+    });
   }
 
   // 🚨 1. MÉTHODE POUR AJOUTER LA SUITE DE LA CONVERSATION
@@ -186,6 +196,10 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         "Absolument ! L'orang-outan est notre coupable. Bien joué ! Tu as résolu l'énigme !",
       ),
     );
+
+    if (widget.onResultatEnigme != null) {
+      widget.onResultatEnigme!(true);
+    }
 
     _ajouterSuggestionEtBoutons(elementsDeVictoire);
 
