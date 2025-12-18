@@ -106,12 +106,10 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           conversationCubit.ajouterElements(nouveauxElements);
 
         } else {
-          print("⚠️ Aucun scénario trouvé pour l'ID $idOeuvre");
           _terminerLeQuiz();
         }
       }
     } catch (e) {
-      print("🔴 Erreur initialisation : $e");
       if (mounted) _terminerLeQuiz();
     }
   }
@@ -127,7 +125,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           conversationCubit.ajouterElement(
             const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
           );
-          Future.delayed(const Duration(seconds: 7), () {
+          Future.delayed(const Duration(seconds: 4), () {
             if (mounted) {
               context.read<ParcoursCubit>().allerOeuvreSuivante();
               _terminerLeQuiz();
@@ -148,7 +146,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                 "Dommage ! La réponse était : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
               ),
             );
-            Future.delayed(const Duration(seconds: 7), () {
+            Future.delayed(const Duration(seconds: 4), () {
               if (mounted) {
                 context.read<ParcoursCubit>().allerOeuvreSuivante();
                 _terminerLeQuiz();
