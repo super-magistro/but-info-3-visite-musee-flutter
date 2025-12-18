@@ -27,10 +27,10 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
+  bool isAlerteActive = false;
   /* keys for the tutoriel */
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
-  bool isAlerteActive = false;
 
   @override
   void initState() {
@@ -86,9 +86,8 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
       if (appState.tutoAuProgrammeFini && mounted) {
         setState(() {
           onPanelClose = () {
-            conversation
-              ..attendreProchainMessage()
-              ..forcerProchainMessage();
+            conversation..attendreProchainMessage()
+            ..forcerProchainMessage();
             setState(() {
               onPanelClose = null;
             });
