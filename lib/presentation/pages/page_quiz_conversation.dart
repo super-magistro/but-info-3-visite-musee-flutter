@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
@@ -16,6 +19,9 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/convers
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_quiz_message.dart';
+
+import '../../domain/models/dialogue.dart';
+import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
 class PageQuizConversation extends StatefulWidget {
   const PageQuizConversation({
@@ -48,27 +54,63 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _initialiserContenuQuiz();
   }
 
+  bool _isInitialized = false; // 👈 Ajoute ceci en haut de ton State
+
   Future<void> _initialiserContenuQuiz() async {
+    // 1. Sécurité indispensable pour éviter les doublons lors des reconstructions
+    if (_isInitialized) return;
+    _isInitialized = true;
+
     try {
-      final quiz = await QuizRepository.trouverQuizDuMusee();
+      // 2. Chargement des données JSON
+      final String contenu = await rootBundle.loadString('assets/data/parcours-scenarises/parcours_dialogues.json');
+      final Map<String, dynamic> data = json.decode(contenu);
 
-      if (!mounted) return;
-      setState(() => _isLoading = false);
+      // 3. Récupération de l'œuvre via le ParcoursCubit
+      final stateParcours = context.read<ParcoursCubit>().state;
 
-      conversationCubit.ajouterElements([
-        const ConversationElementTexteMessage(
-          "C'est l'heure du défi ! Réponds correctement pour continuer l'aventure.",
-          temporisation: 500,
-        ),
-        // ✅ Correction ici : retrait du 'const' car quiz.question est une variable
-        ConversationElementTexteMessage(
-          quiz.question,
-          temporisation: 500,
-        ),
-        _buildQuizElement(quiz),
-      ]);
+      if (stateParcours is ParcoursEnCoursState) {
+        final String idOeuvre = stateParcours.parcours.oeuvres[stateParcours.oeuvreActuelle].oeuvre!.id.toString();
+        final scenarioData = data['dialogues_par_oeuvre'][idOeuvre];
+
+        if (scenarioData != null) {
+          final scenario = ScenarioDialogue.fromJson(scenarioData);
+
+          if (mounted) {
+            setState(() => _isLoading = false);
+          }
+
+          // --- PRÉPARATION DE LA LISTE (TOUT D'UN COUP) ---
+          final List<ElementDeConversation> nouveauxElements = [];
+
+          // 4. On ajoute les messages d'introduction depuis le JSON
+          for (var msg in scenario.messagesIntroduction) {
+            nouveauxElements.add(
+              ConversationElementTexteMessage(msg, temporisation: 500),
+            );
+          }
+
+          // 5. On ajoute la question du quiz
+          nouveauxElements.add(
+            ConversationElementTexteMessage(
+              scenario.quiz.question,
+              temporisation: 500,
+            ),
+          );
+
+          // 6. On ajoute le widget de quiz interactif
+          nouveauxElements.add(_buildQuizElement(scenario.quiz));
+
+          // --- ENVOI AU CUBIT ---
+          // Cette méthode vide la conversation et lance la nouvelle séquence
+          conversationCubit.ajouterElements(nouveauxElements);
+
+        } else {
+          _terminerLeQuiz();
+        }
+      }
     } catch (e) {
-      _terminerLeQuiz();
+      if (mounted) _terminerLeQuiz();
     }
   }
 
@@ -83,7 +125,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           conversationCubit.ajouterElement(
             const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
           );
-          Future.delayed(const Duration(seconds: 2), () {
+          Future.delayed(const Duration(seconds: 4), () {
             if (mounted) {
               context.read<ParcoursCubit>().allerOeuvreSuivante();
               _terminerLeQuiz();
@@ -104,7 +146,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                 "Dommage ! La réponse était : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
               ),
             );
-            Future.delayed(const Duration(seconds: 2), () {
+            Future.delayed(const Duration(seconds: 4), () {
               if (mounted) {
                 context.read<ParcoursCubit>().allerOeuvreSuivante();
                 _terminerLeQuiz();
