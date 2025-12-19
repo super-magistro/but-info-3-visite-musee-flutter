@@ -16,11 +16,13 @@ class LancementParcoursConversation extends StatefulWidget {
   const LancementParcoursConversation({
     required this.description,
     required this.oeuvres,
+    this.setAlerteActive,
     super.key,
   });
 
   final List<OeuvreParcours> oeuvres;
   final String description;
+  final Function? setAlerteActive;
 
   @override
   State<LancementParcoursConversation> createState() =>
@@ -65,6 +67,12 @@ class _LancementParcoursConversationState
       ],
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
+
+    conversation.stream.listen((final dynamic state) {
+      if (state.elementsAAfficher.length - 1 == state.elementsVisibles.length && mounted) {
+        widget.setAlerteActive!();
+      }
+    });
   }
 
   @override
