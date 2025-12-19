@@ -11,9 +11,10 @@ import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
 import 'package:visite_musee/presentation/widgets/molecules/lancement_parcours_conversation.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
+import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
-class PageDetailsParcours extends StatelessWidget {
+class PageDetailsParcours extends StatefulWidget {
   const PageDetailsParcours({
     required this.parcours,
     this.estParcoursDuMoment = false,
@@ -21,8 +22,23 @@ class PageDetailsParcours extends StatelessWidget {
   });
 
   final bool estParcoursDuMoment;
+  final bool isAlerteActive = false;
 
   final Parcours parcours;
+
+  @override
+  State<PageDetailsParcours> createState() => _PageDetailsParcoursConversationState();
+}
+
+  class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
+  //alerte is displayed when the widget is loaded
+  bool isAlerteActive = false;
+  late bool aGagneLocal;
+
+  @override
+  void initState() {
+  super.initState();
+  }
 
   @override
   Widget build(final BuildContext context) =>
@@ -32,15 +48,27 @@ class PageDetailsParcours extends StatelessWidget {
           if (parcoursState is! ParcoursEnCoursState) {
             return const SizedBox();
           }
-          return PageDeBase(
+          return Calque(
+              alerteActive: isAlerteActive,
+              nomImage: 'zarafa_introduction_enquête.png',
+              texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
+              onTap: () {
+                // Shut the displayed pop-up to reveal the summary of the parcours
+                if (isAlerteActive) {
+                  setState(() {
+                    isAlerteActive = false;
+                  });
+                }
+              },
+              body: PageDeBase(
             sansMarge: true,
             sansMenu: true,
             children: <Widget>[
               ImageParcoursDetaillee(
-                nomParcours: parcours.titre,
-                image: parcours.image,
-                nombreOeuvre: parcours.oeuvres.length,
-                duree: int.parse(parcours.duree),
+                nomParcours: widget.parcours.titre,
+                image: widget.parcours.image,
+                nombreOeuvre: widget.parcours.oeuvres.length,
+                duree: int.parse(widget.parcours.duree),
               ),
               Padding(
                 padding: EdgeInsets.only(
@@ -63,9 +91,9 @@ class PageDetailsParcours extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     TitreDetailParcours(
-                      estParcoursDuMoment: estParcoursDuMoment,
-                      titre: parcours.titre,
-                      nbOeuvre: parcours.oeuvres.length,
+                      estParcoursDuMoment: widget.estParcoursDuMoment,
+                      titre: widget.parcours.titre,
+                      nbOeuvre: widget.parcours.oeuvres.length,
                     ),
                     Container(
                       height: MediaQuery.of(context).size.height * 0.66,
@@ -78,15 +106,20 @@ class PageDetailsParcours extends StatelessWidget {
                         ),
                       ),
                       child: LancementParcoursConversation(
-                        description: parcours.description,
+                        description: widget.parcours.description,
                         oeuvres: parcoursState.parcours.oeuvres,
+                        setAlerteActive: () {
+                          setState(() {
+                            isAlerteActive = true;  // Affiche le calque
+                          });
+                        },
                       ),
                     ),
                   ],
                 ),
               ),
             ],
-          );
+          ));
         },
       );
 }
