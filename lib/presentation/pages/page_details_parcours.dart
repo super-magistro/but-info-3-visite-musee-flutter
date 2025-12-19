@@ -10,11 +10,12 @@ import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
 import 'package:visite_musee/presentation/widgets/molecules/lancement_parcours_conversation.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
+import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 
-class PageDetailsParcours extends StatelessWidget {
+class PageDetailsParcours extends StatefulWidget {
   const PageDetailsParcours({
     required this.infos,
     this.estParcoursDuMoment = false,
@@ -25,6 +26,21 @@ class PageDetailsParcours extends StatelessWidget {
   final bool estParcoursDuMoment;
   final InfosCarteParcours infos;
   final bool isParcoursScenarise;
+  final bool isAlerteActive = false;
+
+  @override
+  State<PageDetailsParcours> createState() => _PageDetailsParcoursConversationState();
+}
+
+  class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
+  //alerte is displayed when the widget is loaded
+  bool isAlerteActive = false;
+  late bool aGagneLocal;
+
+  @override
+  void initState() {
+  super.initState();
+  }
 
   @override
   Widget build(final BuildContext context) =>
@@ -34,21 +50,33 @@ class PageDetailsParcours extends StatelessWidget {
           if (parcoursState is! ParcoursEnCoursState) {
             return const SizedBox();
           }
-          return PageDeBase(
+          return Calque(
+              alerteActive: isAlerteActive,
+              nomImage: 'zarafa_introduction_enquête.png',
+              texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
+              onTap: () {
+                // Shut the displayed pop-up to reveal the summary of the parcours
+                if (isAlerteActive) {
+                  setState(() {
+                    isAlerteActive = false;
+                  });
+                }
+              },
+              body: PageDeBase(
             sansMarge: true,
             sansMenu: true,
             children: <Widget>[
               FutureBuilder<String>(
-                  future: infos.imagePath,
+                  future: widget.infos.imagePath,
                   builder: (context, snapshot) {
                     if (!snapshot.hasData) {
                       return const SizedBox();
                     } else {
                       return ImageParcoursDetaillee(
-                        nomParcours: infos.titre,
+                        nomParcours: widget.infos.titre,
                         image: snapshot.data!,
-                        nombreOeuvre: infos.nombreEtapesOuOeuvres,
-                        duree: infos.nombreEtapesOuOeuvres,
+                        nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                        duree: widget.infos.nombreEtapesOuOeuvres,
                       );
                     }
                   }),
@@ -73,9 +101,9 @@ class PageDetailsParcours extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     TitreDetailParcours(
-                      estParcoursDuMoment: estParcoursDuMoment,
-                      titre: infos.titre,
-                      nbOeuvre: infos.nombreEtapesOuOeuvres,
+                      estParcoursDuMoment: widget.estParcoursDuMoment,
+                      titre: widget.infos.titre,
+                      nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
                     ),
                     Container(
                       height: MediaQuery.of(context).size.height * 0.66,
@@ -88,15 +116,20 @@ class PageDetailsParcours extends StatelessWidget {
                         ),
                       ),
                       child: LancementParcoursConversation(
-                        description: infos.descriptionLongue,
+                        description: widget.infos.descriptionLongue,
                         oeuvres: parcoursState.parcours.oeuvres,
+                        setAlerteActive: () {
+                          setState(() {
+                            isAlerteActive = true;  // Affiche le calque
+                          });
+                        },
                       ),
                     ),
                   ],
                 ),
               ),
             ],
-          );
+          ));
         },
       );
 }
