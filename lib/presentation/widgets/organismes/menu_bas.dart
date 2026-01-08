@@ -84,6 +84,15 @@ class _MenuBasState extends State<MenuBas> {
                       indexActif: OngletsApp.plan,
                       fonctionnel: true,
                     ),
+                    BoutonMenu(
+                      chemin: '/galerie',
+                      image: 'assets/icons/icon_gallery.png',
+                      taille: tailleBoutonMenu,
+                      texte: 'Galerie',
+                      indexOngletActif: widget.indexOngletActif,
+                      indexActif: OngletsApp.plan,
+                      fonctionnel: true,
+                    ),
                     SizedBox(
                       width:
                           Device.screenType == ScreenType.tablet ? 14.w : 18.w,

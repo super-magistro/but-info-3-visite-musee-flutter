@@ -36,6 +36,7 @@ class _PageCredits extends State<PageCredits> {
 
   final Map<String, String> imagesGaleries = <String, String>{
     'assets/logos/alienor.png': 'Aliénor.org - Conseil des musées',
+    'assets/logos/romain.jpg': 'Mec super moche',
     'assets/logos/univ.png': 'Université de La Rochelle',
     'assets/logos/prefet.png': 'Prefecture Nouvelle-Aquitaine',
     'assets/logos/canope.jpg': 'Réseau Canopé',

@@ -144,6 +144,16 @@ class AppRouter {
               ),
           transitionDuration: Duration.zero,
         );
+      case '/galerie':
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> seccondaryAnimation,) =>
+              PageCredits(
+                musee: getIt<PublicationCubit>().musee!,
+              ),
+          transitionDuration: Duration.zero,
+        );
       case '/credits':
         return PageRouteBuilder<Widget>(
           pageBuilder: (final BuildContext context,
