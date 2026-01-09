@@ -12,6 +12,7 @@ import 'package:visite_musee/presentation/pages/page_accueil.dart';
 import 'package:visite_musee/presentation/pages/page_credits.dart';
 import 'package:visite_musee/presentation/pages/page_details_parcours.dart';
 import 'package:visite_musee/presentation/pages/page_fin_parcours_conversation.dart';
+import 'package:visite_musee/presentation/pages/page_galerie.dart';
 import 'package:visite_musee/presentation/pages/page_liste_oeuvres.dart';
 import 'package:visite_musee/presentation/pages/page_oeuvre_conversation.dart';
 import 'package:visite_musee/presentation/pages/page_plan.dart';
@@ -149,9 +150,7 @@ class AppRouter {
           pageBuilder: (final BuildContext context,
               final Animation<double> animation,
               final Animation<double> seccondaryAnimation,) =>
-              PageCredits(
-                musee: getIt<PublicationCubit>().musee!,
-              ),
+              PageGalerie(),
           transitionDuration: Duration.zero,
         );
       case '/credits':
