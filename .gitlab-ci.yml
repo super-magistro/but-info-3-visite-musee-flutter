@@ -22,7 +22,8 @@ build-sonar:
     - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -o sonar-scanner.zip
     - unzip sonar-scanner.zip
   script: 
-    - cd sonar-scanner-4.8.0.2856-linux/bin
+    - cd sonar-scanner-4.8.0.2856-linux/bin/sonar-scanner
+    - pwd
     - ls
     - ls sonar-scanner
     - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
