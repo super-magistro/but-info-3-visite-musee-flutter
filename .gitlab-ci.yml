@@ -8,10 +8,11 @@ stages:
 
 flutter-tests:
   stage: test
-  image: cirrusci/flutter:latest
+  image: ghcr.io/cirruslabs/flutter:stable
   tags:
     - docker
   script:
+    - flutter pub get
     - flutter test --coverage
   artifacts:
     paths:
