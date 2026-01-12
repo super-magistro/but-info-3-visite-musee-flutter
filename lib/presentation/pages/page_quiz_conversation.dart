@@ -125,23 +125,21 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         // On récupère aussi l'index du bouton cliqué
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
-          conversationCubit.ajouterElement(
+          /*conversationCubit.ajouterElement(
             const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
-          );
+          );*/
           /* The one and only clueeee*/
           context.read<IndiceCubit>().IndiceVictory();
 
           /* conversationCubit.ajouterElement(
             const ConversationElementListeIndicesMessage(),
           );*/
-          /*Future.delayed(const Duration(seconds: 4), () {
+          Future.delayed(const Duration(seconds: 8), () {
             if (mounted) {
               context.read<ParcoursCubit>().allerOeuvreSuivante();
               _terminerLeQuiz();
             }
-          });*/
-          conversationCubit.ajouterElement(
-              const ConversationElementTexteMessage("indices ci-dessus"));
+          });
         } else {
           // --- ERREUR ---
           setState(() {

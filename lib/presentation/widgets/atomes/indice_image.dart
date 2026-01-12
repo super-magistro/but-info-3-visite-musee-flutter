@@ -25,8 +25,8 @@ class IndiceImage extends StatelessWidget {
           : "assets/data/images/cadeauIndiceferme.png",
       width: size,
       height: size,
-      fit: BoxFit.cover,
-      color: decouvert ? null : Colors.black,
+      fit: BoxFit.contain,
+      //color: decouvert ? null : Colors.black,
       colorBlendMode: decouvert ? null : BlendMode.saturation,
     );
   }

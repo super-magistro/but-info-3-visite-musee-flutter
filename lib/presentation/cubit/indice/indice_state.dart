@@ -14,6 +14,8 @@ class IndiceState {
   final int nbIndices;
   /* List with the passed clues*/
   final Map<Indice, bool> listeIndices;
+  final Indice? dernierIndiceDecouvert;
+
   /* ça s'est bien passé ouuuu? to know what we will display*/
   final IndiceEvent lastEvent;
   final bool estInitialise; // si on change de parcours
@@ -23,24 +25,22 @@ class IndiceState {
     required this.nbIndices,
     this.lastEvent = IndiceEvent.yAR,
     this.estInitialise = false,
+    required this.dernierIndiceDecouvert,
   });
-
-  /*
-  const IndiceState.initial(this.estInitialise)
-      : nbIndices = 0,
-        listeIndices = const {},
-        lastEvent = IndiceEvent.yAR;*/
-
-  IndiceState copyWith(
-      {int? nbIndices,
-      Map<Indice, bool>? listeIndices,
-      IndiceEvent? lastEvent,
-      bool? estInitialise}) {
+  IndiceState copyWith({
+    int? nbIndices,
+    Map<Indice, bool>? listeIndices,
+    IndiceEvent? lastEvent,
+    bool? estInitialise,
+    Indice? dernierIndiceDecouvert,
+  }) {
     return IndiceState(
       nbIndices: nbIndices ?? this.nbIndices,
       listeIndices: listeIndices ?? this.listeIndices,
       lastEvent: lastEvent ?? this.lastEvent,
       estInitialise: estInitialise ?? this.estInitialise,
+      dernierIndiceDecouvert:
+          dernierIndiceDecouvert ?? this.dernierIndiceDecouvert,
     );
   }
 }

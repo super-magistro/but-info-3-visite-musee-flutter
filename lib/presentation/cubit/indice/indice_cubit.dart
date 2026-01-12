@@ -6,14 +6,16 @@ import 'indice_state.dart';
 
 class IndiceCubit extends Cubit<IndiceState> {
   IndiceCubit()
-      : super(const IndiceState(
-          nbIndices: 0,
-          listeIndices: {},
-          estInitialise: false,
-        ));
+      : super(
+          const IndiceState(
+            nbIndices: 0,
+            listeIndices: {},
+            estInitialise: false,
+            dernierIndiceDecouvert: null,
+          ),
+        );
 
   void initialiserIndices(List<Indice> listeIndices) {
-    debugPrint('🧠 :');
     emit(
       IndiceState(
         listeIndices: {
@@ -22,39 +24,36 @@ class IndiceCubit extends Cubit<IndiceState> {
         nbIndices: listeIndices.length,
         lastEvent: IndiceEvent.yAR,
         estInitialise: true,
+        dernierIndiceDecouvert: null,
       ),
     );
-    debugPrint('🧠 IndiceCubit INIT hash: ${identityHashCode(this)}');
   }
 
   void IndiceVictory() {
     debugPrint('🟢 IndiceVictory called');
-    debugPrint('🧠 IndiceCubit hash: ${identityHashCode(this)}');
-    debugPrint('📦 Current indices: ${state.listeIndices}');
 
-    /* We search for the first undiscovered clue*/
-    final undiscoveredEntry =
+    final undiscovered =
         state.listeIndices.entries.where((e) => e.value == false).toList();
 
-    if (undiscoveredEntry.isEmpty) {
-      debugPrint(' No undiscovered indice left');
+    if (undiscovered.isEmpty) {
+      debugPrint('❌ No undiscovered indice left');
       return;
     }
-    final indice = undiscoveredEntry.first.key;
 
-    /* Update map */
+    final indice = undiscovered.first.key;
+
     final updated = Map<Indice, bool>.from(state.listeIndices);
     updated[indice] = true;
 
-    /*Emit new state*/
     emit(
       state.copyWith(
         listeIndices: Map.unmodifiable(updated),
         lastEvent: IndiceEvent.victoire,
+        dernierIndiceDecouvert: indice,
       ),
     );
 
-    debugPrint('🟢 Indice emitted: $updated');
+    debugPrint('🟢 Indice discovered: ${indice.id}');
   }
 
   void reset() {
@@ -63,11 +62,16 @@ class IndiceCubit extends Cubit<IndiceState> {
         nbIndices: 0,
         listeIndices: {},
         estInitialise: false,
+        dernierIndiceDecouvert: null,
       ),
     );
   }
 
   void _IndiceDefaite() {
-    emit(state.copyWith(lastEvent: IndiceEvent.defaite));
+    emit(
+      state.copyWith(
+        lastEvent: IndiceEvent.defaite,
+      ),
+    );
   }
 }
