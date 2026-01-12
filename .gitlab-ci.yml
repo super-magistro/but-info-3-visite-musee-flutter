@@ -3,8 +3,20 @@ variables:
   GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
 
 stages:
+  - test
   - build-sonar
 
+flutter-tests:
+  stage: test
+  image: cirrusci/flutter:latest
+  tags:
+    - docker
+  script:
+    - flutter test --coverage
+  artifacts:
+    paths:
+      - coverage/lcov.info
+    expire_in: 1 hour
 
 build-sonar:
   stage: build-sonar
@@ -23,7 +35,7 @@ build-sonar:
     - unzip -q sonar-scanner.zip
     - export PATH=$PATH:$(pwd)/sonar-scanner-8.0.1.6346-linux-x64/bin
   script: 
-    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}" -Dsonar.dart.lcov.reportPaths=coverage/lcov.info
   allow_failure: true
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
