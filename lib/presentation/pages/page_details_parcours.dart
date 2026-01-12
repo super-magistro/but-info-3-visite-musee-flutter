@@ -34,7 +34,6 @@ class PageDetailsParcours extends StatefulWidget {
 }
 
 class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
-  //alerte is displayed when the widget is loaded
   bool isAlerteActive = false;
   late bool aGagneLocal;
 
@@ -121,7 +120,7 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                             oeuvres: parcoursState.parcours.oeuvres,
                             setAlerteActive: () {
                               setState(() {
-                                isAlerteActive = true; // Affiche le calque
+                                isAlerteActive = true;
                               });
                             },
                           ),
