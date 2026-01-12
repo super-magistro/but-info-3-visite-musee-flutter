@@ -3,24 +3,24 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/quizz.dart';
-import 'package:visite_musee/domain/repository/quiz_repository.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
+import 'package:visite_musee/presentation/cubit/indice/indice_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
-import 'package:visite_musee/presentation/widgets/atomes/image_stockage.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_quitter_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/info_parcours_en_cours.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_liste_indice_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_quiz_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../domain/models/dialogue.dart';
+import '../cubit/indice/indice_state.dart';
 import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
 class PageQuizConversation extends StatefulWidget {
@@ -63,14 +63,17 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
 
     try {
       // 2. Chargement des données JSON
-      final String contenu = await rootBundle.loadString('assets/data/parcours-scenarises/parcours_dialogues.json');
+      final String contenu = await rootBundle.loadString(
+          'assets/data/parcours-scenarises/parcours_dialogues.json');
       final Map<String, dynamic> data = json.decode(contenu);
 
       // 3. Récupération de l'œuvre via le ParcoursCubit
       final stateParcours = context.read<ParcoursCubit>().state;
 
       if (stateParcours is ParcoursEnCoursState) {
-        final String idOeuvre = stateParcours.parcours.oeuvres[stateParcours.oeuvreActuelle].oeuvre!.id.toString();
+        final String idOeuvre = stateParcours
+            .parcours.oeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
+            .toString();
         final scenarioData = data['dialogues_par_oeuvre'][idOeuvre];
 
         if (scenarioData != null) {
@@ -104,7 +107,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           // --- ENVOI AU CUBIT ---
           // Cette méthode vide la conversation et lance la nouvelle séquence
           conversationCubit.ajouterElements(nouveauxElements);
-
         } else {
           _terminerLeQuiz();
         }
@@ -119,18 +121,27 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
       quiz: quiz,
       // On passe la liste des index déjà cliqués au widget pour qu'il les grise
       indicesErreurs: _indicesCliques,
-      onAction: (reponse, index) { // On récupère aussi l'index du bouton cliqué
+      onAction: (reponse, index) {
+        // On récupère aussi l'index du bouton cliqué
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
           conversationCubit.ajouterElement(
             const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
           );
-          Future.delayed(const Duration(seconds: 4), () {
+          /* The one and only clueeee*/
+          context.read<IndiceCubit>().IndiceVictory();
+
+          /* conversationCubit.ajouterElement(
+            const ConversationElementListeIndicesMessage(),
+          );*/
+          /*Future.delayed(const Duration(seconds: 4), () {
             if (mounted) {
               context.read<ParcoursCubit>().allerOeuvreSuivante();
               _terminerLeQuiz();
             }
-          });
+          });*/
+          conversationCubit.ajouterElement(
+              const ConversationElementTexteMessage("indices ci-dessus"));
         } else {
           // --- ERREUR ---
           setState(() {
@@ -155,11 +166,10 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           } else {
             // PREMIÈRE CHANCE PERDUE
             conversationCubit.ajouterElement(
-              const ConversationElementTexteMessage("Ce n'est pas ça... Il te reste une chance !"),
+              const ConversationElementTexteMessage(
+                  "Ce n'est pas ça... Il te reste une chance !"),
             );
-            conversationCubit.ajouterElement(
-                _buildQuizElement(quiz)
-            );
+            conversationCubit.ajouterElement(_buildQuizElement(quiz));
           }
         }
       },
@@ -171,7 +181,8 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     final state = context.read<ParcoursCubit>().state;
     if (state is ParcoursEnCoursState) {
       // Vous appelez ici votre navigation vers l'étape suivante
-      Navigator.pushNamedAndRemoveUntil(context, '/page_oeuvre_conversation', (route) => false);
+      Navigator.pushNamedAndRemoveUntil(
+          context, '/page_oeuvre_conversation', (route) => false);
     }
   }
 
@@ -179,7 +190,8 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   Widget build(BuildContext context) {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (context, parcoursState) {
-        if (parcoursState is! ParcoursEnCoursState) return const SizedBox.shrink();
+        if (parcoursState is! ParcoursEnCoursState)
+          return const SizedBox.shrink();
 
         return Scaffold(
           // ✅ On utilise la couleur de fond de ton thème (sombre)
@@ -193,8 +205,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                   child: Container(
                     padding: EdgeInsets.symmetric(
                         horizontal: AppEspacements.normal,
-                        vertical: AppEspacements.petit
-                    ),
+                        vertical: AppEspacements.petit),
                     decoration: BoxDecoration(
                       color: AppCouleurs.gris, // Couleur de fond du header
                       borderRadius: BorderRadius.circular(20),
@@ -217,12 +228,28 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                 // 2. CORPS DE LA CONVERSATION QUIZ
                 Expanded(
                   child: _isLoading
-                      ? const Center(child: CircularProgressIndicator(color: AppCouleurs.noir))
-                      : Conversation(
-                    conversationCubit: conversationCubit,
-                    scrollable: true, // Pour pouvoir scroller si le quiz est long
-                  ),
-                ),
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                              color: AppCouleurs.noir))
+                      : BlocListener<IndiceCubit, IndiceState>(
+                          listener: (context, state) {
+                            debugPrint(
+                                '🟣 BlocListener triggered: ${state.lastEvent}');
+
+                            if (state.lastEvent == IndiceEvent.victoire) {
+                              conversationCubit.ajouterElement(
+                                  ConversationElementListeIndicesMessage(
+                                indices: state.listeIndices,
+                              ));
+                            }
+                          },
+                          child: Conversation(
+                            conversationCubit: conversationCubit,
+                            scrollable:
+                                true, // Pour pouvoir scroller si le quiz est long
+                          ),
+                        ),
+                )
               ],
             ),
           ),

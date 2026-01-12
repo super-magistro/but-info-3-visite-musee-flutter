@@ -1,67 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 
-import '../../styles/couleurs.dart';
-import '../../styles/espacements.dart';
+import '../../../domain/models/indice.dart';
+import '../../cubit/indice/indice_cubit.dart';
+import '../../cubit/indice/indice_state.dart';
 import '../atomes/indice_image.dart';
-import '../templates/conversation/vars.dart';
-import 'image_plein_ecran.dart';
 
-class ListeIndices extends StatelessWidget {
+class ListeIndices extends ElementDeConversationWidget {
   const ListeIndices({
     super.key,
+    required,
     required this.indices,
   });
 
-  final Map<String, bool> indices;
-  final ConversationTheme theme = ConversationTheme.SOMBRE;
+  final Map<Indice, bool> indices;
 
   @override
-  Widget build(final BuildContext context) {
-    return Container(
-      //A enlever selon dans quoi la liste d'indice sera appelé
-      margin: EdgeInsets.fromLTRB(50, 10, 0, 0),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: theme == ConversationTheme.SOMBRE ? sombre : claire,
-          borderRadius: const BorderRadius.only(
-            bottomRight: Radius.circular(25),
-            topRight: Radius.circular(25),
-            topLeft: Radius.circular(25),
-          ),
-        ),
-        /*ça padd */
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppEspacements.normal,
-            vertical: AppEspacements.petit,
-          ),
+  Widget build(BuildContext context) {
+    return BlocBuilder<IndiceCubit, IndiceState>(
+      builder: (context, state) {
+        final indices = state.listeIndices;
+
+        return Container(
+          margin: const EdgeInsets.fromLTRB(50, 10, 0, 0),
           child: Wrap(
-            spacing: AppEspacements.petit,
-            runSpacing: AppEspacements.petit,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               for (final entry in indices.entries)
-                GestureDetector(
-                  onTap: () async {
-                    await showDialog(
-                      context: context,
-                      barrierColor: AppCouleurs.noirFonce,
-                      builder: (_) => ImagePleinEcran(
-                        nomImage: entry.key,
-                        auteur: "",
-                        legende: "",
-                      ),
-                    );
-                  },
-                  child: IndiceImage(
-                    lienImage: entry.key,
+                if (entry.key.type == IndiceType.image)
+                  IndiceImage(
+                    lienImage: entry.key.value,
                     decouvert: entry.value,
-                  ),
-                ),
+                  )
+                else
+                  (/*
+                    texte: entry.key.value,
+                    decouvert: entry.value,*/
+                      Text("inidice hihihihihih")),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
-  /* bulle de message si j'ai bien compris */
 }

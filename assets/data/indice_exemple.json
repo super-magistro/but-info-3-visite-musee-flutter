@@ -1,0 +1,20 @@
+{
+  "parcours_id": "parcours_renaissance",
+  "indices": [
+    {
+      "id": "indice_1",
+      "type": "image",
+      "value": "principale-dbfc603b8395daa8ca323dfbf5bca56d.png"
+    },
+    {
+      "id": "indice_2",
+      "type": "image",
+      "value": "05384cffb2a05084cdf3443538d3328e.png"
+    },
+    {
+      "id": "indice_3",
+      "type": "text",
+      "value": "Un indice de qualité"
+    }
+  ]
+}

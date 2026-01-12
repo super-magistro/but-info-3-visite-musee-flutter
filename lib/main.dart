@@ -15,6 +15,7 @@ import 'package:visite_musee/domain/repository/publication_repository.dart';
 import 'package:visite_musee/presentation/cubit/actualite/actualite_cubit.dart';
 import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 import 'package:visite_musee/presentation/cubit/audioAnecdote/audio_anecdote_cubit.dart';
+import 'package:visite_musee/presentation/cubit/indice/indice_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
@@ -28,10 +29,16 @@ import 'package:visite_musee/utils/file_system_interface.dart';
 import 'package:visite_musee/utils/local_storage_interface.dart';
 import 'package:visite_musee/utils/shared_preference_manager.dart';
 
+import 'domain/repository/indice_repository.dart';
+
 final GetIt getIt = GetIt.instance;
 
 Future<void> setUpRepositoryCubit() async {
   getIt
+    //afac
+    ..registerSingleton<ParcoursRepository>(ParcoursRepository())
+    ..registerSingleton<IndiceRepository>(IndiceRepository())
+    //fin afac
     ..registerSingleton<PublicationRepository>(PublicationRepository())
     ..registerSingleton<OeuvreRepository>(OeuvreRepository())
     ..registerSingleton<PublicationCubit>(
@@ -79,6 +86,10 @@ Future<void> main() async {
           create: (final BuildContext context) => ParcoursCubit(
             parcoursRepository: ParcoursRepository(),
           ),
+        ),
+        // pas sure de ce que je fais
+        BlocProvider<IndiceCubit>(
+          create: (final BuildContext context) => IndiceCubit(),
         ),
         BlocProvider<ActualiteCubit>(
           create: (final BuildContext context) => ActualiteCubit(
