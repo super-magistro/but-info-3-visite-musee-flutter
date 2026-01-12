@@ -19,9 +19,9 @@ build-sonar:
       - "${SONAR_USER_HOME}/cache"
       - sonar-scanner/
   before_script:
-    - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip -o sonar-scanner.zip
+    - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.0.1.6346-linux.zip -o sonar-scanner.zip
     - unzip sonar-scanner.zip
-    - export PATH=$PATH:$(pwd)/sonar-scanner-5.0.1.3006-linux/bin
+    - export PATH=$PATH:$(pwd)/sonar-scanner-8.0.1.6346-linux/bin
     - sonar-scanner --version
   script: 
     - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
