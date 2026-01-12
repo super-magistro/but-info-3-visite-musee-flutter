@@ -1,6 +1,7 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
-import 'package:gal/gal.dart'; // Package pour la galerie
+import 'package:gal/gal.dart';
+import '../widgets/templates/camera_template.dart';
 
 class CameraScreen extends StatefulWidget {
   final String? frameAssetPath;
@@ -25,8 +26,6 @@ class _CameraScreenState extends State<CameraScreen> {
   FlashMode _flashMode = FlashMode.off;
   bool _isCameraInitialized = false;
   String? _errorMessage;
-
-  // --- NOUVEAU : Variable pour empêcher le double-clic (Crash Fix) ---
   bool _isTakingPicture = false;
 
   @override
@@ -88,36 +87,21 @@ class _CameraScreenState extends State<CameraScreen> {
 
   IconData _getFlashIcon() {
     switch (_flashMode) {
-      case FlashMode.off:
-        return Icons.flash_off;
-      case FlashMode.auto:
-        return Icons.flash_auto;
-      case FlashMode.always:
-        return Icons.flash_on;
-      case FlashMode.torch:
-        return Icons.highlight;
-      default:
-        return Icons.flash_off;
+      case FlashMode.off: return Icons.flash_off;
+      case FlashMode.auto: return Icons.flash_auto;
+      case FlashMode.always: return Icons.flash_on;
+      case FlashMode.torch: return Icons.highlight;
+      default: return Icons.flash_off;
     }
   }
 
-  // --- FONCTION DE PRISE DE PHOTO SÉCURISÉE ---
   Future<void> _takePicture() async {
-    // 1. Sécurité : On bloque si le contrôleur n'est pas prêt OU si une photo est déjà en cours
-    if (!_controller!.value.isInitialized || _isTakingPicture) {
-      return;
-    }
+    if (!_controller!.value.isInitialized || _isTakingPicture) return;
 
-    // 2. On active le verrou
-    setState(() {
-      _isTakingPicture = true;
-    });
+    setState(() => _isTakingPicture = true);
 
     try {
-      // 3. Prendre la photo
       final XFile image = await _controller!.takePicture();
-
-      // 4. Sauvegarder dans la Galerie
       await Gal.putImage(image.path);
 
       if (mounted) {
@@ -126,22 +110,15 @@ class _CameraScreenState extends State<CameraScreen> {
             backgroundColor: Colors.green));
       }
     } catch (e) {
-      // Gestion des erreurs
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text("Erreur sauvegarde : $e"),
             backgroundColor: Colors.red));
       }
     } finally {
-      // 5. IMPORTANT : On déverrouille le bouton quoi qu'il arrive
-      if (mounted) {
-        setState(() {
-          _isTakingPicture = false;
-        });
-      }
+      if (mounted) setState(() => _isTakingPicture = false);
     }
   }
-  // ---------------------------------
 
   @override
   void dispose() {
@@ -151,108 +128,18 @@ class _CameraScreenState extends State<CameraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (_errorMessage != null) {
-      return Scaffold(
-          backgroundColor: Colors.black,
-          body: Center(
-              child: Text(_errorMessage!,
-                  style: const TextStyle(color: Colors.white))));
-    }
-    if (!_isCameraInitialized || _controller == null) {
-      return const Scaffold(
-          backgroundColor: Colors.black,
-          body: Center(child: CircularProgressIndicator()));
-    }
-
-    // Calcul pour l'effet "Cover" (éviter l'étirement)
-    final size = MediaQuery.of(context).size;
-    final deviceRatio = size.width / size.height;
-    final scale = 1 / (_controller!.value.aspectRatio * deviceRatio);
-
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          // A. Vue Caméra (Zoomée pour remplir l'écran)
-          Center(
-            child: Transform.scale(
-              scale: scale,
-              alignment: Alignment.topCenter,
-              child: CameraPreview(_controller!),
-            ),
-          ),
-
-          // B. Le Cadre (Affichage par-dessus)
-          if (widget.frameAssetPath != null)
-            IgnorePointer(
-              child: Image.asset(
-                widget.frameAssetPath!,
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: double.infinity,
-              ),
-            ),
-
-          // C. Bouton Retour (Haut Gauche)
-          Positioned(
-            top: 50,
-            left: 20,
-            child: Container(
-              decoration: const BoxDecoration(
-                  shape: BoxShape.circle, color: Colors.white),
-              child: IconButton(
-                icon: const Icon(Icons.close, color: Colors.black, size: 28),
-                onPressed: () => Navigator.pop(context),
-              ),
-            ),
-          ),
-
-          // D. Bouton Flash (Haut Droite)
-          Positioned(
-            top: 50,
-            right: 20,
-            child: Container(
-              decoration: const BoxDecoration(
-                  shape: BoxShape.circle, color: Colors.white),
-              child: IconButton(
-                icon: Icon(_getFlashIcon(), color: Colors.black, size: 28),
-                onPressed: _onToggleFlash,
-              ),
-            ),
-          ),
-
-          // E. Contrôles du bas
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 40.0, left: 20, right: 20),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(width: 48), // Espaceur pour équilibrer
-
-                  // Bouton Déclencheur
-                  FloatingActionButton.large(
-                    backgroundColor: Colors.white,
-                    shape: const CircleBorder(),
-                    onPressed: _takePicture, // Appelle la fonction sécurisée
-                    child: _isTakingPicture
-                        ? const CircularProgressIndicator(color: Colors.black) // Feedback visuel
-                        : const Icon(Icons.camera_alt, color: Colors.black),
-                  ),
-
-                  // Bouton Switch Caméra
-                  IconButton(
-                    icon: const Icon(Icons.flip_camera_ios,
-                        color: Colors.white, size: 32),
-                    onPressed: _onSwitchCamera,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
+    // On délègue tout l'affichage au Template
+    return CameraTemplate(
+      controller: _controller,
+      isCameraInitialized: _isCameraInitialized,
+      isTakingPicture: _isTakingPicture,
+      errorMessage: _errorMessage,
+      frameAssetPath: widget.frameAssetPath,
+      flashIcon: _getFlashIcon(),
+      onReturn: () => Navigator.pop(context),
+      onToggleFlash: _onToggleFlash,
+      onTakePicture: _takePicture,
+      onSwitchCamera: _onSwitchCamera,
     );
   }
 }
