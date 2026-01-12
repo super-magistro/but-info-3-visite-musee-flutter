@@ -22,13 +22,15 @@ class PageFinParcoursConversation extends StatefulWidget {
 
   final Parcours parcours;
   final Parcours? parcoursSuggere;
-  final bool aGagne; 
+  final bool aGagne;
 
   @override
-  State<PageFinParcoursConversation> createState() => _PageFinParcoursConversationState();
+  State<PageFinParcoursConversation> createState() =>
+      _PageFinParcoursConversationState();
 }
 
-class _PageFinParcoursConversationState extends State<PageFinParcoursConversation> {
+class _PageFinParcoursConversationState
+    extends State<PageFinParcoursConversation> {
   //alerte is displayed when the widget is loaded
   bool isAlerteActive = false;
   late bool aGagneLocal;
@@ -39,11 +41,12 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
     // On initialise avec la valeur passée par le constructeur par défaut
     aGagneLocal = widget.aGagne;
   }
+
   @override
   Widget build(final BuildContext context) {
     final String imageZarafa = aGagneLocal
         ? 'zarafa_outro_win.png' // Happy picture
-        : 'zarafa_outro_lose.png';  // Sad picture
+        : 'zarafa_outro_lose.png'; // Sad picture
 
     final String texteZarafa = aGagneLocal
         ? 'Bravo !\nEnquête résolue avec succès !'
@@ -112,8 +115,9 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                         context: context,
                         onResultatEnigme: (resultat) {
                           setState(() {
-                            aGagneLocal = resultat; // Met à jour l'image de Zarafa
-                            isAlerteActive = true;  // Affiche le calque
+                            aGagneLocal =
+                                resultat; // Met à jour l'image de Zarafa
+                            isAlerteActive = true; // Affiche le calque
                           });
                         },
                       ),

@@ -20,10 +20,10 @@ import 'package:visite_musee/presentation/pages/page_plan.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
-import 'package:visite_musee/utils/file_system.dart';
-import 'package:visite_musee/utils/gallery_service.dart';
-import 'package:visite_musee/presentation/pages/page_quiz_conversation.dart';
-import 'package:visite_musee/domain/models/musee.dart';
+
+import '../domain/models/musee.dart';
+import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../presentation/pages/page_quiz_conversation.dart';
 
 class AppRouter {
   Route<dynamic>? onGenerate(final RouteSettings routeSettings) {
@@ -63,8 +63,9 @@ class AppRouter {
             final Animation<double> secondaryAnimation,
           ) =>
               PageDetailsParcours(
-            parcours: argument.parcours,
             estParcoursDuMoment: argument.isParcoursDuMoment,
+            infos: argument.infos,
+            isParcoursScenarise: argument.isParcoursScenarise,
           ),
           transitionDuration: Duration.zero, // Set transition duration to zero
         );
@@ -207,12 +208,14 @@ class AppRouter {
 //ignore_for_file: avoid_positional_boolean_parameters
 class PageDetailParcoursArguments {
   PageDetailParcoursArguments(
-    this.parcours,
+    this.infos,
     this.isParcoursDuMoment,
+    this.isParcoursScenarise,
   );
 
-  final Parcours parcours;
+  final InfosCarteParcours infos;
   final bool isParcoursDuMoment;
+  final bool isParcoursScenarise;
 }
 
 class PageFinParcoursConversationArguments {

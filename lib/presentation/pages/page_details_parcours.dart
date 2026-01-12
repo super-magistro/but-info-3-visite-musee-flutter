@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
@@ -14,17 +13,20 @@ import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcour
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
+import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+
 class PageDetailsParcours extends StatefulWidget {
   const PageDetailsParcours({
-    required this.parcours,
+    required this.infos,
     this.estParcoursDuMoment = false,
+    required this.isParcoursScenarise,
     super.key,
   });
 
   final bool estParcoursDuMoment;
+  final InfosCarteParcours infos;
+  final bool isParcoursScenarise;
   final bool isAlerteActive = false;
-
-  final Parcours parcours;
 
   @override
   State<PageDetailsParcours> createState() =>
@@ -64,12 +66,20 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                 sansMarge: true,
                 sansMenu: true,
                 children: <Widget>[
-                  ImageParcoursDetaillee(
-                    nomParcours: widget.parcours.titre,
-                    image: widget.parcours.image,
-                    nombreOeuvre: widget.parcours.oeuvres.length,
-                    duree: int.parse(widget.parcours.duree),
-                  ),
+                  FutureBuilder<String>(
+                      future: widget.infos.imagePath,
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return const SizedBox();
+                        } else {
+                          return ImageParcoursDetaillee(
+                            nomParcours: widget.infos.titre,
+                            image: snapshot.data!,
+                            nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                            duree: widget.infos.nombreEtapesOuOeuvres,
+                          );
+                        }
+                      }),
                   Padding(
                     padding: EdgeInsets.only(
                       top: AppEspacements.petit,
@@ -93,8 +103,8 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                       children: <Widget>[
                         TitreDetailParcours(
                           estParcoursDuMoment: widget.estParcoursDuMoment,
-                          titre: widget.parcours.titre,
-                          nbOeuvre: widget.parcours.oeuvres.length,
+                          titre: widget.infos.titre,
+                          nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
                         ),
                         Container(
                           height: MediaQuery.of(context).size.height * 0.66,
@@ -107,7 +117,7 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                             ),
                           ),
                           child: LancementParcoursConversation(
-                            description: widget.parcours.description,
+                            description: widget.infos.descriptionLongue,
                             oeuvres: parcoursState.parcours.oeuvres,
                             setAlerteActive: () {
                               setState(() {

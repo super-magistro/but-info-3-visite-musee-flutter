@@ -90,4 +90,43 @@ class Musee extends Equatable {
         nomAvatar,
         contenuScenarise,
       ];
+
+  void hydrater() {
+    final mapDecoupes = {for (var d in decoupes) d.id.toString(): d};
+    final mapSalles = {for (var s in salles) s.id.toString(): s};
+    // Map de toutes les oeuvres pour les retrouver facilement par ID
+    final mapOeuvresReference = {
+      for (var o in contenuFr.oeuvres) o.id.toString(): o
+    };
+
+    // 1. Lier Salles -> Découpes
+    for (var salle in salles) {
+      salle.decoupe = mapDecoupes[salle.decoupeId.toString()];
+    }
+
+    // 2. Lier Oeuvres Classiques -> Salles
+    for (var oeuvre in contenuFr.oeuvres) {
+      if (oeuvre.salleId != null) {
+        oeuvre.salle = mapSalles[oeuvre.salleId.toString()];
+      }
+    }
+
+    // 3. Lier les Oeuvres des PARCOURS SCÉNARISÉS
+    if (contenuScenarise != null) {
+      for (var parcours in contenuScenarise!.parcoursScenarises) {
+        for (var oeuvreParcours in parcours.oe) {
+          // On récupère l'oeuvre complète depuis la liste de référence du musée
+          final oeuvreComplete =
+              mapOeuvresReference[oeuvreParcours.oeuvreId.toString()];
+
+          if (oeuvreComplete != null) {
+            // On injecte l'oeuvre hydratée dans le parcours
+            oeuvreParcours.oeuvre = oeuvreComplete;
+            // Et on s'assure que la salle est bien là aussi
+            oeuvreParcours.salle = oeuvreComplete.salle;
+          }
+        }
+      }
+    }
+  }
 }
