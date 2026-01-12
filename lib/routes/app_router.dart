@@ -20,6 +20,7 @@ import 'package:visite_musee/presentation/pages/page_plan.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
+import 'package:visite_musee/presentation/pages/page_lancement.dart';
 
 import '../domain/models/musee.dart';
 import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
@@ -30,6 +31,15 @@ import '../utils/gallery_service.dart';
 class AppRouter {
   Route<dynamic>? onGenerate(final RouteSettings routeSettings) {
     switch (routeSettings.name) {
+      case '/page_lancement':
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> secondaryAnimation,
+              ) => const PageLancement(),
+          transitionDuration: Duration.zero,
+        );
       case '/page_accueil':
         return PageRouteBuilder<Widget>(
           pageBuilder: (

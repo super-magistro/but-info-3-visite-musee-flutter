@@ -64,10 +64,10 @@ Future<void> main() async {
     DeviceOrientation.portraitDown,
   ]);
 
-  await SystemChrome.setEnabledSystemUIMode(
+  /*await SystemChrome.setEnabledSystemUIMode(
     SystemUiMode.manual,
     overlays: <SystemUiOverlay>[],
-  );
+  );*/
 
   // necessarily loads data from assets to internal app files (important for map, for example)
   final preloadService = PreloadDataService(
@@ -115,7 +115,7 @@ class VisiteMusee extends StatelessWidget {
                 final ScreenType screenType) =>
             MaterialApp(
           onGenerateRoute: _appRouter.onGenerate,
-          initialRoute: '/page_accueil',
+          initialRoute: '/page_lancement',
           debugShowCheckedModeBanner: false,
           darkTheme: ThemeData.dark(),
           navigatorObservers: <NavigatorObserver>[CustomNavigatorObserver()],
