@@ -128,7 +128,6 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
             width: 100.w,
             child: Stack(
               children: <Widget>[
-                // 1. Bouton "Au Programme" (Aligné à GAUCHE proprement)
                 AnimatedBuilder(
                   animation: _animation,
                   builder: (final BuildContext context, final Widget? child) =>
@@ -195,7 +194,6 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                   ),
                 ),
 
-                // 2. Zone Boutons (Caméra + Scan) alignée à Droite
                 BlocBuilder<ParcoursCubit, ParcoursState>(
                   builder: (
                       final BuildContext context,
@@ -211,7 +209,6 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                           children: [
                             // --- BOUTON CAMERA ---
                             Padding(
-                              // MODIFICATION ICI : bottom passé à 0 (était 1.h) pour le descendre
                               padding: EdgeInsets.only(right: 3.w, top: 25),
                               child: SizedBox(
                                 width: 12.w,
@@ -225,9 +222,6 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                   heroTag: 'btn_camera_souvenir_barre',
                                   backgroundColor: Colors.transparent,
                                   mini: true,
-                                  // shape: const CircleBorder(
-                                  //   side: BorderSide(color: Colors.white, width: 1),
-                                  // ),
                                   child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
                                   onPressed: () {
                                     Navigator.push(
