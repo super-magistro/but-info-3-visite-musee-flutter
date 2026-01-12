@@ -13,6 +13,7 @@ flutter-tests:
     - docker
   script:
     - flutter pub get
+    - touch .env
     - flutter test --coverage
   artifacts:
     paths:
