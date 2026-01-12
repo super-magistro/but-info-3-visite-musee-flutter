@@ -1,11 +1,18 @@
-import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
-import 'package:gal/gal.dart';
-import '../widgets/templates/camera_template.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' as path;
+import 'dart:async';
 import 'dart:io';
-import 'package:intl/intl.dart'; // <--- LIGNE AJOUTÉE ICI
+import 'dart:typed_data';
+
+import 'package:camerawesome/camerawesome_plugin.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle, ByteData;
+import 'package:gal/gal.dart';
+import 'package:image/image.dart' as img;
+import 'package:intl/intl.dart';
+import 'package:path/path.dart' as path;
+import 'package:path_provider/path_provider.dart';
+
+import '../widgets/atomes/camera_bouton_rond.dart';
+import '../widgets/atomes/camera_declencheur.dart';
 
 class CameraScreen extends StatefulWidget {
   final String? frameAssetPath;
@@ -24,120 +31,210 @@ class CameraScreen extends StatefulWidget {
 }
 
 class _CameraScreenState extends State<CameraScreen> {
-  CameraController? _controller;
-  List<CameraDescription> _cameras = [];
-  int _selectedCameraIndex = 0;
-  FlashMode _flashMode = FlashMode.off;
-  bool _isCameraInitialized = false;
-  String? _errorMessage;
-  bool _isTakingPicture = false;
+  bool _isProcessing = false;
 
   @override
-  void initState() {
-    super.initState();
-    _initCameras();
-  }
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black, // Les bandes noires seront noires
+      body: Stack(
+        children: [
+          // 1. Caméra
+          CameraAwesomeBuilder.custom(
+            saveConfig: SaveConfig.photo(
+              mirrorFrontCamera: true,
+            ),
+            // --- CORRECTION 1 : ON EMPÊCHE LE ZOOM À L'AFFICHAGE ---
+            previewFit: CameraPreviewFit.contain,
+            // -------------------------------------------------------
 
-  Future<void> _initCameras() async {
-    try {
-      _cameras = await availableCameras();
-      if (_cameras.isEmpty) return;
-      try {
-        _selectedCameraIndex = _cameras.indexOf(_cameras.firstWhere(
-                (c) => c.lensDirection == CameraLensDirection.back,
-            orElse: () => _cameras.first));
-      } catch (_) {
-        _selectedCameraIndex = 0;
-      }
-      _initController(_cameras[_selectedCameraIndex]);
-    } catch (e) {
-      setState(() => _errorMessage = e.toString());
-    }
-  }
+            sensorConfig: SensorConfig.single(
+              sensor: Sensor.position(SensorPosition.back),
+              // --- CORRECTION 2 : ON UTILISE LE FORMAT NATIF (PLUS LARGE) ---
+              aspectRatio: CameraAspectRatios.ratio_4_3,
+              // --------------------------------------------------------------
+              flashMode: FlashMode.none,
+            ),
+            builder: (cameraState, preview) {
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  // A. Le Cadre
+                  if (widget.frameAssetPath != null)
+                    IgnorePointer(
+                      child: Image.asset(
+                        widget.frameAssetPath!,
+                        // --- IMPORTANT : On adapte le cadre aussi ---
+                        // Si tu veux que le cadre suive la vidéo "non zoomée",
+                        // il faut mettre contain aussi. Sinon il sera coupé.
+                        fit: BoxFit.contain,
+                        cacheWidth: 400,
+                      ),
+                    ),
 
-  Future<void> _initController(CameraDescription cameraDescription) async {
-    if (_controller != null) await _controller!.dispose();
-    _controller = CameraController(
-      cameraDescription,
-      ResolutionPreset.high,
-      enableAudio: false,
+                  // B. Interface Utilisateur
+                  SafeArea(
+                    child: Column(
+                      children: [
+                        // --- HAUT : RETOUR & FLASH ---
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              CameraBoutonRond(
+                                icon: Icons.close,
+                                onTap: () => Navigator.pop(context),
+                              ),
+
+                              StreamBuilder<FlashMode>(
+                                stream: cameraState.sensorConfig.flashMode$,
+                                builder: (context, snapshot) {
+                                  final currentFlashMode = snapshot.data ?? FlashMode.none;
+
+                                  return CameraBoutonRond(
+                                    icon: _getFlashIcon(currentFlashMode),
+                                    onTap: () {
+                                      final nextMode = _getNextFlashMode(currentFlashMode);
+                                      try {
+                                        cameraState.sensorConfig.setFlashMode(nextMode);
+                                      } catch (e) {
+                                        debugPrint("Flash non supporté: $e");
+                                      }
+                                    },
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const Spacer(),
+
+                        // --- BAS : DÉCLENCHEUR & SWITCH CAMERA ---
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 40, left: 30, right: 30),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const SizedBox(width: 48),
+
+                              CameraDeclencheur(
+                                isTakingPicture: _isProcessing,
+                                onPressed: () => _takePicture(cameraState),
+                              ),
+
+                              Container(
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.black54,
+                                ),
+                                child: IconButton(
+                                  icon: const Icon(Icons.cameraswitch_outlined, color: Colors.white, size: 30),
+                                  onPressed: () {
+                                    cameraState.switchCameraSensor();
+                                    cameraState.sensorConfig.setFlashMode(FlashMode.none);
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+
+          // 2. Loader
+          if (_isProcessing)
+            Container(
+              color: Colors.black54,
+              child: const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              ),
+            ),
+        ],
+      ),
     );
-    try {
-      await _controller!.initialize();
-      await _controller!.setFlashMode(_flashMode);
-      if (mounted) setState(() => _isCameraInitialized = true);
-    } catch (_) {}
   }
 
-  void _onSwitchCamera() {
-    if (_cameras.length < 2) return;
-    setState(() {
-      _isCameraInitialized = false;
-      _selectedCameraIndex = (_selectedCameraIndex + 1) % _cameras.length;
-    });
-    _initController(_cameras[_selectedCameraIndex]);
-  }
-
-  void _onToggleFlash() async {
-    if (_controller == null) return;
-    FlashMode newMode = _flashMode == FlashMode.off
-        ? FlashMode.auto
-        : (_flashMode == FlashMode.auto ? FlashMode.always : FlashMode.off);
-    try {
-      await _controller!.setFlashMode(newMode);
-      setState(() => _flashMode = newMode);
-    } catch (_) {}
-  }
-
-  IconData _getFlashIcon() {
-    switch (_flashMode) {
-      case FlashMode.off: return Icons.flash_off;
+  // --- LOGIQUE FLASH ---
+  IconData _getFlashIcon(FlashMode mode) {
+    switch (mode) {
+      case FlashMode.none: return Icons.flash_off;
+      case FlashMode.on: return Icons.flash_on;
       case FlashMode.auto: return Icons.flash_auto;
-      case FlashMode.always: return Icons.flash_on;
-      case FlashMode.torch: return Icons.highlight;
-      default: return Icons.flash_off;
+      case FlashMode.always: return Icons.highlight;
     }
   }
 
-  Future<void> _takePicture() async {
-    if (!_controller!.value.isInitialized || _isTakingPicture) return;
-    setState(() => _isTakingPicture = true);
+  FlashMode _getNextFlashMode(FlashMode current) {
+    switch (current) {
+      case FlashMode.none: return FlashMode.auto;
+      case FlashMode.auto: return FlashMode.on;
+      case FlashMode.on: return FlashMode.always;
+      case FlashMode.always: return FlashMode.none;
+    }
+  }
+
+  // --- LOGIQUE SAUVEGARDE ---
+  Future<void> _takePicture(CameraState cameraState) async {
+    if (_isProcessing) return;
+
+    if (Platform.isAndroid && !(await Gal.hasAccess())) {
+      await Gal.requestAccess();
+      return;
+    }
+
+    setState(() => _isProcessing = true);
 
     try {
-      XFile image = await _controller!.takePicture();
+      final captureRequest = await cameraState.when(
+        onPhotoMode: (photoState) => photoState.takePhoto(),
+      );
 
-      final String timestamp = DateFormat('dd-MM-yyyy-HH:mm:ss').format(DateTime.now());
-      final String nomParcoursSafe = widget.nomParcours.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
-      final String nomMuseeSafe = widget.nomMusee.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
+      final File rawImageFile = File((captureRequest as SingleCaptureRequest).file!.path);
 
-      final String nomFichier = '$timestamp-${nomParcoursSafe}-${nomMuseeSafe}.jpg';
+      if (widget.frameAssetPath != null) {
+        final bytes = await rawImageFile.readAsBytes();
+        img.Image? originalPhoto = img.decodeImage(bytes);
+
+        final ByteData assetData = await rootBundle.load(widget.frameAssetPath!);
+        final Uint8List assetBytes = assetData.buffer.asUint8List();
+        img.Image? frameImage = img.decodeImage(assetBytes);
+
+        if (originalPhoto != null && frameImage != null) {
+          originalPhoto = img.bakeOrientation(originalPhoto);
+
+          img.Image resizedFrame = img.copyResize(
+            frameImage,
+            width: originalPhoto.width,
+            height: originalPhoto.height,
+          );
+
+          img.compositeImage(originalPhoto, resizedFrame);
+          await rawImageFile.writeAsBytes(img.encodeJpg(originalPhoto, quality: 90));
+        }
+      }
+
+      final String timestamp = DateFormat('dd-MM-yyyy-HH-mm-ss').format(DateTime.now());
+      final String nomParcoursSafe = widget.nomParcours.replaceAll(RegExp(r'[^a-zA-Z0-9\-_]'), '_');
+      final String nomMuseeSafe = widget.nomMusee.replaceAll(RegExp(r'[^a-zA-Z0-9\-_]'), '_');
+      final String nomFichier = '$timestamp-$nomParcoursSafe-$nomMuseeSafe.jpg';
+      final String albumName = 'Visite Musée/${widget.nomParcours}';
 
       if (Platform.isAndroid) {
-        // SUR ANDROID :
         final String tempDir = (await getTemporaryDirectory()).path;
         final String newTempPath = path.join(tempDir, nomFichier);
 
-        // On renomme le fichier temporaire pour qu'il ait le bon nom dans la galerie
-        await File(image.path).rename(newTempPath);
-
-        // Sauvegarde dans l'album spécifique
-        await Gal.putImage(
-          newTempPath,
-          album: 'Visite Musée/${widget.nomParcours}',
-        );
-
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text("Photo sauvegardée dans la Galerie !"),
-            backgroundColor: Colors.green,
-          ));
-        }
+        await rawImageFile.rename(newTempPath);
+        await Gal.putImage(newTempPath, album: albumName);
 
       } else if (Platform.isIOS) {
-        // SUR IOS :
         final directory = await getApplicationDocumentsDirectory();
-
-        // Structure : Documents / Visite Musée / NomParcours
         final String folderPath = path.join(directory.path, 'Visite Musée', widget.nomParcours);
 
         final Directory savedDir = Directory(folderPath);
@@ -145,48 +242,27 @@ class _CameraScreenState extends State<CameraScreen> {
           await savedDir.create(recursive: true);
         }
 
-        // On copie avec le nouveau nom formaté
         final String newPath = path.join(folderPath, nomFichier);
-        await File(image.path).copy(newPath);
+        await rawImageFile.copy(newPath);
+      }
 
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text("Sauvegardé dans documents !"),
-            backgroundColor: Colors.green,
-          ));
-        }
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text("Sauvegardé dans : $albumName"),
+          backgroundColor: Colors.green,
+        ));
       }
 
     } catch (e) {
+      debugPrint("Erreur lors de la prise de vue : $e");
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Erreur : $e"),
-            backgroundColor: Colors.red));
+          content: Text("Erreur : $e"),
+          backgroundColor: Colors.red,
+        ));
       }
     } finally {
-      if (mounted) setState(() => _isTakingPicture = false);
+      if (mounted) setState(() => _isProcessing = false);
     }
-  }
-
-  @override
-  void dispose() {
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return CameraTemplate(
-      controller: _controller,
-      isCameraInitialized: _isCameraInitialized,
-      isTakingPicture: _isTakingPicture,
-      errorMessage: _errorMessage,
-      frameAssetPath: widget.frameAssetPath,
-      flashIcon: _getFlashIcon(),
-      onReturn: () => Navigator.pop(context),
-      onToggleFlash: _onToggleFlash,
-      onTakePicture: _takePicture,
-      onSwitchCamera: _onSwitchCamera,
-    );
   }
 }

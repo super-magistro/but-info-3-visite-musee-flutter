@@ -65,6 +65,7 @@ class CameraTemplate extends StatelessWidget {
                 fit: BoxFit.cover,
                 width: double.infinity,
                 height: double.infinity,
+                cacheWidth: 400,
               ),
             ),
 
