@@ -24,6 +24,8 @@ import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
 import '../domain/models/musee.dart';
 import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../presentation/pages/page_quiz_conversation.dart';
+import '../utils/file_system.dart';
+import '../utils/gallery_service.dart';
 
 class AppRouter {
   Route<dynamic>? onGenerate(final RouteSettings routeSettings) {
