@@ -24,6 +24,9 @@ build-sonar:
   script: 
     - export PATH=$PATH:$(pwd)/sonar-scanner-4.8.0.2856-linux/bin
     - sonar-scanner --version
+    - apt-get update && apt-get install -y openjdk-17-jre
+    - export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+    - export PATH=$JAVA_HOME/bin:$PATH
     - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
   allow_failure: true
   rules:
