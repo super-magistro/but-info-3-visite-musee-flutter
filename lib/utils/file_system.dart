@@ -59,9 +59,28 @@ class FileSystem implements FileSystemInterface {
   }
 
   @override
-  Future<void> deleteDirectory(final String path,
-      {final bool recursive = false,}) {
+  Future<void> deleteDirectory(
+    final String path, {
+    final bool recursive = false,
+  }) {
     final Directory directory = Directory(path);
     return directory.delete(recursive: recursive);
+  }
+
+  @override
+  Future<List<String>> listerFichiers(final String path,
+      {final bool recursive = false}) async {
+    final Directory directory = Directory(path);
+    if (!await directory.exists()) {
+      return <String>[];
+    }
+
+    final List<FileSystemEntity> entities =
+        await directory.list(recursive: recursive).toList();
+
+    return entities
+        .whereType<File>()
+        .map((final File file) => file.path)
+        .toList();
   }
 }

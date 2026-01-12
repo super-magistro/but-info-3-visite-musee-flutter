@@ -56,7 +56,6 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
               nomImage: 'zarafa_introduction_enquête.png',
               texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
               onTap: () {
-                // Shut the displayed pop-up to reveal the summary of the parcours
                 if (isAlerteActive) {
                   setState(() {
                     isAlerteActive = false;

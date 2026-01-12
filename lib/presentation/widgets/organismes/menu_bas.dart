@@ -13,6 +13,7 @@ class OngletsApp {
   static const int accueil = 0;
   static const int oeuvres = 1;
   static const int plan = 4;
+  static const int galerie = 5;
 }
 
 // Le widget du menu bas doit être positionné obligatoirement
@@ -82,6 +83,15 @@ class _MenuBasState extends State<MenuBas> {
                       texte: 'Carte',
                       indexOngletActif: widget.indexOngletActif,
                       indexActif: OngletsApp.plan,
+                      fonctionnel: true,
+                    ),
+                    BoutonMenu(
+                      chemin: '/galerie',
+                      image: 'assets/icons/icon_gallery.png',
+                      taille: tailleBoutonMenu,
+                      texte: 'Galerie',
+                      indexOngletActif: widget.indexOngletActif,
+                      indexActif: OngletsApp.galerie,
                       fonctionnel: true,
                     ),
                     SizedBox(

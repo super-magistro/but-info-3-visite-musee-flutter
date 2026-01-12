@@ -6,12 +6,14 @@ import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/repository/decoupe_repository.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/decoupeCubit/decoupe_cubit.dart';
+import 'package:visite_musee/presentation/cubit/galerie/galerie_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/cubit/scanMusee/scan_cubit.dart';
 import 'package:visite_musee/presentation/pages/page_accueil.dart';
 import 'package:visite_musee/presentation/pages/page_credits.dart';
 import 'package:visite_musee/presentation/pages/page_details_parcours.dart';
 import 'package:visite_musee/presentation/pages/page_fin_parcours_conversation.dart';
+import 'package:visite_musee/presentation/pages/page_galerie.dart';
 import 'package:visite_musee/presentation/pages/page_liste_oeuvres.dart';
 import 'package:visite_musee/presentation/pages/page_oeuvre_conversation.dart';
 import 'package:visite_musee/presentation/pages/page_plan.dart';
@@ -155,6 +157,21 @@ class AppRouter {
               <Decoupe, List<Oeuvre>>{},
             ),
             child: const PagePlan(),
+          ),
+          transitionDuration: Duration.zero,
+        );
+      case '/galerie':
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> seccondaryAnimation,
+          ) =>
+              BlocProvider<GalerieCubit>(
+            create: (final _) => GalerieCubit(
+              galleryService: GalleryService(FileSystem()),
+            )..chargerGalerie(),
+            child: const PageGalerie(),
           ),
           transitionDuration: Duration.zero,
         );
