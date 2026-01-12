@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import 'oeuvre_parcours.dart';
+
 class ParcoursScenarise extends Equatable {
   final int id;
   final String titre;
@@ -7,8 +9,8 @@ class ParcoursScenarise extends Equatable {
   final String? descriptionLongue;
   final int image;
   final List<String> tags;
-  final int premiereEtape;
   final int duree;
+  final List<OeuvreParcours> oe;
 
   const ParcoursScenarise({
     required this.id,
@@ -17,8 +19,8 @@ class ParcoursScenarise extends Equatable {
     required this.descriptionLongue,
     required this.image,
     required this.tags,
-    required this.premiereEtape,
     required this.duree,
+    required this.oe,
   });
 
   factory ParcoursScenarise.fromJSON(final Map<String, dynamic> json) {
@@ -30,8 +32,14 @@ class ParcoursScenarise extends Equatable {
         descriptionLongue: json['descriptionLongue'] as String?,
         image: json['image'] as int,
         tags: List<String>.from(json['tags'] as Iterable<dynamic>),
-        premiereEtape: json['premiereEtape'] as int,
         duree: json['duree'] as int,
+        oe: List<Map<String, dynamic>>.from(
+          json['oeuvres'] as Iterable<dynamic>,
+        ).map(OeuvreParcours.fromJSON).toList()
+          ..sort(
+            (final OeuvreParcours a, final OeuvreParcours b) =>
+                a.position.compareTo(b.position),
+          ),
       );
       return parcoursScenarise;
     } on Exception catch (_) {
@@ -47,7 +55,6 @@ class ParcoursScenarise extends Equatable {
         descriptionLongue,
         image,
         tags,
-        premiereEtape,
         duree,
       ];
 }

@@ -16,10 +16,6 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 
-import '../../../main.dart';
-import '../../../routes/app_router.dart';
-import '../publicationCubit/publication_cubit.dart';
-
 class ParcoursCubit extends Cubit<ParcoursState> {
   final ParcoursRepository parcoursRepository;
 
@@ -62,17 +58,11 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     // On se positionne sur l'oeuvre actuelle afin de pouvoir continuer le parcours à partir de l'oeuvre suivante
     // Utile dans le cas où l'utilisateur saute une oeuvre grace a la grille dans le panneau "AU PROGRAMME"
     allerOeuvrePrecise(index);
-
-    // 3. NAVIGATION VERS LE QUIZ (Nouvelle étape)
-    // On récupère le musée depuis le PublicationCubit (via getIt ou context)
-    // Note: Assurez-vous d'importer PageQuizConversationArguments
-    await Navigator.pushNamed(
+    allerOeuvreSuivante();
+    await Navigator.pushNamedAndRemoveUntil(
       context,
-      '/page_quiz_conversation',
-      arguments: PageQuizConversationArguments(
-        // On suppose que le musée est accessible via votre injection de dépendance
-        getIt<PublicationCubit>().musee!,
-      ),
+      '/page_oeuvre_conversation',
+      (final Route<dynamic> route) => false,
     );
   }
 
@@ -199,16 +189,14 @@ class ParcoursCubit extends Cubit<ParcoursState> {
         auteur: oeuvre.imageDeBase.auteur,
         legende: oeuvre.imageDeBase.legende,
       ),
-      if (oeuvrePersonalisee.localisation != null)
-        ConversationElementTexteMessage(
-          oeuvrePersonalisee.localisation == ''
-              ? "Trouve l'oeuvre dans le musée !"
-              : oeuvrePersonalisee.localisation!,
-        )
-      else
-        const ConversationElementTexteMessage(
-          "Trouve l'oeuvre dans le musée !",
-        ),
+      ConversationElementTexteMessage(
+        "Trouve l'oeuvre dans le musée !",
+      ),
+      if (oeuvrePersonalisee.localisation != null &&
+          oeuvrePersonalisee.localisation != '')
+        ConversationElementTexteMessage("${oeuvrePersonalisee.localisation}")
+      else if (oeuvre.localisation != null && oeuvre.localisation != '')
+        ConversationElementTexteMessage("${oeuvre.localisation}"),
       if (oeuvrePersonalisee.imageLocalisation != null)
         ConversationElementImageMessage(oeuvrePersonalisee.imageLocalisation!),
       const ConversationElementTexteMessage(
