@@ -22,23 +22,33 @@ class PageFinParcoursConversation extends StatefulWidget {
 
   final Parcours parcours;
   final Parcours? parcoursSuggere;
-  final bool aGagne; 
+  final bool aGagne;
 
   @override
-  State<PageFinParcoursConversation> createState() => _PageFinParcoursConversationState();
+  State<PageFinParcoursConversation> createState() =>
+      _PageFinParcoursConversationState();
 }
 
-class _PageFinParcoursConversationState extends State<PageFinParcoursConversation> {
+class _PageFinParcoursConversationState
+    extends State<PageFinParcoursConversation> {
   //alerte is displayed when the widget is loaded
-  bool isAlerteActive = true;
+  bool isAlerteActive = false;
+  late bool aGagneLocal;
+
+  @override
+  void initState() {
+    super.initState();
+    // On initialise avec la valeur passée par le constructeur par défaut
+    aGagneLocal = widget.aGagne;
+  }
 
   @override
   Widget build(final BuildContext context) {
-    final String imageZarafa = widget.aGagne
+    final String imageZarafa = aGagneLocal
         ? 'zarafa_outro_win.png' // Happy picture
-        : 'zarafa_outro_lose.png';  // Sad picture
+        : 'zarafa_outro_lose.png'; // Sad picture
 
-    final String texteZarafa = widget.aGagne
+    final String texteZarafa = aGagneLocal
         ? 'Bravo !\nEnquête résolue avec succès !'
         : 'Oh non !\nPeut-être la parochaine fois...';
 
@@ -105,8 +115,9 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                         context: context,
                         onResultatEnigme: (resultat) {
                           setState(() {
-                            aGagneLocal = resultat; // Met à jour l'image de Zarafa
-                            isAlerteActive = true;  // Affiche le calque
+                            aGagneLocal =
+                                resultat; // Met à jour l'image de Zarafa
+                            isAlerteActive = true; // Affiche le calque
                           });
                         },
                       ),

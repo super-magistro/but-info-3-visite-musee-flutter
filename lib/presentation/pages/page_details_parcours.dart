@@ -29,31 +29,18 @@ class PageDetailsParcours extends StatefulWidget {
   final bool isAlerteActive = false;
 
   @override
-  State<PageDetailsParcours> createState() => _PageDetailsParcoursConversationState();
+  State<PageDetailsParcours> createState() =>
+      _PageDetailsParcoursConversationState();
 }
 
-  class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
+class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
   //alerte is displayed when the widget is loaded
   bool isAlerteActive = false;
   late bool aGagneLocal;
 
   @override
   void initState() {
-  super.initState();
-  }
-
-  @override
-  State<PageDetailsParcours> createState() => _PageDetailsParcoursConversationState();
-}
-
-  class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
-  //alerte is displayed when the widget is loaded
-  bool isAlerteActive = false;
-  late bool aGagneLocal;
-
-  @override
-  void initState() {
-  super.initState();
+    super.initState();
   }
 
   @override
@@ -77,73 +64,74 @@ class PageDetailsParcours extends StatefulWidget {
                 }
               },
               body: PageDeBase(
-            sansMarge: true,
-            sansMenu: true,
-            children: <Widget>[
-              FutureBuilder<String>(
-                  future: widget.infos.imagePath,
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
-                      return const SizedBox();
-                    } else {
-                      return ImageParcoursDetaillee(
-                        nomParcours: widget.infos.titre,
-                        image: snapshot.data!,
-                        nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
-                        duree: widget.infos.nombreEtapesOuOeuvres,
-                      );
-                    }
-                  }),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: AppEspacements.petit,
-                  left: AppEspacements.normal,
-                ),
-                child: SafeArea(
-                  child: BoutonRetour(
-                    onTap: () async {
-                      BlocProvider.of<ParcoursCubit>(context)
-                          .reinitialiserParcours();
-                      await Navigator.popAndPushNamed(context, '/page_accueil');
-                    },
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    TitreDetailParcours(
-                      estParcoursDuMoment: widget.estParcoursDuMoment,
-                      titre: widget.infos.titre,
-                      nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                sansMarge: true,
+                sansMenu: true,
+                children: <Widget>[
+                  FutureBuilder<String>(
+                      future: widget.infos.imagePath,
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return const SizedBox();
+                        } else {
+                          return ImageParcoursDetaillee(
+                            nomParcours: widget.infos.titre,
+                            image: snapshot.data!,
+                            nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                            duree: widget.infos.nombreEtapesOuOeuvres,
+                          );
+                        }
+                      }),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: AppEspacements.petit,
+                      left: AppEspacements.normal,
                     ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.66,
-                      width: MediaQuery.of(context).size.width,
-                      decoration: const BoxDecoration(
-                        color: AppCouleurs.noir,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(30),
-                          topRight: Radius.circular(30),
-                        ),
-                      ),
-                      child: LancementParcoursConversation(
-                        description: widget.infos.descriptionLongue,
-                        oeuvres: parcoursState.parcours.oeuvres,
-                        setAlerteActive: () {
-                          setState(() {
-                            isAlerteActive = true;  // Affiche le calque
-                          });
+                    child: SafeArea(
+                      child: BoutonRetour(
+                        onTap: () async {
+                          BlocProvider.of<ParcoursCubit>(context)
+                              .reinitialiserParcours();
+                          await Navigator.popAndPushNamed(
+                              context, '/page_accueil');
                         },
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ));
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        TitreDetailParcours(
+                          estParcoursDuMoment: widget.estParcoursDuMoment,
+                          titre: widget.infos.titre,
+                          nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                        ),
+                        Container(
+                          height: MediaQuery.of(context).size.height * 0.66,
+                          width: MediaQuery.of(context).size.width,
+                          decoration: const BoxDecoration(
+                            color: AppCouleurs.noir,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(30),
+                              topRight: Radius.circular(30),
+                            ),
+                          ),
+                          child: LancementParcoursConversation(
+                            description: widget.infos.descriptionLongue,
+                            oeuvres: parcoursState.parcours.oeuvres,
+                            setAlerteActive: () {
+                              setState(() {
+                                isAlerteActive = true; // Affiche le calque
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ));
         },
       );
 }
