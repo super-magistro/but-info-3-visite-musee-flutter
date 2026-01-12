@@ -13,7 +13,8 @@ flutter-tests:
     - docker
   script:
     - flutter pub get
-    - touch .env
+    - cp .env.sae .env
+    - dart run build_runner build -d
     - flutter test --coverage
   artifacts:
     paths:
