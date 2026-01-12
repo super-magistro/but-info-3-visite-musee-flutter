@@ -9,19 +9,21 @@ class Conversation extends StatelessWidget {
     required this.conversationCubit,
     required this.scrollable,
     super.key,
+    this.onDeblocage,
   });
 
   final bool scrollable;
 
   final ConversationCubit conversationCubit;
+  final VoidCallback? onDeblocage;
 
   @override
   Widget build(final BuildContext context) => BlocProvider<ConversationCubit>(
-    create: (final BuildContext context) => conversationCubit,
-    child: BlocBuilder<ConversationCubit, ConversationState>(
-      builder:
-          (final BuildContext context, final ConversationState state) =>
-          GestureDetector(
+        create: (final BuildContext context) => conversationCubit,
+        child: BlocBuilder<ConversationCubit, ConversationState>(
+          builder:
+              (final BuildContext context, final ConversationState state) =>
+                  GestureDetector(
             onTap: conversationCubit.forcerProchainMessage,
             child: ConversationListe(
               scrollable: scrollable,
@@ -31,6 +33,6 @@ class Conversation extends StatelessWidget {
               estUneListeImbriquee: state.estUneListeImbriquee,
             ),
           ),
-    ),
-  );
+        ),
+      );
 }

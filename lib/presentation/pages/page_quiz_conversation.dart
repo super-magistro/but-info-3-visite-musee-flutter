@@ -40,6 +40,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   bool _isLoading = true;
   List<int> _indicesCliques = [];
   int _errorCount = 0;
+
   @override
   void initState() {
     super.initState();
@@ -125,20 +126,16 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         // On récupère aussi l'index du bouton cliqué
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
-          /*conversationCubit.ajouterElement(
-            const ConversationElementTexteMessage("Excellent ! Tu as l'œil !"),
-          );*/
           /* The one and only clueeee*/
           context.read<IndiceCubit>().IndiceVictory();
 
-          /* conversationCubit.ajouterElement(
-            const ConversationElementListeIndicesMessage(),
-          );*/
-          Future.delayed(const Duration(seconds: 8), () {
-            if (mounted) {
-              context.read<ParcoursCubit>().allerOeuvreSuivante();
-              _terminerLeQuiz();
-            }
+          Future.delayed(const Duration(seconds: 3), () {
+            conversationCubit.ajouterElement(
+              ConversationElementTexteMessage(
+                "Appuie pour continuer",
+                estUnELementBloquant: true,
+              ),
+            );
           });
         } else {
           // --- ERREUR ---
@@ -155,11 +152,13 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                 "Dommage ! La réponse était : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
               ),
             );
-            Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                context.read<ParcoursCubit>().allerOeuvreSuivante();
-                _terminerLeQuiz();
-              }
+            Future.delayed(const Duration(seconds: 3), () {
+              conversationCubit.ajouterElement(
+                ConversationElementTexteMessage(
+                  "Appuie pour continuer",
+                  estUnELementBloquant: true,
+                ),
+              );
             });
           } else {
             // PREMIÈRE CHANCE PERDUE
@@ -245,6 +244,15 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                             conversationCubit: conversationCubit,
                             scrollable:
                                 true, // Pour pouvoir scroller si le quiz est long
+                            onDeblocage: () {
+                              debugPrint(
+                                  "🟢 Conversation débloquée → œuvre suivante");
+
+                              context
+                                  .read<ParcoursCubit>()
+                                  .allerOeuvreSuivante();
+                              _terminerLeQuiz();
+                            },
                           ),
                         ),
                 )
