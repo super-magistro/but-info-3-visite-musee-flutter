@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
+import 'package:visite_musee/presentation/widgets/atomes/vertical_space.dart';
 
-class Galerie extends StatelessWidget {
-  final dynamic albums;
+class Galerie extends StatefulWidget {
+  final albums;
 
   const Galerie({
     required this.albums,
@@ -13,46 +15,88 @@ class Galerie extends StatelessWidget {
   });
 
   @override
-  Widget build(final BuildContext context) {
-    return ListView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: albums.keys.length,
-      itemBuilder: (context, index) {
-        final String nomAlbum = albums.keys.elementAt(index);
-        final List<String> photosAlbum = albums[nomAlbum]!;
+  State<Galerie> createState() => _GalerieState();
+}
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16.0),
-              child: Texte(
-                  contenu: nomAlbum,
-                  taille: AppPolices.normalTexte)
-            ),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 3,
-                crossAxisSpacing: 8,
-                mainAxisSpacing: 8,
-              ),
-              itemCount: photosAlbum.length,
-              itemBuilder: (context, photoIndex) {
-                return ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.file(
-                    File(photosAlbum[photoIndex]),
-                    fit: BoxFit.cover,
-                  ),
-                );
-              },
-            ),
-          ],
-        );
-      },
-    );
+class _GalerieState extends State<Galerie> {
+  var albumSelectionne;
+
+  @override
+  void initState() {
+    super.initState();
   }
+
+  @override
+  Widget build(final BuildContext context) {
+    return Column(children: [
+      Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        decoration: BoxDecoration(
+          color: AppCouleurs.gris,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: albumSelectionne,
+            hint: const Text("Tous les albums", style: TextStyle(color: Colors.white)),
+            dropdownColor: AppCouleurs.gris,
+            icon: Icon(Icons.arrow_drop_down, color: AppCouleurs.principale),
+            items: [
+              const DropdownMenuItem(
+                value: null, // Représente "Tous"
+                child: Text("Tous les albums"),
+              ),
+              ...widget.albums.keys.map((String nom) {
+                return DropdownMenuItem(
+                  value: nom,
+                  child: Text(nom),
+                );
+              }),
+            ],
+            onChanged: (String? nouveauNom) {
+              setState(() {
+                albumSelectionne = nouveauNom;
+              });
+            },
+          ),
+        ),
+      ),
+      const VerticalSpace(),
+      if (albumSelectionne == null)
+        ...widget.albums.entries.map((entry) => _buildAlbumSection(entry.key, entry.value)).toList()
+      else
+        _buildAlbumSection(albumSelectionne!, widget.albums[albumSelectionne]!),
+    ]);
+  }
+}
+
+Widget _buildAlbumSection(String titre, List<String> images) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16.0),
+          child:
+          Texte(contenu: titre, taille: AppPolices.normalTexte)),
+      GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 3,
+          crossAxisSpacing: 8,
+          mainAxisSpacing: 8,
+        ),
+        itemCount: images.length,
+        itemBuilder: (context, photoIndex) {
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.file(
+              File(images[photoIndex]),
+              fit: BoxFit.cover,
+            ),
+          );
+        },
+      ),
+    ],
+  );
 }

@@ -169,7 +169,7 @@ class AppRouter {
               BlocProvider<GalerieCubit>(
             create: (final _) => GalerieCubit(
               galleryService: GalleryService(FileSystem()),
-            )..chargerDepuisAndroid(),
+            )..chargerGalerie(),
             child: const PageGalerie(),
           ),
           transitionDuration: Duration.zero,

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:external_path/external_path.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:visite_musee/presentation/cubit/galerie/galerie_state.dart';
 import 'package:visite_musee/utils/gallery_service.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -14,34 +15,35 @@ class GalerieCubit extends Cubit<GalerieState> {
 
   final GalleryService _galleryService;
 
-  Future<void> chargerGalerie({required String cheminDossier}) async {
+  Future<void> chargerGalerie() async {
+    final path;
+
+    if (Platform.isAndroid) {
+      path = await ExternalPath.getExternalStoragePublicDirectory(
+          ExternalPath.DIRECTORY_PICTURES + '/Visite Musée');
+    } else {
+      path = (await getApplicationDocumentsDirectory()).path+'/Visite Musée';
+    }
+
     try {
       emit(const GalerieChargement());
 
       await demanderPermissions();
 
       final List<String> images =
-          await _galleryService.recupererPhotos(cheminDossier);
-
-      final List<String> imagesTriees = images.reversed.toList();
+      await _galleryService.recupererPhotos(path);
 
       if (isClosed) return;
 
       final albums = grouperParAlbum(images);
+
       emit(GalerieChargee(albums: albums));
     } on DossierIntrouvableException {
-      emit(GalerieDossierInexistant(cheminDossier));
+      emit(GalerieDossierInexistant(path));
     } catch (e) {
       if (isClosed) return;
       emit(GalerieErreur('Impossible de charger la galerie : $e'));
     }
-  }
-
-  Future<void> chargerDepuisAndroid() async {
-    final path = await ExternalPath.getExternalStoragePublicDirectory(ExternalPath.DIRECTORY_DOCUMENTS+'/Musee');
-    print('Chemin cible : $path');
-
-    await chargerGalerie(cheminDossier: path);
   }
 
   Map<String, List<String>> grouperParAlbum(List<String> chemins) {
