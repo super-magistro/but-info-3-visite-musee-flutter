@@ -1,5 +1,4 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -17,6 +16,7 @@ import 'package:visite_musee/presentation/widgets/molecules/bouton_scan.dart';
 import 'package:visite_musee/presentation/widgets/organismes/menu_bas.dart';
 import 'package:visite_musee/presentation/widgets/organismes/popup_info.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
 class BarreDuBasParcours extends StatefulWidget {
   final GlobalKey scanKey;
@@ -128,23 +128,25 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
             width: 100.w,
             child: Stack(
               children: <Widget>[
+                // 1. Bouton "Au Programme" (Aligné à GAUCHE proprement)
                 AnimatedBuilder(
                   animation: _animation,
                   builder: (final BuildContext context, final Widget? child) =>
                       Transform.translate(
-                    offset: Offset(
-                      0,
-                      lancerTutoriel && _panelController.isPanelClosed
-                          ? _animation.value
-                          : 0,
-                    ),
-                    child: child,
-                  ),
+                        offset: Offset(
+                          0,
+                          lancerTutoriel && _panelController.isPanelClosed
+                              ? _animation.value
+                              : 0,
+                        ),
+                        child: child,
+                      ),
                   child: Align(
-                    alignment: Alignment.topCenter,
+                    alignment: Alignment.topLeft,
                     child: GestureDetector(
                       onTap: _togglePanel,
                       child: Container(
+                        margin: EdgeInsets.only(left: 5.w),
                         width: 30.sp,
                         height: 22.sp,
                         decoration: BoxDecoration(
@@ -169,11 +171,11 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                             if (lancerTutoriel && _panelController.isAttached)
                               GestureDetector(
                                 onVerticalDragStart:
-                                    _panelController.isPanelOpen
-                                        ? (final _) {}
-                                        : null,
+                                _panelController.isPanelOpen
+                                    ? (final _) {}
+                                    : null,
                                 onTap:
-                                    _panelController.isPanelOpen ? () {} : null,
+                                _panelController.isPanelOpen ? () {} : null,
                                 child: Container(
                                   width: 100.w,
                                   height: 100.h,
@@ -192,32 +194,78 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                     ),
                   ),
                 ),
+
+                // 2. Zone Boutons (Caméra + Scan) alignée à Droite
                 BlocBuilder<ParcoursCubit, ParcoursState>(
                   builder: (
-                    final BuildContext context,
-                    final ParcoursState parcoursState,
-                  ) {
+                      final BuildContext context,
+                      final ParcoursState parcoursState,
+                      ) {
                     if (parcoursState is ParcoursEnCoursState &&
                         (!lancerTutoriel)) {
                       return Align(
                         alignment: Alignment.centerRight,
-                        child: BlinkingOpacity(
-                            key: UniqueKey(),
-                            isEnabled: parcoursState.faireClignoterBoutonScan,
-                            child: Visibility(
-                              visible: true,
-                              maintainSize: true,
-                              maintainAnimation: true,
-                              maintainState: true,
-                              child: BoutonScan(
-                                keyTuto: widget.scanKey,
-                                onTap: () {
-                                  BlocProvider.of<ParcoursCubit>(context)
-                                      .toggleFaireClignoterBoutonScan();
-                                },
-                                indexOngletActif: OngletsApp.aucun,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            // --- BOUTON CAMERA ---
+                            Padding(
+                              // MODIFICATION ICI : bottom passé à 0 (était 1.h) pour le descendre
+                              padding: EdgeInsets.only(right: 3.w, top: 25),
+                              child: SizedBox(
+                                width: 12.w,
+                                height: 12.w,
+                                child: FloatingActionButton(
+                                  elevation: 0,
+                                  focusElevation: 0,
+                                  hoverElevation: 0,
+                                  highlightElevation: 0,
+                                  disabledElevation: 0,
+                                  heroTag: 'btn_camera_souvenir_barre',
+                                  backgroundColor: Colors.transparent,
+                                  mini: true,
+                                  // shape: const CircleBorder(
+                                  //   side: BorderSide(color: Colors.white, width: 1),
+                                  // ),
+                                  child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => const CameraScreen(
+                                          frameAssetPath: null,
+                                          nomParcours: "MonParcours",
+                                          nomMusee: "Museum-Histoire-naturelle-La-Rochelle",
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
-                            )),
+                            ),
+
+                            // --- BOUTON SCAN ---
+                            BlinkingOpacity(
+                              key: UniqueKey(),
+                              isEnabled: parcoursState.faireClignoterBoutonScan,
+                              child: Visibility(
+                                visible: true,
+                                maintainSize: true,
+                                maintainAnimation: true,
+                                maintainState: true,
+                                child: BoutonScan(
+                                  keyTuto: widget.scanKey,
+                                  onTap: () {
+                                    BlocProvider.of<ParcoursCubit>(context)
+                                        .toggleFaireClignoterBoutonScan();
+                                  },
+                                  indexOngletActif: OngletsApp.aucun,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       );
                     }
                     return const SizedBox();
@@ -268,14 +316,14 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                   animation: _animation,
                   builder: (final BuildContext context, final Widget? child) =>
                       Transform.translate(
-                    offset: Offset(
-                      0,
-                      lancerTutoriel && _panelController.isPanelClosed
-                          ? _animation.value
-                          : 0,
-                    ),
-                    child: child,
-                  ),
+                        offset: Offset(
+                          0,
+                          lancerTutoriel && _panelController.isPanelClosed
+                              ? _animation.value
+                              : 0,
+                        ),
+                        child: child,
+                      ),
                   child: Stack(
                     alignment: Alignment.topCenter,
                     children: <Widget>[
@@ -293,7 +341,8 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                 Padding(
                                   padding: EdgeInsets.all(AppEspacements.petit),
                                   child: AuProgramme(
-                                    togglePanel: _togglePanel,
+                                      togglePanel: _togglePanel,
+                                      paddingTitre: EdgeInsets.only(left: 5.w)
                                   ),
                                 ),
                                 if (lancerTutoriel)
@@ -303,7 +352,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                     decoration: BoxDecoration(
                                       color: couleurAssombrissement,
                                       borderRadius:
-                                          AppDecoration.hautGrandRadius,
+                                      AppDecoration.hautGrandRadius,
                                     ),
                                   ),
                               ],
@@ -318,7 +367,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
               if (lancerTutoriel && _panelController.isAttached) ...<Widget>[
                 GestureDetector(
                   onVerticalDragStart:
-                      _panelController.isPanelOpen ? (final _) {} : null,
+                  _panelController.isPanelOpen ? (final _) {} : null,
                   child: Container(
                     width: 100.w,
                     height: 100.h,
@@ -331,7 +380,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                     body: conversation,
                     iconAlignment: MainAxisAlignment.end,
                     hauteur:
-                        Device.screenType == ScreenType.tablet ? 65.sp : 70.sp,
+                    Device.screenType == ScreenType.tablet ? 65.sp : 70.sp,
                   ),
                 ),
               ],
