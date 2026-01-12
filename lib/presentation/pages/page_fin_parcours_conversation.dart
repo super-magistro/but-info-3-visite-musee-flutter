@@ -52,7 +52,7 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
         builder: (context) => CameraScreen(
           frameAssetPath: cadreAsset,
           nomParcours: widget.parcours.titre,
-          nomMusee: "Museum La Rochelle", // À adapter selon tes données
+          nomMusee: "Museum La Rochelle",
         ),
       ),
     );
