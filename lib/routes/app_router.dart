@@ -29,15 +29,16 @@ class AppRouter {
       case '/page_accueil':
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-              final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,
-              ) {
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) {
             getIt<PublicationCubit>().publicationTrouvee();
             return BlocProvider<PublicationCubit>.value(
               value: getIt<PublicationCubit>(),
               child: BlocBuilder<PublicationCubit, PublicationState>(
-                builder: (final BuildContext context, final PublicationState state) {
+                builder:
+                    (final BuildContext context, final PublicationState state) {
                   if (state is PublicationChargee) {
                     return PageAccueil(musee: state.musee);
                   }
@@ -52,11 +53,13 @@ class AppRouter {
         );
       case '/page_details_parcours':
         final PageDetailParcoursArguments argument =
-        routeSettings.arguments! as PageDetailParcoursArguments;
+            routeSettings.arguments! as PageDetailParcoursArguments;
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,) =>
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
               PageDetailsParcours(
             estParcoursDuMoment: argument.isParcoursDuMoment,
             infos: argument.infos,
@@ -67,19 +70,23 @@ class AppRouter {
 
       case '/page_oeuvre_conversation':
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> seccondaryAnimation,) =>
-          const PageOeuvreConversation(),
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> seccondaryAnimation,
+          ) =>
+              const PageOeuvreConversation(),
           transitionDuration: Duration.zero,
         );
 
       case '/page_info_oeuvre_dans_parcours':
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,) =>
-          const PageInfoOeuvreDansParcours(),
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
+              const PageInfoOeuvreDansParcours(),
           transitionDuration: Duration.zero,
         );
 
@@ -110,27 +117,29 @@ class AppRouter {
         );
       case '/page_fin_parcours_conversation':
         final PageFinParcoursConversationArguments arguments =
-        routeSettings.arguments! as PageFinParcoursConversationArguments;
+            routeSettings.arguments! as PageFinParcoursConversationArguments;
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-              final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,
-              ) =>
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
               PageFinParcoursConversation(
-                parcours: arguments.parcours,
-                parcoursSuggere: arguments.parcoursSuggere,
-                // Utilisation du paramètre dynamique provenant de l'énigme
-                aGagne: arguments.aGagne,
-              ),
+            parcours: arguments.parcours,
+            parcoursSuggere: arguments.parcoursSuggere,
+            // Utilisation du paramètre dynamique provenant de l'énigme
+            aGagne: arguments.aGagne,
+          ),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,) =>
-          BlocProvider<ScanCubit>.value(
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
+              BlocProvider<ScanCubit>.value(
             value: getIt<ScanCubit>(),
             child: const PageInfoOeuvreHorsParcours(),
           ),
@@ -138,46 +147,53 @@ class AppRouter {
         );
       case '/scan':
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,) =>
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
               Scanner(),
           transitionDuration: Duration.zero,
         );
       case '/plan':
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,) =>
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
               BlocProvider<DecoupeCubit>(
-                create: (final _) =>
-                    DecoupeCubit(
-                      DecoupeRepository(),
-                      <Decoupe, List<Oeuvre>>{},
-                    ),
-                child: const PagePlan(),
-              ),
+            create: (final _) => DecoupeCubit(
+              DecoupeRepository(),
+              <Decoupe, List<Oeuvre>>{},
+            ),
+            child: const PagePlan(),
+          ),
           transitionDuration: Duration.zero,
         );
       case '/credits':
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> seccondaryAnimation,) =>
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> seccondaryAnimation,
+          ) =>
               PageCredits(
-                musee: getIt<PublicationCubit>().musee!,
-              ),
+            musee: getIt<PublicationCubit>().musee!,
+          ),
           transitionDuration: Duration.zero,
         );
       case '/page_liste_oeuvres':
-      // final parcours = routeSettings.arguments as Parcours;
+        // final parcours = routeSettings.arguments as Parcours;
         return PageRouteBuilder<Widget>(
-          pageBuilder: (final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,) =>
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
               PageListeOeuvres(
-                musee: getIt<PublicationCubit>().musee!,
-              ),
+            musee: getIt<PublicationCubit>().musee!,
+          ),
           transitionDuration: Duration.zero,
         );
     }
@@ -208,12 +224,6 @@ class PageFinParcoursConversationArguments {
     this.parcoursSuggere,
     required this.aGagne,
   });
-}
-
-class PageQuizConversationArguments {
-  PageQuizConversationArguments(this.musee);
-
-  final Musee musee;
 }
 
 class PageQuizConversationArguments {
