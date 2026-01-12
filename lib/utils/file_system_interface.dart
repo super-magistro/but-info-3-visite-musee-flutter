@@ -17,4 +17,6 @@ abstract class FileSystemInterface {
 
   Future<void> deleteDirectory(final String path,
       {final bool recursive = false,});
+
+  Future<List<String>> listerFichiers(String path, {bool recursive = false});
 }
