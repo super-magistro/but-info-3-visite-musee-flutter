@@ -27,17 +27,18 @@ class PageDetailsParcours extends StatefulWidget {
   final Parcours parcours;
 
   @override
-  State<PageDetailsParcours> createState() => _PageDetailsParcoursConversationState();
+  State<PageDetailsParcours> createState() =>
+      _PageDetailsParcoursConversationState();
 }
 
-  class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
+class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
   //alerte is displayed when the widget is loaded
   bool isAlerteActive = false;
   late bool aGagneLocal;
 
   @override
   void initState() {
-  super.initState();
+    super.initState();
   }
 
   @override
@@ -53,7 +54,6 @@ class PageDetailsParcours extends StatefulWidget {
               nomImage: 'zarafa_introduction_enquête.png',
               texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
               onTap: () {
-                // Shut the displayed pop-up to reveal the summary of the parcours
                 if (isAlerteActive) {
                   setState(() {
                     isAlerteActive = false;
@@ -61,65 +61,66 @@ class PageDetailsParcours extends StatefulWidget {
                 }
               },
               body: PageDeBase(
-            sansMarge: true,
-            sansMenu: true,
-            children: <Widget>[
-              ImageParcoursDetaillee(
-                nomParcours: widget.parcours.titre,
-                image: widget.parcours.image,
-                nombreOeuvre: widget.parcours.oeuvres.length,
-                duree: int.parse(widget.parcours.duree),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: AppEspacements.petit,
-                  left: AppEspacements.normal,
-                ),
-                child: SafeArea(
-                  child: BoutonRetour(
-                    onTap: () async {
-                      BlocProvider.of<ParcoursCubit>(context)
-                          .reinitialiserParcours();
-                      await Navigator.popAndPushNamed(context, '/page_accueil');
-                    },
+                sansMarge: true,
+                sansMenu: true,
+                children: <Widget>[
+                  ImageParcoursDetaillee(
+                    nomParcours: widget.parcours.titre,
+                    image: widget.parcours.image,
+                    nombreOeuvre: widget.parcours.oeuvres.length,
+                    duree: int.parse(widget.parcours.duree),
                   ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    TitreDetailParcours(
-                      estParcoursDuMoment: widget.estParcoursDuMoment,
-                      titre: widget.parcours.titre,
-                      nbOeuvre: widget.parcours.oeuvres.length,
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: AppEspacements.petit,
+                      left: AppEspacements.normal,
                     ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.66,
-                      width: MediaQuery.of(context).size.width,
-                      decoration: const BoxDecoration(
-                        color: AppCouleurs.noir,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(30),
-                          topRight: Radius.circular(30),
-                        ),
-                      ),
-                      child: LancementParcoursConversation(
-                        description: widget.parcours.description,
-                        oeuvres: parcoursState.parcours.oeuvres,
-                        setAlerteActive: () {
-                          setState(() {
-                            isAlerteActive = true;  // Affiche le calque
-                          });
+                    child: SafeArea(
+                      child: BoutonRetour(
+                        onTap: () async {
+                          BlocProvider.of<ParcoursCubit>(context)
+                              .reinitialiserParcours();
+                          await Navigator.popAndPushNamed(
+                              context, '/page_accueil');
                         },
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ));
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        TitreDetailParcours(
+                          estParcoursDuMoment: widget.estParcoursDuMoment,
+                          titre: widget.parcours.titre,
+                          nbOeuvre: widget.parcours.oeuvres.length,
+                        ),
+                        Container(
+                          height: MediaQuery.of(context).size.height * 0.66,
+                          width: MediaQuery.of(context).size.width,
+                          decoration: const BoxDecoration(
+                            color: AppCouleurs.noir,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(30),
+                              topRight: Radius.circular(30),
+                            ),
+                          ),
+                          child: LancementParcoursConversation(
+                            description: widget.parcours.description,
+                            oeuvres: parcoursState.parcours.oeuvres,
+                            setAlerteActive: () {
+                              setState(() {
+                                isAlerteActive = true; // Affiche le calque
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ));
         },
       );
 }
