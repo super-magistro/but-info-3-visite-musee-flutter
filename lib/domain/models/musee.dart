@@ -28,6 +28,10 @@ class Musee extends Equatable {
     final Map<String, dynamic>? jsonScenarise,
     final Map<String, dynamic>? jsonScenariseImage,
   ]) {
+    // print(
+    //     "*********** musee: Musee.fromJSON() --- données découpes brutes: ${List<Map<String, dynamic>>.from(
+    //   json['contenu']['decoupes'] as Iterable<dynamic>,
+    // ).map(Decoupe.fromJSON).toList()}");
     try {
       dotenv.env['COULEUR_MUSEE'] =
           json['metadonnees']['couleurMusee'] as String;

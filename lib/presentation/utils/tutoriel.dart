@@ -1,5 +1,3 @@
-import 'dart:developer' as developer;
-
 import 'package:flutter/material.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
@@ -48,8 +46,8 @@ class Tutoriel {
 
     listeTarget.forEach((key, text) {
       /* log for the tests */
-      developer.log("nouveau target");
-      developer.log(key.toString() + " " + text);
+      //developer.log("nouveau target");
+      //developer.log(key.toString() + " " + text);
 
       /* we get the position of the element that is currently in focus*/
       final RenderBox box = key.currentContext!.findRenderObject() as RenderBox;

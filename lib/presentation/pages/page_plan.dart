@@ -53,6 +53,7 @@ class _PagePlanState extends State<PagePlan> {
   Map<String, List<Widget>> listeCartesOeuvresWidget = <String, List<Widget>>{};
 
   List<SpeedDialChild> creerSpeedDialChild(
+    // numéro abrégé enfant (?)
     final List<Decoupe> listeDecoupe,
     final BuildContext context,
   ) {

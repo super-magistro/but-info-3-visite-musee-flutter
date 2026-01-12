@@ -26,6 +26,7 @@ import 'package:visite_musee/utils/custom_navigation_observer.dart';
 import 'package:visite_musee/utils/file_system.dart';
 import 'package:visite_musee/utils/file_system_interface.dart';
 import 'package:visite_musee/utils/local_storage_interface.dart';
+import 'package:visite_musee/utils/preload_data_service.dart';
 import 'package:visite_musee/utils/shared_preference_manager.dart';
 
 final GetIt getIt = GetIt.instance;
@@ -67,6 +68,12 @@ Future<void> main() async {
     SystemUiMode.manual,
     overlays: <SystemUiOverlay>[],
   );
+
+  // necessarily loads data from assets to internal app files (important for map, for example)
+  final preloadService = PreloadDataService(
+      assetPath: 'assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
+  await preloadService.preloadDataWithJsonPublicationFile();
+
   await setUpRepositoryCubit();
 
   runApp(
