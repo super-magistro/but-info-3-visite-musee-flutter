@@ -63,9 +63,8 @@ class ListeIndices extends ElementDeConversationWidget {
                       "Il vous reste $restants indice${restants > 1 ? 's' : ''} à retrouver",
                 ),
               Container(
-                width: 85.w,
                 margin: EdgeInsets.only(left: 2.w, top: 1.h, bottom: 1.h),
-                padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
+                padding: EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFD9D9D9),
                   borderRadius: BorderRadius.circular(35),
@@ -75,7 +74,7 @@ class ListeIndices extends ElementDeConversationWidget {
                   children: List.generate(
                     restants,
                     (_) => const Padding(
-                      padding: EdgeInsets.only(right: 8),
+                      padding: EdgeInsets.only(right: 8, left: 8),
                       child: IndiceImage(
                         lienImage: 'cadeauIndiceferme.png',
                         decouvert: false,
@@ -116,14 +115,13 @@ Widget _buildIndice(MapEntry<Indice, bool> entry) {
 
   if (indice.type == IndiceType.image) {
     return Container(
-        width: 85.w,
-        margin: EdgeInsets.only(left: 2.w, top: 1.h, bottom: 1.h),
-        padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
         decoration: BoxDecoration(
           color: const Color(0xFFD9D9D9),
           borderRadius: BorderRadius.circular(35),
         ),
-        child: Center(child: ImageMessage(image: indice.value)));
+        child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [ImageMessage(image: indice.value)]));
   }
 
   // text
