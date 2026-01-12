@@ -43,6 +43,20 @@ class PageDetailsParcours extends StatefulWidget {
   }
 
   @override
+  State<PageDetailsParcours> createState() => _PageDetailsParcoursConversationState();
+}
+
+  class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
+  //alerte is displayed when the widget is loaded
+  bool isAlerteActive = false;
+  late bool aGagneLocal;
+
+  @override
+  void initState() {
+  super.initState();
+  }
+
+  @override
   Widget build(final BuildContext context) =>
       BlocBuilder<ParcoursCubit, ParcoursState>(
         builder:

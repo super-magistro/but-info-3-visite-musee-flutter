@@ -103,6 +103,12 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                         nomParcours: widget.parcours.titre,
                         parcoursSuggere: widget.parcoursSuggere,
                         context: context,
+                        onResultatEnigme: (resultat) {
+                          setState(() {
+                            aGagneLocal = resultat; // Met à jour l'image de Zarafa
+                            isAlerteActive = true;  // Affiche le calque
+                          });
+                        },
                       ),
                     ),
                   ],

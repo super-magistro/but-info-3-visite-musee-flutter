@@ -44,7 +44,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
         premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
 
     const List<ElementDeConversation> conversationTutoAuProgramme =
-        <ElementDeConversation>[
+    <ElementDeConversation>[
       ConversationElementTexteMessage(
         'As-tu vu le bouton **Au Programme** en bas de ton écran ?',
         temporisation: 0,
@@ -56,7 +56,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     ];
 
     final List<ElementDeConversation> elementsAAfficher =
-        <ElementDeConversation>[
+    <ElementDeConversation>[
       ...(tutoAuProgrammeActif
           ? conversationTutoAuProgramme
           : <ElementDeConversation>[]),
