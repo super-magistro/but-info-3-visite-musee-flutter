@@ -2,6 +2,10 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
 import '../widgets/templates/camera_template.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as path;
+import 'dart:io';
+import 'package:intl/intl.dart'; // <--- LIGNE AJOUTÉE ICI
 
 class CameraScreen extends StatefulWidget {
   final String? frameAssetPath;
@@ -97,22 +101,66 @@ class _CameraScreenState extends State<CameraScreen> {
 
   Future<void> _takePicture() async {
     if (!_controller!.value.isInitialized || _isTakingPicture) return;
-
     setState(() => _isTakingPicture = true);
 
     try {
-      final XFile image = await _controller!.takePicture();
-      await Gal.putImage(image.path);
+      XFile image = await _controller!.takePicture();
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text("Photo sauvegardée dans la Galerie ! 🖼️"),
-            backgroundColor: Colors.green));
+      final String timestamp = DateFormat('dd-MM-yyyy-HH:mm:ss').format(DateTime.now());
+      final String nomParcoursSafe = widget.nomParcours.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
+      final String nomMuseeSafe = widget.nomMusee.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
+
+      final String nomFichier = '$timestamp-${nomParcoursSafe}-${nomMuseeSafe}.jpg';
+
+      if (Platform.isAndroid) {
+        // SUR ANDROID :
+        final String tempDir = (await getTemporaryDirectory()).path;
+        final String newTempPath = path.join(tempDir, nomFichier);
+
+        // On renomme le fichier temporaire pour qu'il ait le bon nom dans la galerie
+        await File(image.path).rename(newTempPath);
+
+        // Sauvegarde dans l'album spécifique
+        await Gal.putImage(
+          newTempPath,
+          album: 'Visite Musée/${widget.nomParcours}',
+        );
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text("Photo sauvegardée dans la Galerie !"),
+            backgroundColor: Colors.green,
+          ));
+        }
+
+      } else if (Platform.isIOS) {
+        // SUR IOS :
+        final directory = await getApplicationDocumentsDirectory();
+
+        // Structure : Documents / Visite Musée / NomParcours
+        final String folderPath = path.join(directory.path, 'Visite Musée', widget.nomParcours);
+
+        final Directory savedDir = Directory(folderPath);
+        if (!await savedDir.exists()) {
+          await savedDir.create(recursive: true);
+        }
+
+        // On copie avec le nouveau nom formaté
+        final String newPath = path.join(folderPath, nomFichier);
+        await File(image.path).copy(newPath);
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text("Sauvegardé dans documents !"),
+            backgroundColor: Colors.green,
+          ));
+        }
       }
+
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text("Erreur sauvegarde : $e"),
+            content: Text("Erreur : $e"),
             backgroundColor: Colors.red));
       }
     } finally {
@@ -128,7 +176,6 @@ class _CameraScreenState extends State<CameraScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // On délègue tout l'affichage au Template
     return CameraTemplate(
       controller: _controller,
       isCameraInitialized: _isCameraInitialized,
