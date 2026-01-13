@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
+
+import '../presentation/styles/variables.dart';
 
 class PreloadDataService {
   final String assetPath;
@@ -31,9 +32,8 @@ class PreloadDataService {
    * note: path variable is defined in lib/presentation/styles/variables.dart
    */
   Future<bool> checkIfDataForMuseumHasAlreadyBeenLoaded() async {
-    final Directory directory = await getApplicationDocumentsDirectory();
-    final String path = '${directory.path}/publication.json';
-    final File file = File(path);
+    final String check = '${path}/publication.json';
+    final File file = File(check);
     return await file.exists();
   }
 
@@ -45,10 +45,8 @@ class PreloadDataService {
     if (assetExists) {
       try {
         final String jsonString = await rootBundle.loadString(assetPath);
-
-        final Directory baseDir = await getApplicationDocumentsDirectory();
-        final String path = '${baseDir.path}/publication.json';
-        final File file = File(path);
+        final String toWrite = '${path}/publication.json';
+        final File file = File(toWrite);
         await file.writeAsString(jsonString);
       } catch (e) {
         print(e);

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -20,6 +18,7 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/convers
 
 class BarreDuBasParcours extends StatefulWidget {
   final GlobalKey scanKey;
+
   const BarreDuBasParcours({
     required this.scanKey,
     required this.body,
@@ -141,10 +140,11 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                     child: child,
                   ),
                   child: Align(
-                    alignment: Alignment.topCenter,
+                    alignment: Alignment.topLeft,
                     child: GestureDetector(
                       onTap: _togglePanel,
                       child: Container(
+                        margin: EdgeInsets.only(left: 5.w),
                         width: 30.sp,
                         height: 22.sp,
                         decoration: BoxDecoration(
@@ -201,23 +201,83 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                         (!lancerTutoriel)) {
                       return Align(
                         alignment: Alignment.centerRight,
-                        child: BlinkingOpacity(
-                            key: UniqueKey(),
-                            isEnabled: parcoursState.faireClignoterBoutonScan,
-                            child: Visibility(
-                              visible: true,
-                              maintainSize: true,
-                              maintainAnimation: true,
-                              maintainState: true,
-                              child: BoutonScan(
-                                keyTuto: widget.scanKey,
-                                onTap: () {
-                                  BlocProvider.of<ParcoursCubit>(context)
-                                      .toggleFaireClignoterBoutonScan();
-                                },
-                                indexOngletActif: OngletsApp.aucun,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.only(top: 25),
+                              child: SizedBox(
+                                width: 12.w,
+                                height: 12.w,
+                                child: FloatingActionButton(
+                                  elevation: 0,
+                                  focusElevation: 0,
+                                  hoverElevation: 0,
+                                  highlightElevation: 0,
+                                  disabledElevation: 0,
+                                  heroTag: 'btn_plan_barre',
+                                  backgroundColor: Colors.transparent,
+                                  mini: true,
+                                  child: Icon(Icons.map,
+                                      color: Colors.white, size: 20),
+                                  onPressed: () {
+                                    // todo
+                                  },
+                                ),
                               ),
-                            )),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(right: 3.w, top: 25),
+                              child: SizedBox(
+                                width: 12.w,
+                                height: 12.w,
+                                child: FloatingActionButton(
+                                  elevation: 0,
+                                  focusElevation: 0,
+                                  hoverElevation: 0,
+                                  highlightElevation: 0,
+                                  disabledElevation: 0,
+                                  heroTag: 'btn_camera_souvenir_barre',
+                                  backgroundColor: Colors.transparent,
+                                  mini: true,
+                                  child: const Icon(Icons.camera_alt,
+                                      color: Colors.white, size: 20),
+                                  onPressed: () {
+                                    // Navigator.push(
+                                    //   context,
+                                    //   MaterialPageRoute(
+                                    //     builder: (context) => const CameraScreen(
+                                    //       frameAssetPath: null,
+                                    //       nomParcours: "MonParcours",
+                                    //       nomMusee: "Museum-Histoire-naturelle-La-Rochelle",
+                                    //     ),
+                                    //   ),
+                                    // );
+                                  },
+                                ),
+                              ),
+                            ),
+                            BlinkingOpacity(
+                              key: UniqueKey(),
+                              isEnabled: parcoursState.faireClignoterBoutonScan,
+                              child: Visibility(
+                                visible: true,
+                                maintainSize: true,
+                                maintainAnimation: true,
+                                maintainState: true,
+                                child: BoutonScan(
+                                  keyTuto: widget.scanKey,
+                                  onTap: () {
+                                    BlocProvider.of<ParcoursCubit>(context)
+                                        .toggleFaireClignoterBoutonScan();
+                                  },
+                                  indexOngletActif: OngletsApp.aucun,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       );
                     }
                     return const SizedBox();
@@ -293,8 +353,8 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                 Padding(
                                   padding: EdgeInsets.all(AppEspacements.petit),
                                   child: AuProgramme(
-                                    togglePanel: _togglePanel,
-                                  ),
+                                      togglePanel: _togglePanel,
+                                      paddingTitre: EdgeInsets.only(left: 5.w)),
                                 ),
                                 if (lancerTutoriel)
                                   Container(

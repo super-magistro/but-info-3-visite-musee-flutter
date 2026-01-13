@@ -1,8 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:visite_musee/domain/models/decoupe.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
@@ -12,9 +10,7 @@ class DecoupeRepository {
   Future<Map<Decoupe, List<Oeuvre>>> retrouverPaireDecoupOeuvres() async {
     final pairDecoupeOeuvres = <Decoupe, List<Oeuvre>>{};
     try {
-      // final file = await File('$path/publication.json').readAsString();
-      final file = await rootBundle
-          .loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
+      final file = await File('${path}/publication.json').readAsString();
       final json = jsonDecode(file);
 
       final decoupes = Musee.fromJSON(json as Map<String, dynamic>).decoupes;
