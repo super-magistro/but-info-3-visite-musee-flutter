@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -16,16 +15,11 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/convers
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_espacement.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_gallerie_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_indice_message.dart';
 
-
-// Assurez-vous d'importer votre widget de grille
-import 'package:visite_musee/presentation/widgets/organismes/Responses_list.dart';
-
+import '../templates/conversation/text_message/element_indice_message.dart';
 
 class FinParcoursConversation extends StatefulWidget {
   const FinParcoursConversation({
@@ -52,7 +46,7 @@ class FinParcoursConversation extends StatefulWidget {
     await Navigator.pushNamedAndRemoveUntil(
       context,
       '/page_oeuvre_conversation',
-          (final Route<dynamic> route) => false,
+      (final Route<dynamic> route) => false,
     );
   }
 
@@ -63,7 +57,7 @@ class FinParcoursConversation extends StatefulWidget {
     if (parcoursSuggere != null) {
       final BoutonPourConversation boutonDecouvrir = BoutonPourConversation(
         'Découvrir le parcours',
-            () async {
+        () async {
           await changerDeParcours(context);
         },
         AppCouleurs.principale,
@@ -71,12 +65,12 @@ class FinParcoursConversation extends StatefulWidget {
       );
       final BoutonPourConversation boutonAccueil = BoutonPourConversation(
         "Retour à l'accueil",
-            () async {
+        () async {
           BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
           await Navigator.pushNamedAndRemoveUntil(
             context,
             '/page_accueil',
-                (final Route<dynamic> route) => false,
+            (final Route<dynamic> route) => false,
           );
         },
         AppCouleurs.gris,
@@ -88,12 +82,12 @@ class FinParcoursConversation extends StatefulWidget {
     } else {
       final BoutonPourConversation boutonAccueilRose = BoutonPourConversation(
         "Retour à l'accueil",
-            () async {
+        () async {
           BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
           await Navigator.pushNamedAndRemoveUntil(
             context,
             '/page_accueil',
-                (final Route<dynamic> route) => false,
+            (final Route<dynamic> route) => false,
           );
         },
         AppCouleurs.principale,
@@ -125,7 +119,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   bool _quizResolu = false;
 
   int _errorCount = 0;
-  final int _maxErrors = 3;// Drapeau pour s'assurer que la suite n'est ajoutée qu'une fois
+  final int _maxErrors =
+      3; // Drapeau pour s'assurer que la suite n'est ajoutée qu'une fois
 
   final List<Map<String, dynamic>> suspectsData = [
     {
@@ -170,7 +165,6 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         "Même sans avoir trouvé le coupable, le parcours est terminé. J'espère que tu as apprécié cette visite.",
       ),
     );
-
 
     // Ajoutez la suggestion de parcours et les boutons (logique réutilisée)
     _ajouterSuggestionEtBoutons(elementsDeDefaite);
@@ -221,8 +215,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
           widget.parcoursSuggere!.oeuvres
               .map(
                 (final OeuvreParcours oeuvreParcours) =>
-            oeuvreParcours.oeuvre!.imagePrincipale.nom,
-          )
+                    oeuvreParcours.oeuvre!.imagePrincipale.nom,
+              )
               .toList(),
         ),
       ]);
@@ -246,7 +240,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
     // 🚨 2. LA LISTE INITIALE NE CONTIENT PLUS QUE L'INTRO ET L'ÉNIGME
     final List<ElementDeConversation> elementsAAfficher =
-    <ElementDeConversation>[
+        <ElementDeConversation>[
       ConversationElementTexteMessage(
         'Félicitations, tu as atteint la fin du parcours **${widget.nomParcours} !',
         temporisation: 0,
@@ -256,8 +250,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         temporisation: 500,
       ),
 
-    // Utiliser la méthode de construction pour obtenir la version à jour de l'élément
-    _buildQuizElement(),
+      // Utiliser la méthode de construction pour obtenir la version à jour de l'élément
+      _buildQuizElement(),
     ]; // Fin de la liste initiale
 
     // 🚨 3. RETRAIT DE LA LOGIQUE DE SUITE DE L'INITSTATE.
@@ -265,16 +259,17 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
     conversation = ConversationCubit(
       theme: ConversationTheme.SOMBRE,
       elementsAAfficher: elementsAAfficher,
-      avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',);
+      avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
+    );
   }
 
   ConversationElementResponsesList _buildQuizElement() {
     return ConversationElementResponsesList(
-      suspectsData: suspectsData,
-      selectedSuspectId: _selectedSuspectId,
-      eliminatedSuspectsIds: _eliminatedSuspectsIds,
-      temporisation: 0,
-      estUnELementBloquant: true,
+        suspectsData: suspectsData,
+        selectedSuspectId: _selectedSuspectId,
+        eliminatedSuspectsIds: _eliminatedSuspectsIds,
+        temporisation: 0,
+        estUnELementBloquant: true,
         onSuspectSelected: (suspectId) {
           // 1. Sécurité : on ne fait rien si le quiz est déjà fini
           if (_quizResolu) return;
@@ -288,7 +283,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
             }
 
             // 3. LOGIQUE D'ERREUR (Le suspect n'est pas l'orang-outan)
-            if (suspectId != _correctSuspectId && !_eliminatedSuspectsIds.contains(suspectId)) {
+            if (suspectId != _correctSuspectId &&
+                !_eliminatedSuspectsIds.contains(suspectId)) {
               _eliminatedSuspectsIds.add(suspectId);
               _selectedSuspectId = null;
               _errorCount++;
@@ -300,12 +296,14 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
                 // On déclare l'indice en utilisant votre classe existante
                 final elementIndice = ConversationElementIndiceImageMessage(
-                  _indicesImages[_errorCount - 1], // Chemin de l'image (vérifiez bien l'extension .jpg/.png)
+                  _indicesImages[_errorCount -
+                      1], // Chemin de l'image (vérifiez bien l'extension .jpg/.png)
                   imageDeBase: _indicesImages[_errorCount - 1],
                   auteur: "Wilson",
                   legende: "Indice n°$_errorCount : Regarde bien ce détail...",
                   temporisation: 500,
-                  estUnELementBloquant: false, // L'image ne doit pas bloquer la suite
+                  estUnELementBloquant:
+                      false, // L'image ne doit pas bloquer la suite
                 );
 
                 final elementIndiceText = ConversationElementTexteMessage(
@@ -315,11 +313,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
                 // 🚨 REDÉMARRAGE : On injecte l'indice PUIS la nouvelle grille
                 // La nouvelle grille (via _buildQuizElement) rebloquera le Cubit après l'image.
-                conversation.ajouterElements([
-                  elementIndiceText,
-                  elementIndice,
-                  _buildQuizElement()
-                ]);
+                conversation.ajouterElements(
+                    [elementIndiceText, elementIndice, _buildQuizElement()]);
 
                 return; // On sort pour éviter de rafraîchir deux fois
               }
@@ -345,19 +340,17 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
               conversation.remplacerDernierMessage(_buildQuizElement());
             }
           });
-        }
-    );
+        });
   }
-
 
   @override
   Widget build(final BuildContext context) => Container(
-    padding: EdgeInsets.only(
-      top: AppEspacements.moyenGrand,
-    ),
-    child: Conversation(
-      conversationCubit: conversation,
-      scrollable: true,
-    ),
-  );
+        padding: EdgeInsets.only(
+          top: AppEspacements.moyenGrand,
+        ),
+        child: Conversation(
+          conversationCubit: conversation,
+          scrollable: true,
+        ),
+      );
 }

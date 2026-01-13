@@ -105,6 +105,7 @@ flutter:
     - assets/utils/
     - assets/logos/
     - assets/data/parcours-scenarises/
+    - assets/data/indice_exemple.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.
