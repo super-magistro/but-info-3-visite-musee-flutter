@@ -12,8 +12,6 @@ class SalleRepository {
     try {
       final Directory directory = await getApplicationDocumentsDirectory();
       final String path = '${directory.path}/publication.json';
-      print(
-          "*********** salle_repository: retrouverToutesLesSalles() --- fichier json: ${path.toString()}");
       final String res = await rootBundle.loadString(path);
       final Map<String, dynamic> json = jsonDecode(res);
       return Musee.fromJSON(json).salles;

@@ -85,6 +85,8 @@ class _PagePlanState extends State<PagePlan> {
   List<Widget> genererCarteEtOeuvres(
     final Map<Decoupe, List<Oeuvre>> paireActuelle,
   ) {
+    // print(
+    //     "* page_plan - genererCarteEtOeuvres() / pairActuelle : $paireActuelle");
     final List<Widget> listeCartesEtPointsW = <Widget>[
       SizedBox(
         height: hauteurImage,
@@ -224,6 +226,8 @@ class _PagePlanState extends State<PagePlan> {
                         paireActuelle = state.paireActuelle;
                         niveauActuelle = state.paireActuelle.keys.first.niveau;
                       }
+                      // print(
+                      //     "* page_plan - build() / paireActuelle : $paireActuelle");
                       const Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
