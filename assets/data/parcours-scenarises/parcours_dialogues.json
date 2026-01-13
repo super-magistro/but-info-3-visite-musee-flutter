@@ -27,25 +27,25 @@
       {
         "id": "chimpanzee",
         "name": "Le Chimpanzé",
-        "imagePath": "assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png",
+        "imagePath": "assets/data/images/0b992a24c22a642789d307bc7c3ca705.png",
         "colorHex": "#F44336"
       },
       {
         "id": "orangutan",
         "name": "L'Orang-Outan",
-        "imagePath": "assets/data/images/0b992a24c22a642789d307bc7c3ca705.png",
+        "imagePath": "assets/data/images/8ffb88f4f9776839c0953f9553d07733.jpg",
         "colorHex": "#2196F3"
       },
       {
-        "id": "lemur",
-        "name": "Le Lémurien",
-        "imagePath": "assets/data/images/1b78c84a09553a045d21a21cd364d068.jpg",
+        "id": "capucin",
+        "name": "Le Capucin",
+        "imagePath": "assets/data/images/f7675f6cfc7f5500c9e2f897b469ee4c.jpg",
         "colorHex": "#CDDC39"
       },
       {
-        "id": "shark",
-        "name": "Le Requin",
-        "imagePath": "assets/data/images/1bc110119cd0189c60e703a5a677f94e.jpg",
+        "id": "mandrill",
+        "name": "Le Mandrill",
+        "imagePath": "assets/data/images/b0a5fc3de742007c5d20ded325c929f5.jpg",
         "colorHex": "#4CAF50"
       }
     ]
