@@ -8,38 +8,64 @@ class TextFormatter {
       Device.screenType == ScreenType.tablet ? 3.w : 4.w;
 
   static RichText formatterTexte(final String texte, final Color textcouleur) {
-    final List<String> logoQRCode = texte.split('_');
+    List<InlineSpan> children = [];
+
+    // Logo QR code
+    if (texte.contains('_')) {
+      final List<String> parts = texte.split('_');
+      children.add(_formatMarkdown(parts[0], textcouleur));
+
+      children.add(WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Container(
+          width: 5.w,
+          height: 5.w,
+          margin: EdgeInsets.symmetric(horizontal: 1.w),
+          decoration: BoxDecoration(
+            color: AppCouleurs.principale,
+            shape: BoxShape.circle,
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(1.w),
+            child: const Image(
+              image: AssetImage('assets/icons/icon_scan.png'),
+              color: AppCouleurs.blanc,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      ));
+
+      if (parts.length > 1) {
+        children.add(_formatMarkdown(parts[1], textcouleur));
+      }
+    } else if (texte.contains('*:%')) {
+      // Logo carte
+      final List<String> parts = texte.split('*:%');
+      children.add(_formatMarkdown(parts[0], textcouleur));
+
+      children.add(WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 1.w),
+          child: Icon(Icons.map, size: 5.w, color: AppCouleurs.blanc),
+        ),
+      ));
+
+      if (parts.length > 1) {
+        children.add(_formatMarkdown(parts[1], textcouleur));
+      }
+    } else {
+      // Aucun symbole à remplacer
+      children.add(_formatMarkdown(texte, textcouleur));
+    }
 
     return RichText(
-      text: TextSpan(
-        children: <InlineSpan>[
-          _formatMarkdown(logoQRCode[0], textcouleur),
-          if (logoQRCode.length > 1)
-            WidgetSpan(
-              child: Container(
-                width: 5.w,
-                height: 5.w,
-                decoration: BoxDecoration(
-                  color: AppCouleurs.principale,
-                  shape: BoxShape.circle,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.all(1.w),
-                  child: const Image(
-                    image: AssetImage('assets/icons/icon_scan.png'),
-                    color: AppCouleurs.blanc,
-                    fit: BoxFit.fitHeight,
-                  ),
-                ),
-              ),
-            ),
-          if (logoQRCode.length > 1)
-            _formatMarkdown(logoQRCode[1], textcouleur),
-        ],
-      ),
+      text: TextSpan(children: children),
     );
   }
 
+  // **
   static TextSpan _formatMarkdown(
     final String texte,
     final Color couleurtexte,

@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -14,6 +16,7 @@ import 'package:visite_musee/presentation/widgets/molecules/au_programme.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_scan.dart';
 import 'package:visite_musee/presentation/widgets/organismes/menu_bas.dart';
 import 'package:visite_musee/presentation/widgets/organismes/popup_info.dart';
+import 'package:visite_musee/presentation/widgets/organismes/popup_plan.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
 
 class BarreDuBasParcours extends StatefulWidget {
@@ -222,7 +225,26 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                   child: Icon(Icons.map,
                                       color: Colors.white, size: 20),
                                   onPressed: () {
-                                    // todo
+                                    showGeneralDialog(
+                                        context: context,
+                                        barrierDismissible: true,
+                                        barrierLabel: '',
+                                        barrierColor: Colors.black38,
+                                        transitionDuration:
+                                            Duration(milliseconds: 500),
+                                        transitionBuilder:
+                                            (ctx, anim1, anim2, child) =>
+                                                BackdropFilter(
+                                                  filter: ImageFilter.blur(
+                                                      sigmaX: 4 * anim1.value,
+                                                      sigmaY: 4 * anim1.value),
+                                                  child: FadeTransition(
+                                                    child: child,
+                                                    opacity: anim1,
+                                                  ),
+                                                ),
+                                        pageBuilder: (ctx, anim1, anim2) =>
+                                            PopUpPlan());
                                   },
                                 ),
                               ),
