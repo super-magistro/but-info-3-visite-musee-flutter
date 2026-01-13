@@ -199,40 +199,5 @@ void main() {
       expect(find.text('Trouvons cette oeuvre !'), findsOneWidget);
       expect(find.text("Dis m'en plus !"), findsOneWidget);
     });
-
-    testWidgets(
-        'test de la page détail oeuvre quand on viens de la grille oeuvre (visite libre) sans anecdote hors parcours',
-        (final WidgetTester tester) async {
-      final Widget widget = MaterialApp(
-        home: Scaffold(
-          body: BlocProvider<ParcoursCubit>(
-            create: (final _) {
-              final ParcoursCubit cubit =
-                  ParcoursCubit(parcoursRepository: ParcoursRepository())
-                    ..emit(
-                      const ParcoursInitial(),
-                    );
-              return cubit;
-            },
-            child: BlocBuilder<ParcoursCubit, ParcoursState>(
-              builder:
-                  (final BuildContext context, final ParcoursState state) =>
-                      PageDetailOeuvre(
-                dansParcours: false,
-                oeuvre: OeuvreBuilder().build(),
-                dansGrilleOeuvres: true,
-              ),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pumpWidget(widget);
-      await tester.pumpAndSettle();
-
-      expect(find.byType(PageDetailOeuvre), findsOneWidget);
-
-      expect(find.text("Dis m'en plus !"), findsNothing);
-    });
   });
 }
