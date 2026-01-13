@@ -273,9 +273,9 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => const CameraScreen(
+                                        builder: (context) => CameraScreen(
                                           frameAssetPath: null,
-                                          nomParcours: "MonParcours",
+                                          nomParcours: widget.nomParcours,
                                           nomMusee: "Museum-Histoire-naturelle-La-Rochelle",
                                         ),
                                       ),
