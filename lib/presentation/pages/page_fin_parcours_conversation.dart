@@ -98,7 +98,6 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
             sansMarge: true,
             sansMenu: true,
             children: <Widget>[
-              // IMAGE DU HAUT
               ImageParcoursDetaillee(
                 nomParcours: widget.parcours.titre,
                 image: widget.parcours.image,
@@ -116,7 +115,6 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                 ),
               ),
 
-              // ZONE DU BAS (Noire)
               Positioned(
                 bottom: 0,
                 child: Column(
@@ -137,7 +135,6 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                       ),
                       child: Stack(
                         children: [
-                          // A. CONVERSATION
                           Padding(
                             padding: const EdgeInsets.only(bottom: 80.0),
                             child: FinParcoursConversation(
@@ -156,14 +153,17 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                             ),
                           ),
 
-                          // B. BOUTONS D'ACTION (Widget séparé)
                           Positioned(
                             bottom: 20,
                             left: 20,
                             right: 20,
                             child: BarreActionsFinParcours(
                               onHomePressed: () {
-                                Navigator.popUntil(context, (route) => route.isFirst);
+                                Navigator.pushNamedAndRemoveUntil(
+                                    context,
+                                    '/page_accueil',
+                                        (route) => false
+                                );
                               },
                               onCameraPressed: _ouvrirCamera,
                             ),

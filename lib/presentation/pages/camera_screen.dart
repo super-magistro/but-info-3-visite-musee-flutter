@@ -8,6 +8,7 @@ import 'package:visite_musee/domain/models/photo_service.dart';
 
 import '../widgets/atomes/camera_bouton_rond.dart';
 import '../widgets/atomes/camera_declencheur.dart';
+import '../widgets/molecules/bouton_retour.dart';
 
 class CameraScreen extends StatefulWidget {
   final String? frameAssetPath;
@@ -34,7 +35,7 @@ class _CameraScreenState extends State<CameraScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // 1. Caméra
+          // Caméra
           CameraAwesomeBuilder.custom(
             saveConfig: SaveConfig.photo(mirrorFrontCamera: true),
             previewFit: CameraPreviewFit.contain, // Pas de zoom
@@ -47,7 +48,6 @@ class _CameraScreenState extends State<CameraScreen> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  // A. Cadre (transparent aux clics)
                   if (widget.frameAssetPath != null)
                     IgnorePointer(
                       child: Image.asset(
@@ -57,19 +57,16 @@ class _CameraScreenState extends State<CameraScreen> {
                       ),
                     ),
 
-                  // B. UI
                   SafeArea(
                     child: Column(
                       children: [
-                        // Haut
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              CameraBoutonRond(
-                                icon: Icons.close,
-                                onTap: () => Navigator.pop(context),
+                              BoutonRetour(
+                              onTap: () async => Navigator.pop(context),
                               ),
                               StreamBuilder<FlashMode>(
                                 stream: cameraState.sensorConfig.flashMode$,
@@ -94,7 +91,7 @@ class _CameraScreenState extends State<CameraScreen> {
                         const Spacer(),
                         // Bas
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 40, left: 30, right: 30),
+                          padding: const EdgeInsets.only(bottom: 30, left: 30, right: 30),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -127,7 +124,7 @@ class _CameraScreenState extends State<CameraScreen> {
             },
           ),
 
-          // 2. Loader
+          // Loader
           if (_isProcessing)
             Container(
               color: Colors.black54,
@@ -167,13 +164,12 @@ class _CameraScreenState extends State<CameraScreen> {
     setState(() => _isProcessing = true);
 
     try {
-      // 1. Capture brute (Rapide)
       final captureRequest = await cameraState.when(
         onPhotoMode: (photoState) => photoState.takePhoto(),
       );
       final File rawImageFile = File((captureRequest as SingleCaptureRequest).file!.path);
 
-      // 2. Traitement & Sauvegarde (Délégué au Service)
+      // Traitement & Sauvegarde (Délégué au Service)
       final String savedPath = await PhotoService.processAndSave(
         originalFile: rawImageFile,
         nomParcours: widget.nomParcours,
@@ -181,7 +177,7 @@ class _CameraScreenState extends State<CameraScreen> {
         frameAssetPath: widget.frameAssetPath, // Le service gère s'il est null ou pas
       );
 
-      // 3. Galerie (Album)
+      // Galerie
       await Gal.putImage(savedPath, album: 'Visite Musée/${widget.nomParcours}');
 
       if (mounted) {

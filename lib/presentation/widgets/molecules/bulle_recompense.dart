@@ -19,7 +19,6 @@ class BulleRecompense extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // 1. Le contenu de la bulle
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
@@ -85,7 +84,7 @@ class BulleRecompense extends StatelessWidget {
             ),
           ),
 
-          // 2. La flèche (Triangle)
+          // La flèche (Triangle)
           Padding(
             padding: const EdgeInsets.only(right: 18.0),
             child: ClipPath(
