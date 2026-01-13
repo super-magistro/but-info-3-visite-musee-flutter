@@ -51,37 +51,38 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
           SizedBox(
             height: AppEspacements.espacementGrille,
           ),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: parcoursScenarises?.length ?? 0,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 1,
-              mainAxisExtent: 95.w, // Garde le format carré de la photo
-              mainAxisSpacing: AppEspacements.espacementGrille,
+          if(state.isParcoursScenariseSelected)
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: parcoursScenarises?.length ?? 0,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 1,
+                mainAxisExtent: 95.w, // Garde le format carré de la photo
+                mainAxisSpacing: AppEspacements.espacementGrille,
+              ),
+              itemBuilder: (context, index) {
+                final p = parcoursScenarises![index];
+                return CarteParcoursDetaillee(
+                  isParcoursScenarise: true,
+                  couleurMusee: AppCouleurs.principale,
+                  tags: p.tags,
+                  infos: InfosCarteParcours.fromScenarise(p),
+                  onClick: () async {
+                    BlocProvider.of<ParcoursCubit>(context)
+                        .lancerParcours(p.id.toString(), musee);
+                    await Navigator.of(context).pushNamed(
+                      '/page_details_parcours',
+                      arguments: PageDetailParcoursArguments(
+                        InfosCarteParcours.fromScenarise(p),
+                        false,
+                        true,
+                      ),
+                    );
+                  },
+                );
+              },
             ),
-            itemBuilder: (context, index) {
-              final p = parcoursScenarises![index];
-              return CarteParcoursDetaillee(
-                isParcoursScenarise: true,
-                couleurMusee: AppCouleurs.principale,
-                tags: p.tags,
-                infos: InfosCarteParcours.fromScenarise(p),
-                onClick: () async {
-                  BlocProvider.of<ParcoursCubit>(context)
-                      .lancerParcours(p.id.toString(), musee);
-                  await Navigator.of(context).pushNamed(
-                    '/page_details_parcours',
-                    arguments: PageDetailParcoursArguments(
-                      InfosCarteParcours.fromScenarise(p),
-                      false,
-                      true,
-                    ),
-                  );
-                },
-              );
-            },
-          ),
           if (!state.isParcoursScenariseSelected)
             SizedBox(
               height: AppEspacements.espacementGrille,
