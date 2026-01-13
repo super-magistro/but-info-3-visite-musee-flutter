@@ -20,15 +20,19 @@ import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
 class BarreDuBasParcours extends StatefulWidget {
   final GlobalKey scanKey;
+  final Widget body;
+  final void Function()? onPanelClose;
+
+  // Paramètre ajouté pour transmettre le nom
+  final String nomParcours;
+
   const BarreDuBasParcours({
     required this.scanKey,
     required this.body,
+    required this.nomParcours, // Requis
     super.key,
     this.onPanelClose,
   });
-
-  final Widget body;
-  final void Function()? onPanelClose;
 
   @override
   State<BarreDuBasParcours> createState() => _BarreDuBasParcoursState();
@@ -48,10 +52,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
     image: AssetImage('assets/icons/icon_down.png'),
     color: AppCouleurs.blanc,
   );
-  Image flecheVisible = const Image(
-    image: AssetImage('assets/icons/icon_up.png'),
-    color: AppCouleurs.blanc,
-  );
+  late Image flecheVisible;
 
   bool assombrirConversation = false;
   bool autoriserFermeturePanneau = false;
@@ -74,6 +75,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
   @override
   void initState() {
     super.initState();
+    flecheVisible = flecheHaut;
     _panelController = PanelController();
 
     _animationController = AnimationController(
@@ -222,14 +224,14 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                   heroTag: 'btn_camera_souvenir_barre',
                                   backgroundColor: Colors.transparent,
                                   mini: true,
-                                  child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                                  child: Icon(Icons.camera_alt, color: Colors.white, size: 20),
                                   onPressed: () {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => const CameraScreen(
+                                        builder: (context) => CameraScreen(
                                           frameAssetPath: null,
-                                          nomParcours: "MonParcours",
+                                          nomParcours: widget.nomParcours,
                                           nomMusee: "Museum-Histoire-naturelle-La-Rochelle",
                                         ),
                                       ),

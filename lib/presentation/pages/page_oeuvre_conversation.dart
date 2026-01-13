@@ -106,6 +106,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) => BarreDuBasParcours(
+    nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
     scanKey: scanKey,
     onPanelClose: onPanelClose,
     body: Scaffold(
