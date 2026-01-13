@@ -137,7 +137,7 @@ class CarteParcoursDetaillee extends StatelessWidget {
                           ),
                       SizedBox(height: AppEspacements.petit),
                       DetailsParcours(
-                        description: infos.description,
+                        description: infos.descriptionCourte,
                         nbMaxLigne: 3,
                         duree:
                             infos.duree == null ? 0 : int.parse(infos.duree!),

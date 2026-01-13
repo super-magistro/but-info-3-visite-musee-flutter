@@ -82,11 +82,20 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                         .lancerParcours(parcoursMoment.id, musee);
 
                     unawaited(
-                      Navigator.of(context).pushNamed(
-                        '/page_details_parcours',
-                        arguments:
-                            PageDetailParcoursArguments(parcoursMoment, true),
-                      ),
+                      Navigator.of(context).pushNamed('/page_details_parcours',
+                          arguments: !state.isParcoursScenariseSelected
+                              ? PageDetailParcoursArguments(
+                                  InfosCarteParcours.fromParcours(
+                                      parcoursMoment),
+                                  true,
+                                  false,
+                                )
+                              : PageDetailParcoursArguments(
+                                  InfosCarteParcours.fromScenarise(
+                                      parcoursScenarises![0]),
+                                  false,
+                                  true,
+                                )),
                     );
                   },
                   couleurMusee: AppCouleurs.principale,
@@ -117,10 +126,21 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                                   .lancerParcours(parcours.id, musee);
                               unawaited(
                                 Navigator.of(context).pushNamed(
-                                  '/page_details_parcours',
-                                  arguments: PageDetailParcoursArguments(
-                                      parcours, false),
-                                ),
+                                    '/page_details_parcours',
+                                    arguments: !state
+                                            .isParcoursScenariseSelected
+                                        ? PageDetailParcoursArguments(
+                                            InfosCarteParcours.fromParcours(
+                                                parcoursMoment),
+                                            true,
+                                            false,
+                                          )
+                                        : PageDetailParcoursArguments(
+                                            InfosCarteParcours.fromScenarise(
+                                                parcoursScenarises![0]),
+                                            false,
+                                            true,
+                                          )),
                               );
                             },
                             imageFond: parcours.image,
@@ -157,12 +177,21 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                                 );
                                 unawaited(
                                   Navigator.of(context).pushNamed(
-                                    '/page_details_parcours',
-                                    arguments: PageDetailParcoursArguments(
-                                      parcoursGrilleTabletteClassiques[index],
-                                      false,
-                                    ),
-                                  ),
+                                      '/page_details_parcours',
+                                      arguments: !state
+                                              .isParcoursScenariseSelected
+                                          ? PageDetailParcoursArguments(
+                                              InfosCarteParcours.fromParcours(
+                                                  parcoursMoment),
+                                              true,
+                                              false,
+                                            )
+                                          : PageDetailParcoursArguments(
+                                              InfosCarteParcours.fromScenarise(
+                                                  parcoursScenarises![0]),
+                                              false,
+                                              true,
+                                            )),
                                 );
                               },
                               imageFond:

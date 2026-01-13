@@ -17,9 +17,7 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 class PageOeuvreConversation extends StatefulWidget {
-  const PageOeuvreConversation({
-    super.key,
-  });
+  const PageOeuvreConversation({super.key});
 
   @override
   State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
@@ -28,7 +26,6 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
-  /* keys for the tutoriel */
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
 
@@ -39,13 +36,12 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     final ParcoursCubit parcoursCubit = BlocProvider.of<ParcoursCubit>(context);
     final AppCubit appCubit = BlocProvider.of<AppCubit>(context);
 
-    final bool premiereOeuvrePasse =
-        BlocProvider.of<ParcoursCubit>(context).state.oeuvreActuelle! >= 1;
+    final bool premiereOeuvrePasse = parcoursCubit.state.oeuvreActuelle! >= 1;
     final bool tutoAuProgrammeActif =
         premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
 
     const List<ElementDeConversation> conversationTutoAuProgramme =
-    <ElementDeConversation>[
+        <ElementDeConversation>[
       ConversationElementTexteMessage(
         'As-tu vu le bouton **Au Programme** en bas de ton écran ?',
         temporisation: 0,
@@ -57,7 +53,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     ];
 
     final List<ElementDeConversation> elementsAAfficher =
-    <ElementDeConversation>[
+        <ElementDeConversation>[
       ...(tutoAuProgrammeActif
           ? conversationTutoAuProgramme
           : <ElementDeConversation>[]),
@@ -101,6 +97,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   void dispose() {
+    conversation.close();
     super.dispose();
   }
 
@@ -114,26 +111,25 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
         preferredSize: Size.fromHeight(
           (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
         ),
-        child: BarreDuHautParcours(exitKey: exitKey),
-      ),
-      backgroundColor: AppCouleurs.noir,
-      body: SingleChildScrollView(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Container(
-              height: 100.h,
-              padding: EdgeInsets.only(
-                bottom: 40.sp,
+        backgroundColor: AppCouleurs.noir,
+        body: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Container(
+                height: 100.h,
+                padding: EdgeInsets.only(
+                  bottom: 40.sp,
+                ),
+                child: Conversation(
+                  conversationCubit: conversation,
+                  scrollable: true,
+                ),
               ),
-              child: Conversation(
-                conversationCubit: conversation,
-                scrollable: true,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

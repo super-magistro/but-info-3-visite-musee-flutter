@@ -30,7 +30,8 @@ class PageFinParcoursConversation extends StatefulWidget {
   final String? cadrePhotoRoute;
 
   @override
-  State<PageFinParcoursConversation> createState() => _PageFinParcoursConversationState();
+  State<PageFinParcoursConversation> createState() =>
+      _PageFinParcoursConversationState();
 }
 
 class _PageFinParcoursConversationState extends State<PageFinParcoursConversation> {

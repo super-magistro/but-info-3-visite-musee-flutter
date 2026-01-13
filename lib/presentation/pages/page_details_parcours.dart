@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
@@ -14,30 +13,33 @@ import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcour
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
+import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+
 class PageDetailsParcours extends StatefulWidget {
   const PageDetailsParcours({
-    required this.parcours,
+    required this.infos,
     this.estParcoursDuMoment = false,
+    required this.isParcoursScenarise,
     super.key,
   });
 
   final bool estParcoursDuMoment;
+  final InfosCarteParcours infos;
+  final bool isParcoursScenarise;
   final bool isAlerteActive = false;
 
-  final Parcours parcours;
-
   @override
-  State<PageDetailsParcours> createState() => _PageDetailsParcoursConversationState();
+  State<PageDetailsParcours> createState() =>
+      _PageDetailsParcoursConversationState();
 }
 
-  class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
-  //alerte is displayed when the widget is loaded
+class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
   bool isAlerteActive = false;
   late bool aGagneLocal;
 
   @override
   void initState() {
-  super.initState();
+    super.initState();
   }
 
   @override
@@ -53,7 +55,6 @@ class PageDetailsParcours extends StatefulWidget {
               nomImage: 'zarafa_introduction_enquête.png',
               texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
               onTap: () {
-                // Shut the displayed pop-up to reveal the summary of the parcours
                 if (isAlerteActive) {
                   setState(() {
                     isAlerteActive = false;
@@ -61,65 +62,74 @@ class PageDetailsParcours extends StatefulWidget {
                 }
               },
               body: PageDeBase(
-            sansMarge: true,
-            sansMenu: true,
-            children: <Widget>[
-              ImageParcoursDetaillee(
-                nomParcours: widget.parcours.titre,
-                image: widget.parcours.image,
-                nombreOeuvre: widget.parcours.oeuvres.length,
-                duree: int.parse(widget.parcours.duree),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: AppEspacements.petit,
-                  left: AppEspacements.normal,
-                ),
-                child: SafeArea(
-                  child: BoutonRetour(
-                    onTap: () async {
-                      BlocProvider.of<ParcoursCubit>(context)
-                          .reinitialiserParcours();
-                      await Navigator.popAndPushNamed(context, '/page_accueil');
-                    },
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    TitreDetailParcours(
-                      estParcoursDuMoment: widget.estParcoursDuMoment,
-                      titre: widget.parcours.titre,
-                      nbOeuvre: widget.parcours.oeuvres.length,
+                sansMarge: true,
+                sansMenu: true,
+                children: <Widget>[
+                  FutureBuilder<String>(
+                      future: widget.infos.imagePath,
+                      builder: (context, snapshot) {
+                        if (!snapshot.hasData) {
+                          return const SizedBox();
+                        } else {
+                          return ImageParcoursDetaillee(
+                            nomParcours: widget.infos.titre,
+                            image: snapshot.data!,
+                            nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                            duree: widget.infos.nombreEtapesOuOeuvres,
+                          );
+                        }
+                      }),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      top: AppEspacements.petit,
+                      left: AppEspacements.normal,
                     ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.66,
-                      width: MediaQuery.of(context).size.width,
-                      decoration: const BoxDecoration(
-                        color: AppCouleurs.noir,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(30),
-                          topRight: Radius.circular(30),
-                        ),
-                      ),
-                      child: LancementParcoursConversation(
-                        description: widget.parcours.description,
-                        oeuvres: parcoursState.parcours.oeuvres,
-                        setAlerteActive: () {
-                          setState(() {
-                            isAlerteActive = true;  // Affiche le calque
-                          });
+                    child: SafeArea(
+                      child: BoutonRetour(
+                        onTap: () async {
+                          BlocProvider.of<ParcoursCubit>(context)
+                              .reinitialiserParcours();
+                          await Navigator.popAndPushNamed(
+                              context, '/page_accueil');
                         },
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ],
-          ));
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        TitreDetailParcours(
+                          estParcoursDuMoment: widget.estParcoursDuMoment,
+                          titre: widget.infos.titre,
+                          nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                        ),
+                        Container(
+                          height: MediaQuery.of(context).size.height * 0.66,
+                          width: MediaQuery.of(context).size.width,
+                          decoration: const BoxDecoration(
+                            color: AppCouleurs.noir,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(30),
+                              topRight: Radius.circular(30),
+                            ),
+                          ),
+                          child: LancementParcoursConversation(
+                            description: widget.infos.descriptionLongue,
+                            oeuvres: parcoursState.parcours.oeuvres,
+                            setAlerteActive: () {
+                              setState(() {
+                                isAlerteActive = true;
+                              });
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ));
         },
       );
 }

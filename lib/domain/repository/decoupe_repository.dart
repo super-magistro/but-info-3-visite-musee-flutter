@@ -37,4 +37,35 @@ class DecoupeRepository {
       throw Exception();
     }
   }
+
+  Future<Map<String, String>> retrouverNomDecoupeEtSalleDepuisId(
+      String id) async {
+    final file = File('$path/publication.json').readAsString();
+    final json = jsonDecode(await file);
+
+    final decoupes = Musee.fromJSON(json as Map<String, dynamic>).decoupes;
+    final salles = Musee.fromJSON(json).salles;
+
+    late String nomSalle;
+    late String nomDecoupe;
+
+    for (final decoupe in decoupes) {
+      if (decoupe.id == id) {
+        nomDecoupe = decoupe.nom;
+        break;
+      }
+    }
+
+    for (final salle in salles) {
+      if (salle.decoupeId == id) {
+        nomSalle = salle.nom;
+        break;
+      }
+    }
+
+    return {
+      'salle': nomSalle,
+      'decoupe': nomDecoupe,
+    };
+  }
 }

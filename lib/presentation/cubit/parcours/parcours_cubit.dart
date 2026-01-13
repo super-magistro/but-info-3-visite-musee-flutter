@@ -199,16 +199,14 @@ class ParcoursCubit extends Cubit<ParcoursState> {
         auteur: oeuvre.imageDeBase.auteur,
         legende: oeuvre.imageDeBase.legende,
       ),
-      if (oeuvrePersonalisee.localisation != null)
-        ConversationElementTexteMessage(
-          oeuvrePersonalisee.localisation == ''
-              ? "Trouve l'oeuvre dans le musée !"
-              : oeuvrePersonalisee.localisation!,
-        )
-      else
-        const ConversationElementTexteMessage(
-          "Trouve l'oeuvre dans le musée !",
-        ),
+      ConversationElementTexteMessage(
+        "Trouve l'oeuvre dans le musée !",
+      ),
+      if (oeuvrePersonalisee.localisation != null &&
+          oeuvrePersonalisee.localisation != '')
+        ConversationElementTexteMessage("${oeuvrePersonalisee.localisation}")
+      else if (oeuvre.localisation != null && oeuvre.localisation != '')
+        ConversationElementTexteMessage("${oeuvre.localisation}"),
       if (oeuvrePersonalisee.imageLocalisation != null)
         ConversationElementImageMessage(oeuvrePersonalisee.imageLocalisation!),
       const ConversationElementTexteMessage(
