@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -59,8 +60,7 @@ class PreloadDataService {
   }
 
 Future<void> preloadDataWithApiCall() async {
-    final bool dataExists = await checkIfDataForMuseumHasAlreadyBeenLoaded();
-    if(dataExists) return;
+
 
     final Directory directory = await getApplicationDocumentsDirectory();
     final String path = '${directory.path}/publication.json';
@@ -75,10 +75,32 @@ Future<void> preloadDataWithApiCall() async {
       final response = await http.get(url);
 
       if (response.statusCode == 200) {
-        await file.writeAsString(response.body);
-        print("FICHIER SAUVEGARDÉ : ${file
-            .path}"); // Vérifie ce chemin dans ta console
-        print("TAILLE DU FICHIER : ${response.body.length} octets");
+        final Map<String, dynamic> apiData = json.decode(response.body);
+
+        // 2. Charger et décoder les images
+        final String jsonImagesString = await rootBundle
+            .loadString('assets/data/parcours-scenarises/images.json');
+        final Map<String, dynamic> imagesData = json.decode(jsonImagesString);
+
+        // 3. Charger et décoder les dialogues/scénarios
+        final String jsonScenariseString = await rootBundle
+            .loadString('assets/data/parcours-scenarises/parcours-scenarises.json');
+        final Map<String, dynamic> scenariseData = json.decode(jsonScenariseString);
+
+        // 4. Fusionner tout dans l'objet principal
+        // On crée une clé 'scenarisation' qui contient nos fichiers locaux
+        apiData['scenarisation'] = {
+          'images': imagesData,
+          'contenu': scenariseData,
+        };
+
+        // 5. Sauvegarde finale
+        final String finalJson = json.encode(apiData);
+        await file.writeAsString(finalJson);
+
+        print("FUSION RÉUSSIE : API + Images + Scénarios");
+        print("FICHIER SAUVEGARDÉ : ${file.path}");
+
       }
     } catch (e) {
       print("ERREUR PRELOAD : $e");
