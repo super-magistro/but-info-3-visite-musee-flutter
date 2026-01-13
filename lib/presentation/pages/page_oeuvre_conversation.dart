@@ -113,15 +113,11 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   /* We get the clues */
   /* là y on prend l'id du parcours pour plus tard mais pour l'instant on s'en fiche*/
   Future<void> _chargerIndices() async {
-    debugPrint('🧪 _chargerIndices called');
-
     try {
       final parcoursId = context.read<ParcoursCubit>().state.parcours?.id;
-      debugPrint('🧪 parcoursId: $parcoursId');
 
       final indices =
           await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);
-      debugPrint('🧪 loaded indices: $indices');
 
       context.read<IndiceCubit>().initialiserIndices(indices);
     } catch (e, s) {

@@ -47,7 +47,9 @@ class _GallerieImageMessageState extends State<_GallerieImageMessage> {
                 duration: affichageComplet
                     ? const Duration(milliseconds: 300)
                     : Duration.zero,
-                width: affichageComplet ? 73.w : 30.w,
+                width: affichageComplet
+                    ? _computeWidth(widget.images.length)
+                    : 30.w,
                 curve: Curves.easeIn,
                 decoration: BoxDecoration(
                   color: AppCouleurs.gris,
@@ -84,4 +86,13 @@ class GallerieImageMessage extends ElementDeConversationWidget {
   Widget build(final BuildContext context) => _GallerieImageMessage(
         images: images,
       );
+}
+
+/* determine the size of the image gallery */
+double _computeWidth(int count) {
+  if (count >= 4) return 73.w;
+  if (count == 3) return 73.w;
+  if (count == 2) return 50.w;
+  if (count == 1) return 30.w;
+  return 73.w;
 }

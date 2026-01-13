@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/gallerie_image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/text_message.dart';
 
@@ -53,14 +54,14 @@ class ListeIndices extends ElementDeConversationWidget {
               if (anciensIndices.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 TextMessage(
-                  message: "Voici les indices déjà découverts",
+                  message: "Voici les indices déjà découverts :",
                 ),
                 _buildOldIndices(anciensIndices, layout),
               ],
               if (anciensIndices.length != state.nbIndices)
                 TextMessage(
                   message:
-                      "Il vous reste $restants indice${restants > 1 ? 's' : ''} à retrouver",
+                      "Il vous reste $restants indice${restants > 1 ? 's' : ''} à trouver",
                 ),
               Container(
                 margin: EdgeInsets.only(left: 2.w, top: 1.h, bottom: 1.h),
@@ -69,8 +70,9 @@ class ListeIndices extends ElementDeConversationWidget {
                   color: const Color(0xFFD9D9D9),
                   borderRadius: BorderRadius.circular(35),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.start,
+                  alignment: WrapAlignment.spaceBetween,
                   children: List.generate(
                     restants,
                     (_) => const Padding(
@@ -91,17 +93,22 @@ class ListeIndices extends ElementDeConversationWidget {
   }
 }
 
+/* Display of picture clues already discovered */
 Widget _buildOldIndices(
   List<MapEntry<Indice, bool>> indices,
   _IndiceLayout layout,
 ) {
   if (layout == _IndiceLayout.image) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: indices.map(_buildIndice).toList(),
-    );
+    // Collect the URLs of discovered images
+    final images = indices
+        .where((e) => e.key.type == IndiceType.image) // only images
+        .map((e) => e.key.value) // extract the String
+        .toList();
+
+    return GallerieImageMessage(images: images);
   }
 
+  //For text or mixed, fallback to your previous logic
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: indices.map(_buildIndice).toList(),
@@ -113,18 +120,20 @@ Widget _buildIndice(MapEntry<Indice, bool> entry) {
   final indice = entry.key;
   final decouvert = entry.value;
 
+  /* picture clues */
   if (indice.type == IndiceType.image) {
     return Container(
         decoration: BoxDecoration(
           color: const Color(0xFFD9D9D9),
           borderRadius: BorderRadius.circular(35),
         ),
+        /* potentiellement ajouter du cadeau autour */
         child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [ImageMessage(image: indice.value)]));
   }
 
-  // text
+  /*text clues*/
   return Padding(
     padding: const EdgeInsets.only(bottom: 8, top: 8),
     child: TextMessage(

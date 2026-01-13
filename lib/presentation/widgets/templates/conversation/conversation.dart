@@ -5,7 +5,7 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_state.
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation_liste.dart';
 
 class Conversation extends StatelessWidget {
-  const Conversation({
+  Conversation({
     required this.conversationCubit,
     required this.scrollable,
     super.key,
@@ -17,22 +17,38 @@ class Conversation extends StatelessWidget {
   final ConversationCubit conversationCubit;
   final VoidCallback? onDeblocage;
 
+  final ScrollController _scrollController = ScrollController();
+
   @override
-  Widget build(final BuildContext context) => BlocProvider<ConversationCubit>(
+  Widget build(final BuildContext context) {
+    Future<void> scrollVersLeBas() async {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      });
+    }
+
+    return BlocProvider<ConversationCubit>(
         create: (final BuildContext context) => conversationCubit,
-        child: BlocBuilder<ConversationCubit, ConversationState>(
-          builder:
-              (final BuildContext context, final ConversationState state) =>
-                  GestureDetector(
-            onTap: conversationCubit.forcerProchainMessage,
-            child: ConversationListe(
-              scrollable: scrollable,
-              listeMessages: state.elementsVisibles,
-              listeAvatars: state.listeAvatars,
-              afficherAttente: state.afficherAttente,
-              estUneListeImbriquee: state.estUneListeImbriquee,
+        child: SingleChildScrollView(
+          controller: _scrollController,
+          child: BlocBuilder<ConversationCubit, ConversationState>(
+            builder:
+                (final BuildContext context, final ConversationState state) =>
+                    GestureDetector(
+              onTap: conversationCubit.forcerProchainMessage,
+              child: ConversationListe(
+                scrollable: scrollable,
+                listeMessages: state.elementsVisibles,
+                listeAvatars: state.listeAvatars,
+                afficherAttente: state.afficherAttente,
+                estUneListeImbriquee: state.estUneListeImbriquee,
+              ),
             ),
           ),
-        ),
-      );
+        ));
+  }
 }
