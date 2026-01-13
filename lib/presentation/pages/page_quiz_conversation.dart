@@ -127,6 +127,18 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         // On récupère aussi l'index du bouton cliqué
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
+          /* arrêt de la possibilité de rechoisir la réponse*/
+          setState(() {
+            conversationCubit.supprimerDernierMessage();
+            _errorCount + 2;
+            _indicesCliques.add(index);
+          });
+
+          conversationCubit.ajouterElement(
+            ConversationElementTexteMessage(
+              "Bravo! la bonne réponse était effectivement : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
+            ),
+          );
           /* The one and only clueeee*/
           context.read<IndiceCubit>().IndiceVictory();
 
@@ -137,12 +149,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                 estUnELementBloquant: true,
               ),
             );
-          });
-
-          /* arrêt de la possibilité de choisir une autre réponse*/
-          setState(() {
-            _errorCount + 2;
-            _indicesCliques.add(index);
           });
         } else {
           // --- ERREUR ---
