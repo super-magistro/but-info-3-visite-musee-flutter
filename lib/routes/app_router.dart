@@ -6,21 +6,27 @@ import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/repository/decoupe_repository.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/decoupeCubit/decoupe_cubit.dart';
+import 'package:visite_musee/presentation/cubit/galerie/galerie_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/cubit/scanMusee/scan_cubit.dart';
 import 'package:visite_musee/presentation/pages/page_accueil.dart';
 import 'package:visite_musee/presentation/pages/page_credits.dart';
 import 'package:visite_musee/presentation/pages/page_details_parcours.dart';
 import 'package:visite_musee/presentation/pages/page_fin_parcours_conversation.dart';
+import 'package:visite_musee/presentation/pages/page_galerie.dart';
 import 'package:visite_musee/presentation/pages/page_liste_oeuvres.dart';
 import 'package:visite_musee/presentation/pages/page_oeuvre_conversation.dart';
 import 'package:visite_musee/presentation/pages/page_plan.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
 import '../domain/models/musee.dart';
+import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../presentation/pages/page_quiz_conversation.dart';
+import '../utils/file_system.dart';
+import '../utils/gallery_service.dart';
 
 class AppRouter {
   Route<dynamic>? onGenerate(final RouteSettings routeSettings) {
@@ -60,8 +66,9 @@ class AppRouter {
             final Animation<double> secondaryAnimation,
           ) =>
               PageDetailsParcours(
-            parcours: argument.parcours,
             estParcoursDuMoment: argument.isParcoursDuMoment,
+            infos: argument.infos,
+            isParcoursScenarise: argument.isParcoursScenarise,
           ),
           transitionDuration: Duration.zero, // Set transition duration to zero
         );
@@ -72,9 +79,8 @@ class AppRouter {
             final BuildContext context,
             final Animation<double> animation,
             final Animation<double> seccondaryAnimation,
-          ) {
-            return const PageOeuvreConversation();
-          },
+          ) =>
+              const PageOeuvreConversation(),
           transitionDuration: Duration.zero,
         );
 
@@ -111,11 +117,12 @@ class AppRouter {
             final Animation<double> secondaryAnimation,
           ) =>
               PageFinParcoursConversation(
-            parcours: arguments.parcours,
-            parcoursSuggere: arguments.parcoursSuggere,
-            // Utilisation du paramètre dynamique provenant de l'énigme
-            aGagne: arguments.aGagne,
-          ),
+                cadrePhotoRoute: arguments.parcours.cadrePhoto,
+                parcours: arguments.parcours,
+                parcoursSuggere: arguments.parcoursSuggere,
+                // Utilisation du paramètre dynamique provenant de l'énigme
+                aGagne: arguments.aGagne,
+              ),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':
@@ -157,6 +164,21 @@ class AppRouter {
           ),
           transitionDuration: Duration.zero,
         );
+      case '/galerie':
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> seccondaryAnimation,
+          ) =>
+              BlocProvider<GalerieCubit>(
+            create: (final _) => GalerieCubit(
+              galleryService: GalleryService(FileSystem()),
+            )..chargerGalerie(),
+            child: const PageGalerie(),
+          ),
+          transitionDuration: Duration.zero,
+        );
       case '/credits':
         return PageRouteBuilder<Widget>(
           pageBuilder: (
@@ -182,6 +204,22 @@ class AppRouter {
           ),
           transitionDuration: Duration.zero,
         );
+      case '/camera':
+        final CameraScreenArguments arguments =
+        routeSettings.arguments! as CameraScreenArguments;
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> secondaryAnimation,
+              ) =>
+              CameraScreen(
+                frameAssetPath: arguments.frameAssetPath,
+                nomParcours: arguments.nomParcours,
+                nomMusee: arguments.nomMusee,
+              ),
+          transitionDuration: Duration.zero,
+        );
     }
     return null;
   }
@@ -190,12 +228,14 @@ class AppRouter {
 //ignore_for_file: avoid_positional_boolean_parameters
 class PageDetailParcoursArguments {
   PageDetailParcoursArguments(
-    this.parcours,
+    this.infos,
     this.isParcoursDuMoment,
+    this.isParcoursScenarise,
   );
 
-  final Parcours parcours;
+  final InfosCarteParcours infos;
   final bool isParcoursDuMoment;
+  final bool isParcoursScenarise;
 }
 
 class PageFinParcoursConversationArguments {
@@ -214,4 +254,16 @@ class PageQuizConversationArguments {
   PageQuizConversationArguments(this.musee);
 
   final Musee musee;
+}
+
+class CameraScreenArguments {
+  final String? frameAssetPath;
+  final String nomParcours;
+  final String nomMusee;
+
+  CameraScreenArguments({
+    this.frameAssetPath,
+    required this.nomParcours,
+    required this.nomMusee,
+  });
 }

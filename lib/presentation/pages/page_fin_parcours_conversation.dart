@@ -11,9 +11,13 @@ import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detai
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
+import 'package:visite_musee/presentation/widgets/molecules/bulle_recompense.dart';
+import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
   const PageFinParcoursConversation({
+    this.cadrePhotoRoute,
     required this.parcours,
     required this.parcoursSuggere,
     required this.aGagne,
@@ -22,49 +26,73 @@ class PageFinParcoursConversation extends StatefulWidget {
 
   final Parcours parcours;
   final Parcours? parcoursSuggere;
-  final bool aGagne; 
+  final bool aGagne;
+  final String? cadrePhotoRoute;
 
   @override
-  State<PageFinParcoursConversation> createState() => _PageFinParcoursConversationState();
+  State<PageFinParcoursConversation> createState() =>
+      _PageFinParcoursConversationState();
 }
 
 class _PageFinParcoursConversationState extends State<PageFinParcoursConversation> {
-  //alerte is displayed when the widget is loaded
   bool isAlerteActive = false;
   late bool aGagneLocal;
+  bool afficherBulleRecompense = false;
 
   @override
   void initState() {
     super.initState();
-    // On initialise avec la valeur passée par le constructeur par défaut
-    aGagneLocal = widget.aGagne;
+    aGagneLocal = false;
   }
+
+  void _ouvrirCamera() {
+    String? cadreAsset;
+
+    if (aGagneLocal) {
+      cadreAsset = widget.cadrePhotoRoute;
+    }
+
+    if (mounted && afficherBulleRecompense) {
+      setState(() {
+        afficherBulleRecompense = false;
+      });
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => CameraScreen(
+          frameAssetPath: cadreAsset,
+          nomParcours: widget.parcours.titre,
+          nomMusee: "Museum La Rochelle",
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(final BuildContext context) {
     final String imageZarafa = aGagneLocal
-        ? 'zarafa_outro_win.png' // Happy picture
-        : 'zarafa_outro_lose.png';  // Sad picture
+        ? 'zarafa_outro_win.png'
+        : 'zarafa_outro_lose.png';
 
     final String texteZarafa = aGagneLocal
         ? 'Bravo !\nEnquête résolue avec succès !'
-        : 'Oh non !\nPeut-être la parochaine fois...';
+        : 'Oh non !\nPeut-être la prochaine fois...';
 
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (final BuildContext context, final ParcoursState parcoursState) {
         if (parcoursState is! ParcoursEnCoursState) {
           return const SizedBox();
         }
-        // wrap the whole thing in Calque
+
         return Calque(
           alerteActive: isAlerteActive,
           nomImage: imageZarafa,
           texteAlerte: texteZarafa,
           onTap: () {
-            // Shut the displayed pop-up to reveal the summary of the parcours
             if (isAlerteActive) {
-              setState(() {
-                isAlerteActive = false;
-              });
+              setState(() => isAlerteActive = false);
             }
           },
           body: PageDeBase(
@@ -77,17 +105,17 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                 nombreOeuvre: widget.parcours.oeuvres.length,
                 duree: int.parse(widget.parcours.duree),
               ),
+
               Padding(
                 padding: EdgeInsets.only(
                   top: AppEspacements.petit,
                   left: AppEspacements.normal,
                 ),
                 child: BoutonRetour(
-                  onTap: () async {
-                    Navigator.pop(context);
-                  },
+                  onTap: () async => Navigator.pop(context),
                 ),
               ),
+
               Positioned(
                 bottom: 0,
                 child: Column(
@@ -106,16 +134,55 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                           topRight: Radius.circular(30),
                         ),
                       ),
-                      child: FinParcoursConversation(
-                        nomParcours: widget.parcours.titre,
-                        parcoursSuggere: widget.parcoursSuggere,
-                        context: context,
-                        onResultatEnigme: (resultat) {
-                          setState(() {
-                            aGagneLocal = resultat; // Met à jour l'image de Zarafa
-                            isAlerteActive = true;  // Affiche le calque
-                          });
-                        },
+                      child: Stack(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 80.0),
+                            child: FinParcoursConversation(
+                              nomParcours: widget.parcours.titre,
+                              parcoursSuggere: widget.parcoursSuggere,
+                              context: context,
+                              onResultatEnigme: (resultat) {
+                                setState(() {
+                                  aGagneLocal = resultat;
+                                  isAlerteActive = true;
+                                  if (aGagneLocal) {
+                                    afficherBulleRecompense = true;
+                                  }
+                                });
+                              },
+                            ),
+                          ),
+
+                          Positioned(
+                            bottom: 20,
+                            left: 20,
+                            right: 20,
+                            child: BarreActionsFinParcours(
+                              onHomePressed: () {
+                                Navigator.pushNamedAndRemoveUntil(
+                                    context,
+                                    '/page_accueil',
+                                        (route) => false
+                                );
+                              },
+                              onCameraPressed: _ouvrirCamera,
+                            ),
+                          ),
+
+                          if (afficherBulleRecompense && widget.cadrePhotoRoute != null)
+                            Positioned(
+                              bottom: 85,
+                              right: 20,
+                              child: BulleRecompense(
+                                imagePath: widget.cadrePhotoRoute!,
+                                onTap: _ouvrirCamera,
+                                onClose: () {
+                                  setState(() => afficherBulleRecompense = false);
+                                },
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ],

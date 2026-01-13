@@ -3,8 +3,25 @@ variables:
   GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
 
 stages:
+  - test
   - build-sonar
 
+flutter-tests:
+  stage: test
+  image: ghcr.io/cirruslabs/flutter:stable
+  tags:
+    - docker
+  script:
+    - flutter pub get
+    - cp .env.sae .env
+    - dart run build_runner build -d
+    - flutter test --coverage
+  artifacts:
+    paths:
+      - coverage/lcov.info
+    expire_in: 1 hour
+  only:
+    - dev
 
 build-sonar:
   stage: build-sonar
@@ -19,13 +36,11 @@ build-sonar:
       - "${SONAR_USER_HOME}/cache"
       - sonar-scanner/
   before_script:
-    - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-4.8.0.2856-linux.zip -o sonar-scanner.zip
-    - unzip sonar-scanner.zip
+    - curl -L https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-8.0.1.6346-linux-x64.zip -o sonar-scanner.zip
+    - unzip -q sonar-scanner.zip
+    - export PATH=$PATH:$(pwd)/sonar-scanner-8.0.1.6346-linux-x64/bin
   script: 
-    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}" -Dsonar.dart.lcov.reportPaths=coverage/lcov.info
   allow_failure: true
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'master'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'develop'
+    - if: $CI_COMMIT_BRANCH == 'dev'

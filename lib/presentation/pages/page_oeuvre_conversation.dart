@@ -20,9 +20,7 @@ import '../../domain/repository/indice_repository.dart';
 import '../cubit/indice/indice_cubit.dart';
 
 class PageOeuvreConversation extends StatefulWidget {
-  const PageOeuvreConversation({
-    super.key,
-  });
+  const PageOeuvreConversation({super.key});
 
   @override
   State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
@@ -31,7 +29,6 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
-  /* keys for the tutoriel */
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
 
@@ -50,8 +47,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     final ParcoursCubit parcoursCubit = BlocProvider.of<ParcoursCubit>(context);
     final AppCubit appCubit = BlocProvider.of<AppCubit>(context);
 
-    final bool premiereOeuvrePasse =
-        BlocProvider.of<ParcoursCubit>(context).state.oeuvreActuelle! >= 1;
+    final bool premiereOeuvrePasse = parcoursCubit.state.oeuvreActuelle! >= 1;
     final bool tutoAuProgrammeActif =
         premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
 
@@ -127,38 +123,43 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   void dispose() {
+    conversation.close();
     super.dispose();
   }
 
   @override
-  Widget build(final BuildContext context) => BarreDuBasParcours(
-        scanKey: scanKey,
-        onPanelClose: onPanelClose,
-        body: Scaffold(
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(
-              (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
-            ),
-            child: BarreDuHautParcours(exitKey: exitKey),
+  Widget build(final BuildContext context) {
+    return BarreDuBasParcours(
+      nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
+      scanKey: scanKey,
+      onPanelClose: onPanelClose,
+      body: Scaffold(
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(
+            (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
           ),
-          backgroundColor: AppCouleurs.noir,
-          body: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Container(
-                  height: 100.h,
-                  padding: EdgeInsets.only(
-                    bottom: 40.sp,
-                  ),
-                  child: Conversation(
-                    conversationCubit: conversation,
-                    scrollable: true,
-                  ),
+          child: BarreDuHautParcours(exitKey: exitKey),
+
+        ),
+        backgroundColor: AppCouleurs.noir,
+        body: SingleChildScrollView(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Container(
+                height: 100.h,
+                padding: EdgeInsets.only(
+                  bottom: 40.sp,
                 ),
-              ],
-            ),
+                child: Conversation(
+                  conversationCubit: conversation,
+                  scrollable: true,
+                ),
+              ),
+            ],
           ),
         ),
-      );
+      ),
+    );
+  }
 }

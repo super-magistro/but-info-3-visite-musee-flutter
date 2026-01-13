@@ -56,13 +56,19 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
               onClick: () async {
                 BlocProvider.of<ParcoursCubit>(context)
                     .lancerParcours(parcoursMoment.id, musee);
-                await Navigator.of(context).pushNamed(
-                  '/page_details_parcours',
-                  arguments: PageDetailParcoursArguments(
-                    parcoursMoment,
-                    true,
-                  ),
-                );
+                await Navigator.of(context).pushNamed('/page_details_parcours',
+                    arguments: !state.isParcoursScenariseSelected
+                        ? PageDetailParcoursArguments(
+                            InfosCarteParcours.fromParcours(parcoursMoment),
+                            true,
+                            false,
+                          )
+                        : PageDetailParcoursArguments(
+                            InfosCarteParcours.fromScenarise(
+                                parcoursScenarises![0]),
+                            false,
+                            true,
+                          ));
               },
               couleurMusee: AppCouleurs.principale,
               infos: state.isParcoursScenariseSelected
@@ -91,13 +97,21 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
                     callback: () async {
                       BlocProvider.of<ParcoursCubit>(context).lancerParcours(
                           parcoursGrilleMobile[index].id, musee);
-                      await Navigator.of(context).pushNamed(
-                        '/page_details_parcours',
-                        arguments: PageDetailParcoursArguments(
-                          parcoursGrilleMobile[index],
-                          false,
-                        ),
-                      );
+                      await Navigator.of(context)
+                          .pushNamed('/page_details_parcours',
+                              arguments: !state.isParcoursScenariseSelected
+                                  ? PageDetailParcoursArguments(
+                                      InfosCarteParcours.fromParcours(
+                                          parcoursMoment),
+                                      true,
+                                      false,
+                                    )
+                                  : PageDetailParcoursArguments(
+                                      InfosCarteParcours.fromScenarise(
+                                          parcoursScenarises![0]),
+                                      false,
+                                      true,
+                                    ));
                     },
                     imageFond: parcoursGrilleMobile[index].image,
                     nomParcours: parcoursGrilleMobile[index].titre,

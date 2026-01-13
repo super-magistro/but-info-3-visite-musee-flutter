@@ -17,11 +17,11 @@ class PublicationCubit extends Cubit<PublicationState> {
   Future<void> publicationTrouvee() async {
     try {
       emit(PublicationChargement());
-      musee = await repository.trouverPublication();
+      musee = await repository.trouverPublication()
+        ..hydrater();
       emit(PublicationChargee(musee!));
     } on Exception {
       emit(PublicationErreurInternet());
     }
   }
-
 }

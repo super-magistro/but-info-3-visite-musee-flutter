@@ -62,7 +62,7 @@ Future<void> setUpRepositoryCubit() async {
 }
 
 Future<void> main() async {
-  await dotenv.load();
+  await dotenv.load(fileName: ".env.sae");
   WidgetsFlutterBinding.ensureInitialized();
 
   await SystemChrome.setPreferredOrientations(<DeviceOrientation>[
