@@ -28,7 +28,8 @@ class Oeuvre extends Equatable {
     this.vue = false,
   });
 
-  factory Oeuvre.fromJSON(final Map<String, dynamic> json) {
+  factory Oeuvre.fromJSON(
+      final Map<String, dynamic> json, List<dynamic> balises) {
     Coordonnees? coord;
 
     if (json['coordonnees'] == null) {
@@ -39,7 +40,7 @@ class Oeuvre extends Equatable {
     return Oeuvre(
       nom: json['nom'] as String,
       description: json['description'] as String,
-      salleId: json['salle_id']?.toString(),
+      salleId: json['salle'],
       anecdotesHorsParcours: List<Map<String, dynamic>>.from(
         json['anecdotesHorsParcours'] as Iterable<dynamic>? ?? <dynamic>[],
       ).map(Anecdotes.fromJson).toList(),
