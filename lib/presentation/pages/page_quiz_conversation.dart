@@ -13,6 +13,7 @@ import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_quitter_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/info_parcours_en_cours.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/bouton_message/element_bouton_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_liste_indice_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_quiz_message.dart';
@@ -128,8 +129,10 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         // On récupère aussi l'index du bouton cliqué
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
+
           /* arrêt de la possibilité de rechoisir la réponse*/
           setState(() {
+            conversationCubit.supprimerDernierMessage();
             _errorCount += 2;
             _indicesCliques.add(index);
           });
@@ -139,16 +142,16 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
               "Bravo! la bonne réponse était effectivement : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
             ),
           );
-          /* The one and only clueeee*/
+          /* The one and only clue*/
           context.read<IndiceCubit>().IndiceVictory();
 
           Future.delayed(const Duration(seconds: 3), () {
-            _quizTermine = true;
+            // _quizTermine = true;
             conversationCubit.ajouterElement(
-              ConversationElementTexteMessage(
-                "Appuie pour continuer",
-                estUnELementBloquant: true,
-              ),
+              ConversationElementBouton(
+                  "Appuie pour continuer", Colors.pink, Colors.white, () {
+                _terminerLeQuiz();
+              }),
             );
           });
         } else {
@@ -173,7 +176,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                   estUnELementBloquant: true,
                 ),
               );
-              _quizTermine = true;
+              //_quizTermine = true;
             });
           } else {
             // PREMIÈRE CHANCE PERDUE
