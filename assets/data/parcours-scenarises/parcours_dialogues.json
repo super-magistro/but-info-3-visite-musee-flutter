@@ -25,15 +25,15 @@
     ],
     "suspects": [
       {
-        "id": "chimpanzee",
-        "name": "Le Chimpanzé",
-        "imagePath": "assets/data/images/0b992a24c22a642789d307bc7c3ca705.png",
+        "id": "ours",
+        "name": "L'ours brun",
+        "imagePath": "assets/data/images/3e46d2d14cde527d873162d18efb4e8a.png",
         "colorHex": "#F44336"
       },
       {
         "id": "orangutan",
         "name": "L'Orang-Outan",
-        "imagePath": "assets/data/images/8ffb88f4f9776839c0953f9553d07733.jpg",
+        "imagePath": "assets/data/images/0b992a24c22a642789d307bc7c3ca705.png",
         "colorHex": "#2196F3"
       },
       {
