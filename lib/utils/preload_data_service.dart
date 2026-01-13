@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
 class PreloadDataService {
@@ -58,10 +60,31 @@ class PreloadDataService {
     }
   }
 
-  /// @todo: la version de la fonction qui fait un appel api
-// Future<void> preloadDataWithApiCall() async {
-//   if (!hasDataForMuseumAlreadyBeenLoaded) {
-//
-//   }
-// }
+Future<void> preloadDataWithApiCall() async {
+    final Directory directory = await getApplicationDocumentsDirectory();
+    final String path = '${directory.path}/publication.json';
+    final File file = File(path);
+
+    try {
+      print("DÉBUT DU CHARGEMENT API..."); // Log de contrôle
+      final String slug = dotenv.env['SLUG_MUSEE'] ?? 'museum-de-la-rochelle';
+      final url = Uri.parse(
+          'https://ns-sae5-y21.labs.iut-larochelle.fr/api/export/legacy?slug=$slug');
+
+      final response = await http.get(url);
+
+      if (response.statusCode == 200) {
+        await file.writeAsString(response.body);
+        print("FICHIER SAUVEGARDÉ : ${file
+            .path}"); // Vérifie ce chemin dans ta console
+        print("TAILLE DU FICHIER : ${response.body.length} octets");
+      }
+    } catch (e) {
+      print("ERREUR PRELOAD : $e");
+      // Fallback sur l'asset si l'API échoue
+      final String jsonString = await rootBundle.loadString(assetPath);
+      await file.writeAsString(jsonString);
+    }
 }
+}
+

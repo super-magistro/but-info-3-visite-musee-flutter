@@ -38,7 +38,7 @@ class _PageLancementState extends State<PageLancement> {
             child: Container(
               padding: const EdgeInsets.all(8),
               child: Image.asset(
-                'assets/logos/romain.jpg',
+                'assets/identite_musee/musee-logo.png',
                 width: 50.w,
               ),
             ),

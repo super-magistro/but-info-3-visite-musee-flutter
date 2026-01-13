@@ -72,7 +72,7 @@ Future<void> main() async {
   // necessarily loads data from assets to internal app files (important for map, for example)
   final preloadService = PreloadDataService(
       assetPath: 'assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
-  await preloadService.preloadDataWithJsonPublicationFile();
+  await preloadService.preloadDataWithApiCall();
 
   await setUpRepositoryCubit();
 

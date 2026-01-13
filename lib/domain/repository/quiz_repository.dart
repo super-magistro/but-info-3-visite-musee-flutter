@@ -8,10 +8,7 @@ class QuizRepository {
   /// Charge un quiz spécifique à partir d'un chemin complet passé en paramètre
   static Future<Quiz> chargerQuizDepuisJson(String path) async {
     try {
-      print("Tentative de lecture de l'asset: $path");
       final String contenu = await rootBundle.loadString(path);
-      print("Contenu brut récupéré (longueur): ${contenu.length}");
-
       final dynamic jsonData = json.decode(contenu);
       return Quiz.fromJson(jsonData as Map<String, dynamic>);
     } catch (e) {
