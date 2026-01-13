@@ -102,16 +102,14 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   }
 
   @override
-  Widget build(final BuildContext context) {
-    return BarreDuBasParcours(
-      scanKey: scanKey,
-      onPanelClose: onPanelClose,
-      body: Scaffold(
-        appBar: PreferredSize(
-          preferredSize: Size.fromHeight(
-            (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
-          ),
-          child: BarreDuHautParcours(exitKey: exitKey),
+  Widget build(final BuildContext context) => BarreDuBasParcours(
+    nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
+    scanKey: scanKey,
+    onPanelClose: onPanelClose,
+    body: Scaffold(
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(
+          (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
         ),
         backgroundColor: AppCouleurs.noir,
         body: SingleChildScrollView(
