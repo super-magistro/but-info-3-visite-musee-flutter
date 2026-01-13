@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/viewmodels/infos_carte_parcours_viewmodel.dart';
@@ -50,35 +51,36 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
           SizedBox(
             height: AppEspacements.espacementGrille,
           ),
-          Align(
-            alignment: Alignment.topLeft,
-            child: CarteParcoursDetaillee(
-              onClick: () async {
-                BlocProvider.of<ParcoursCubit>(context)
-                    .lancerParcours(parcoursMoment.id, musee);
-                await Navigator.of(context).pushNamed('/page_details_parcours',
-                    arguments: !state.isParcoursScenariseSelected
-                        ? PageDetailParcoursArguments(
-                            InfosCarteParcours.fromParcours(parcoursMoment),
-                            true,
-                            false,
-                          )
-                        : PageDetailParcoursArguments(
-                            InfosCarteParcours.fromScenarise(
-                                parcoursScenarises![0]),
-                            false,
-                            true,
-                          ));
-              },
-              couleurMusee: AppCouleurs.principale,
-              infos: state.isParcoursScenariseSelected
-                  ? InfosCarteParcours.fromScenarise(parcoursScenarises![0])
-                  : InfosCarteParcours.fromParcours(parcoursMoment),
-              tags: (state.isParcoursScenariseSelected
-                  ? parcoursScenarises![0].tags
-                  : ['Parcours du moment']),
-              isParcoursScenarise: state.isParcoursScenariseSelected,
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: parcoursScenarises?.length ?? 0,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 1,
+              mainAxisExtent: 95.w, // Garde le format carré de la photo
+              mainAxisSpacing: AppEspacements.espacementGrille,
             ),
+            itemBuilder: (context, index) {
+              final p = parcoursScenarises![index];
+              return CarteParcoursDetaillee(
+                isParcoursScenarise: true,
+                couleurMusee: AppCouleurs.principale,
+                tags: p.tags,
+                infos: InfosCarteParcours.fromScenarise(p),
+                onClick: () async {
+                  BlocProvider.of<ParcoursCubit>(context)
+                      .lancerParcours(p.id.toString(), musee);
+                  await Navigator.of(context).pushNamed(
+                    '/page_details_parcours',
+                    arguments: PageDetailParcoursArguments(
+                      InfosCarteParcours.fromScenarise(p),
+                      false,
+                      true,
+                    ),
+                  );
+                },
+              );
+            },
           ),
           if (!state.isParcoursScenariseSelected)
             SizedBox(
