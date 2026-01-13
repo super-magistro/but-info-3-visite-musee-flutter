@@ -232,7 +232,7 @@ void main() {
 
       expect(find.byType(PageDetailOeuvre), findsOneWidget);
 
-      expect(find.text('Trouvons cette oeuvre !'), findsOneWidget);
+      expect(find.text("Trouve l'oeuvre dans le musée !"), findsOneWidget);
       expect(find.text("Dis m'en plus !"), findsNothing);
     });
   });
