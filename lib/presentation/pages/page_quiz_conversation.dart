@@ -40,6 +40,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   bool _isLoading = true;
   List<int> _indicesCliques = [];
   int _errorCount = 0;
+  final ScrollController _conversationScrollController = ScrollController();
 
   @override
   void initState() {
@@ -136,6 +137,12 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                 estUnELementBloquant: true,
               ),
             );
+          });
+
+          /* arrêt de la possibilité de choisir une autre réponse*/
+          setState(() {
+            _errorCount + 2;
+            _indicesCliques.add(index);
           });
         } else {
           // --- ERREUR ---
