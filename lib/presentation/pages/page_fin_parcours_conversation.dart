@@ -11,11 +11,13 @@ import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detai
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
-// IMPORTANT : Importe ta page CameraScreen ici
 import 'package:visite_musee/presentation/pages/camera_screen.dart';
+import 'package:visite_musee/presentation/widgets/molecules/bulle_recompense.dart';
+import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
   const PageFinParcoursConversation({
+    this.cadrePhotoRoute,
     required this.parcours,
     required this.parcoursSuggere,
     required this.aGagne,
@@ -25,6 +27,7 @@ class PageFinParcoursConversation extends StatefulWidget {
   final Parcours parcours;
   final Parcours? parcoursSuggere;
   final bool aGagne;
+  final String? cadrePhotoRoute;
 
   @override
   State<PageFinParcoursConversation> createState() => _PageFinParcoursConversationState();
@@ -33,18 +36,26 @@ class PageFinParcoursConversation extends StatefulWidget {
 class _PageFinParcoursConversationState extends State<PageFinParcoursConversation> {
   bool isAlerteActive = false;
   late bool aGagneLocal;
+  bool afficherBulleRecompense = false;
 
   @override
   void initState() {
     super.initState();
-    aGagneLocal = widget.aGagne;
+    aGagneLocal = false;
   }
 
-  // --- NOUVELLE FONCTION : OUVERTURE CAMERA ---
   void _ouvrirCamera() {
-    // Tu peux définir ici quel cadre utiliser selon le parcours
-    // Par exemple, si le titre contient "Zarafa", on met le cadre Zarafa
-    String cadreAsset = 'assets/parcours_scenarises/cadre_photo_assets/cadre_recompense_parcours_test.png';
+    String? cadreAsset;
+
+    if (aGagneLocal) {
+      cadreAsset = widget.cadrePhotoRoute;
+    }
+
+    if (mounted && afficherBulleRecompense) {
+      setState(() {
+        afficherBulleRecompense = false;
+      });
+    }
 
     Navigator.push(
       context,
@@ -80,16 +91,14 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
           texteAlerte: texteZarafa,
           onTap: () {
             if (isAlerteActive) {
-              setState(() {
-                isAlerteActive = false;
-              });
+              setState(() => isAlerteActive = false);
             }
           },
           body: PageDeBase(
             sansMarge: true,
             sansMenu: true,
             children: <Widget>[
-              // 1. Image du haut
+              // IMAGE DU HAUT
               ImageParcoursDetaillee(
                 nomParcours: widget.parcours.titre,
                 image: widget.parcours.image,
@@ -97,20 +106,17 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                 duree: int.parse(widget.parcours.duree),
               ),
 
-              // 2. Bouton retour
               Padding(
                 padding: EdgeInsets.only(
                   top: AppEspacements.petit,
                   left: AppEspacements.normal,
                 ),
                 child: BoutonRetour(
-                  onTap: () async {
-                    Navigator.pop(context);
-                  },
+                  onTap: () async => Navigator.pop(context),
                 ),
               ),
 
-              // 3. Zone du bas (Noire)
+              // ZONE DU BAS (Noire)
               Positioned(
                 bottom: 0,
                 child: Column(
@@ -129,10 +135,9 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                           topRight: Radius.circular(30),
                         ),
                       ),
-                      // --- MODIFICATION ICI : STACK POUR AJOUTER LES BOUTONS ---
                       child: Stack(
                         children: [
-                          // A. La conversation (avec padding en bas pour ne pas être caché par les boutons)
+                          // A. CONVERSATION
                           Padding(
                             padding: const EdgeInsets.only(bottom: 80.0),
                             child: FinParcoursConversation(
@@ -143,61 +148,39 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                                 setState(() {
                                   aGagneLocal = resultat;
                                   isAlerteActive = true;
+                                  if (aGagneLocal) {
+                                    afficherBulleRecompense = true;
+                                  }
                                 });
                               },
                             ),
                           ),
 
-                          // B. La barre de boutons du bas (Style Page 3)
+                          // B. BOUTONS D'ACTION (Widget séparé)
                           Positioned(
                             bottom: 20,
                             left: 20,
                             right: 20,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                // Bouton "Page d'accueil"
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFFC91A6E), // Rose fuchsia
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                  ),
-                                  onPressed: () {
-                                    Navigator.popUntil(context, (route) => route.isFirst);
-                                  },
-                                  child: const Text(
-                                    "Page d'accueil",
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                                  ),
-                                ),
-
-                                // Bouton "Récompense" (Icone centrale)
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF2C2C2C), // Gris foncé
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: IconButton(
-                                    icon: const Icon(Icons.crop_free, color: Colors.white), // Icône cadre
-                                    onPressed: () {
-                                      // Logique récompense ici
-                                    },
-                                  ),
-                                ),
-
-                                // Bouton "Photo" (Rond rose avec appareil photo)
-                                FloatingActionButton(
-                                  heroTag: "btn_photo_final",
-                                  backgroundColor: const Color(0xFFC91A6E), // Rose fuchsia
-                                  onPressed: _ouvrirCamera, // Appel de la fonction camera
-                                  child: const Icon(Icons.camera_alt, color: Colors.white),
-                                ),
-                              ],
+                            child: BarreActionsFinParcours(
+                              onHomePressed: () {
+                                Navigator.popUntil(context, (route) => route.isFirst);
+                              },
+                              onCameraPressed: _ouvrirCamera,
                             ),
                           ),
+
+                          if (afficherBulleRecompense && widget.cadrePhotoRoute != null)
+                            Positioned(
+                              bottom: 85,
+                              right: 20,
+                              child: BulleRecompense(
+                                imagePath: widget.cadrePhotoRoute!,
+                                onTap: _ouvrirCamera,
+                                onClose: () {
+                                  setState(() => afficherBulleRecompense = false);
+                                },
+                              ),
+                            ),
                         ],
                       ),
                     ),
