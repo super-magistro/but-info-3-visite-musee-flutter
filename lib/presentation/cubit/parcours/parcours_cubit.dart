@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
@@ -88,6 +88,15 @@ class ParcoursCubit extends Cubit<ParcoursState> {
         oeuvreActuelle: parcoursState.oeuvreActuelle + 1,
       ),
     );
+  }
+
+  Oeuvre? getOeuvreActuelle() {
+    if (state is! ParcoursEnCoursState) {
+      return null;
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+    return parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle].oeuvre;
   }
 
   void allerOeuvrePrecise(final int position) {
@@ -202,10 +211,22 @@ class ParcoursCubit extends Cubit<ParcoursState> {
       ConversationElementTexteMessage(
         "Trouve l'oeuvre dans le musée !",
       ),
+      ConversationElementTexteMessage(
+        "Elle se trouve au **${oeuvre.salle!.decoupe!.nom}** dans la salle **${oeuvre.salle!.nom}**.",
+      ),
+      if (parcoursState.oeuvreActuelle == 0)
+        ConversationElementTexteMessage(
+          "Tu peux t'aider de la carte *:% pour mieux te repérer.",
+        ),
       if (oeuvrePersonalisee.localisation != null &&
-          oeuvrePersonalisee.localisation != '')
+          oeuvrePersonalisee.localisation != '' &&
+          oeuvrePersonalisee.localisation!.length >
+              25) // Localisation info is too short to be considered useful
         ConversationElementTexteMessage("${oeuvrePersonalisee.localisation}")
-      else if (oeuvre.localisation != null && oeuvre.localisation != '')
+      else if (oeuvre.localisation != null &&
+          oeuvre.localisation != '' &&
+          oeuvre.localisation!.length >
+              25) // Localisation info is too short to be considered useful
         ConversationElementTexteMessage("${oeuvre.localisation}"),
       if (oeuvrePersonalisee.imageLocalisation != null)
         ConversationElementImageMessage(oeuvrePersonalisee.imageLocalisation!),

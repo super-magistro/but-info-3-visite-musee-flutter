@@ -15,6 +15,7 @@ import 'package:visite_musee/presentation/widgets/molecules/au_programme.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_scan.dart';
 import 'package:visite_musee/presentation/widgets/organismes/menu_bas.dart';
 import 'package:visite_musee/presentation/widgets/organismes/popup_info.dart';
+import 'package:visite_musee/presentation/widgets/organismes/popup_plan.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
 import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
@@ -212,6 +213,48 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                             // --- BOUTON CAMERA ---
                             Padding(
                               padding: EdgeInsets.only(right: 3.w, top: 25),
+
+                              child: SizedBox(
+                                width: 12.w,
+                                height: 12.w,
+                                child: FloatingActionButton(
+                                  elevation: 0,
+                                  focusElevation: 0,
+                                  hoverElevation: 0,
+                                  highlightElevation: 0,
+                                  disabledElevation: 0,
+                                  heroTag: 'btn_plan_barre',
+                                  backgroundColor: Colors.transparent,
+                                  mini: true,
+                                  child: Icon(Icons.map,
+                                      color: Colors.white, size: 20),
+                                  onPressed: () {
+                                    showGeneralDialog(
+                                        context: context,
+                                        barrierDismissible: true,
+                                        barrierLabel: '',
+                                        barrierColor: Colors.black38,
+                                        transitionDuration:
+                                            Duration(milliseconds: 500),
+                                        transitionBuilder:
+                                            (ctx, anim1, anim2, child) =>
+                                                BackdropFilter(
+                                                  filter: ImageFilter.blur(
+                                                      sigmaX: 4 * anim1.value,
+                                                      sigmaY: 4 * anim1.value),
+                                                  child: FadeTransition(
+                                                    child: child,
+                                                    opacity: anim1,
+                                                  ),
+                                                ),
+                                        pageBuilder: (ctx, anim1, anim2) =>
+                                            PopUpPlan());
+                                  },
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.only(right: 3.w, top: 25),
                               child: SizedBox(
                                 width: 12.w,
                                 height: 12.w,
@@ -224,7 +267,8 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                   heroTag: 'btn_camera_souvenir_barre',
                                   backgroundColor: Colors.transparent,
                                   mini: true,
-                                  child: Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                                  child: const Icon(Icons.camera_alt,
+                                      color: Colors.white, size: 20),
                                   onPressed: () {
                                     Navigator.push(
                                       context,
@@ -235,12 +279,11 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                           nomMusee: "Museum-Histoire-naturelle-La-Rochelle",
                                         ),
                                       ),
-                                    );
+                                   );
                                   },
                                 ),
                               ),
                             ),
-
                             // --- BOUTON SCAN ---
                             BlinkingOpacity(
                               key: UniqueKey(),
