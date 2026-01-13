@@ -53,7 +53,7 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
           return Calque(
               alerteActive: isAlerteActive,
               nomImage: 'zarafa_introduction_enquête.png',
-              texteAlerte: 'Oh nan !\nWilson s\'est fait enlever !',
+              texteAlerte: widget.infos.descriptionCourte,
               onTap: () {
                 if (isAlerteActive) {
                   setState(() {
@@ -119,9 +119,11 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                             description: widget.infos.descriptionLongue,
                             oeuvres: parcoursState.parcours.oeuvres,
                             setAlerteActive: () {
-                              setState(() {
-                                isAlerteActive = true;
-                              });
+                              widget.isParcoursScenarise
+                                  ? setState(() {
+                                      isAlerteActive = true;
+                                    })
+                                  : {};
                             },
                           ),
                         ),

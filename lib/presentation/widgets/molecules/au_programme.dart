@@ -26,7 +26,7 @@ class AuProgramme extends StatelessWidget {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (final BuildContext context, final ParcoursState parcoursState) {
         final int oeuvresVues =
-            (parcoursState as ParcoursEnCoursState).nombreOeuvresVues();
+        (parcoursState as ParcoursEnCoursState).nombreOeuvresVues();
         final int oeuvresTotales = parcoursState.parcours.oeuvres.length;
         return Column(
           children: <Widget>[

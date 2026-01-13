@@ -63,7 +63,7 @@ class Calque extends StatelessWidget {
                       bottom: -50 + 4 * currentAnimationValue,
                       child: Image(
                         image: AssetImage(
-                            'assets/parcours_scénarisés/calque_assets/$nomImage'),
+                            'assets/parcours_scenarises/calque_assets/$nomImage'),
                       ),
                     ),
                   if (alerteActive)

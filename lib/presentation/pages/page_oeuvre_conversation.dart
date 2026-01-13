@@ -16,6 +16,9 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
+import '../../domain/repository/indice_repository.dart';
+import '../cubit/indice/indice_cubit.dart';
+
 class PageOeuvreConversation extends StatefulWidget {
   const PageOeuvreConversation({super.key});
 
@@ -32,6 +35,14 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   @override
   void initState() {
     super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final indiceCubit = context.read<IndiceCubit>();
+
+      if (!indiceCubit.state.estInitialise) {
+        await _chargerIndices();
+      }
+    });
 
     final ParcoursCubit parcoursCubit = BlocProvider.of<ParcoursCubit>(context);
     final AppCubit appCubit = BlocProvider.of<AppCubit>(context);
@@ -95,6 +106,21 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     });
   }
 
+  /* We get the clues */
+  /* là y on prend l'id du parcours pour plus tard mais pour l'instant on s'en fiche*/
+  Future<void> _chargerIndices() async {
+    try {
+      final parcoursId = context.read<ParcoursCubit>().state.parcours?.id;
+
+      final indices =
+          await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);
+
+      context.read<IndiceCubit>().initialiserIndices(indices);
+    } catch (e, s) {
+      debugPrint('❌ Error initializing IndiceCubit: $e\n$s');
+    }
+  }
+
   @override
   void dispose() {
     conversation.close();
@@ -104,6 +130,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   @override
   Widget build(final BuildContext context) {
     return BarreDuBasParcours(
+      nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
       scanKey: scanKey,
       onPanelClose: onPanelClose,
       body: Scaffold(
@@ -112,6 +139,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
             (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
           ),
           child: BarreDuHautParcours(exitKey: exitKey),
+
         ),
         backgroundColor: AppCouleurs.noir,
         body: SingleChildScrollView(

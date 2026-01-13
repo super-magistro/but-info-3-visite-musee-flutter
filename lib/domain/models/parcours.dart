@@ -12,6 +12,7 @@ class Parcours extends Equatable {
     required this.image,
     required this.oeuvres,
     required this.idParcoursSuggere,
+    this.cadrePhoto,
   });
 
   factory Parcours.fromJSON(final Map<String, dynamic> json) {
@@ -29,10 +30,11 @@ class Parcours extends Equatable {
           json['oeuvres'] as Iterable<dynamic>,
         ).map(OeuvreParcours.fromJSON).toList()
           ..sort(
-            (final OeuvreParcours a, final OeuvreParcours b) =>
+                (final OeuvreParcours a, final OeuvreParcours b) =>
                 a.position.compareTo(b.position),
           ),
         idParcoursSuggere: json['parcoursSuggere'] as String,
+        cadrePhoto: json['cadrePhoto'] as String?,
       );
       return parcours;
     } on Exception catch (_) {
@@ -48,15 +50,17 @@ class Parcours extends Equatable {
   final String image;
   final List<OeuvreParcours> oeuvres;
   final String idParcoursSuggere;
+  final String? cadrePhoto;
 
   @override
   List<Object?> get props => <Object?>[
-        id,
-        duree,
-        titre,
-        description,
-        image,
-        oeuvres,
-        idParcoursSuggere,
-      ];
+    id,
+    duree,
+    titre,
+    description,
+    image,
+    oeuvres,
+    idParcoursSuggere,
+    cadrePhoto,
+  ];
 }
