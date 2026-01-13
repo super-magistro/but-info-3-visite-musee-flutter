@@ -90,6 +90,15 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     );
   }
 
+  Oeuvre? getOeuvreActuelle() {
+    if (state is! ParcoursEnCoursState) {
+      return null;
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+    return parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle].oeuvre;
+  }
+
   void allerOeuvrePrecise(final int position) {
     if (state is! ParcoursEnCoursState) {
       return;
