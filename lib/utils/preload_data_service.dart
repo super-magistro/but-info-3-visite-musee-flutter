@@ -59,6 +59,9 @@ class PreloadDataService {
   }
 
 Future<void> preloadDataWithApiCall() async {
+    final bool dataExists = await checkIfDataForMuseumHasAlreadyBeenLoaded();
+    if(dataExists) return;
+
     final Directory directory = await getApplicationDocumentsDirectory();
     final String path = '${directory.path}/publication.json';
     final File file = File(path);

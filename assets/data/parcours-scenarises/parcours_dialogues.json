@@ -1,4 +1,55 @@
 {
+  "enigme_finale": {
+    "correctSuspectId": "orangutan",
+    "maxErrors": 3,
+    "introMessages": [
+      "Félicitations, tu as atteint la fin du parcours **{nomParcours}** !",
+      "Voici nos 4 suspects potentiels, selon toi qui a kidnappé mon meilleur ami Wilson ?"
+    ],
+    "victoryMessages": [
+      "Absolument ! L'orang-outan est notre coupable. Bien joué ! Tu as résolu l'énigme !"
+    ],
+    "defeatMessages": [
+      "Oups ! Tu as épuisé tes 3 tentatives. L'orang-outan était le coupable. Pas de panique, l'important est de continuer l'aventure !",
+      "Même sans avoir trouvé le coupable, le parcours est terminé. J'espère que tu as apprécié cette visite."
+    ],
+    "indices": [
+      {
+        "image": "assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png",
+        "texte": "Tu t'es trompé(e) mais ce n'est pas grave car j'ai l'indice n°1 pour toi !"
+      },
+      {
+        "image": "assets/data/images/01d44737db96e5fa1d898ae3080278d6.jpg",
+        "texte": "C'est encore raté ! Voici l'indice n°2 pour t'aider..."
+      }
+    ],
+    "suspects": [
+      {
+        "id": "chimpanzee",
+        "name": "Le Chimpanzé",
+        "imagePath": "assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png",
+        "colorHex": "#F44336"
+      },
+      {
+        "id": "orangutan",
+        "name": "L'Orang-Outan",
+        "imagePath": "assets/data/images/0b992a24c22a642789d307bc7c3ca705.png",
+        "colorHex": "#2196F3"
+      },
+      {
+        "id": "lemur",
+        "name": "Le Lémurien",
+        "imagePath": "assets/data/images/1b78c84a09553a045d21a21cd364d068.jpg",
+        "colorHex": "#CDDC39"
+      },
+      {
+        "id": "shark",
+        "name": "Le Requin",
+        "imagePath": "assets/data/images/1bc110119cd0189c60e703a5a677f94e.jpg",
+        "colorHex": "#4CAF50"
+      }
+    ]
+  },
   "dialogues_par_oeuvre": {
     "1515": {
       "messages_introduction": [
@@ -82,23 +133,6 @@
           { "id": "r1474_2", "titre": "En ivoire", "bonne_reponse": false },
           { "id": "r1474_3", "titre": "En bois sculpté", "bonne_reponse": false },
           { "id": "r1474_4", "titre": "En pierre volcanique", "bonne_reponse": false }
-        ]
-      }
-    },
-    "1475": {
-      "messages_introduction": [
-        "Ce masque servait lors de cérémonies rituelles.",
-        "Il est lié aux esprits des ancêtres."
-      ],
-      "quiz": {
-        "id": "q_1475",
-        "titre": "Rituels",
-        "question": "Quel explorateur a ramené de nombreux objets du Vanuatu au Muséum ?",
-        "reponses": [
-          { "id": "r1475_1", "titre": "Rodolphe Festetics", "bonne_reponse": true },
-          { "id": "r1475_2", "titre": "Jacques Cook", "bonne_reponse": false },
-          { "id": "r1475_3", "titre": "Louis-Antoine de Bougainville", "bonne_reponse": false },
-          { "id": "r1475_4", "titre": "Jean-François de La Pérouse", "bonne_reponse": false }
         ]
       }
     }
