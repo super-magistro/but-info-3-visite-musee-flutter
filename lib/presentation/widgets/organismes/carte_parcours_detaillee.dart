@@ -41,32 +41,21 @@ class CarteParcoursDetaillee extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: ClipRRect(
-                    borderRadius: AppDecoration.normalRadius,
-                    child: FutureBuilder<String>(
-                      future: infos.imagePath,
-                      builder: (context, snapshot) {
-                        if (snapshot.hasData && snapshot.data != null) {
-                          return DecoratedBox(
-                            decoration: BoxDecoration(
-                              image: DecorationImage(
-                                image: ImageStockage(
-                                  snapshot.data!,
-                                ),
-                                fit: BoxFit.cover,
-                                colorFilter: ColorFilter.mode(
-                                  Colors.black.withOpacity(0.6),
-                                  BlendMode.darken,
-                                ),
-                              ),
+                      borderRadius: AppDecoration.normalRadius,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          image: DecorationImage(
+                            image: ImageStockage(
+                              infos.imagePath,
                             ),
-                          );
-                        } else {
-                          // Si chargement en cours ou erreur
-                          return Container(color: Colors.grey.shade300);
-                        }
-                      },
-                    ),
-                  ),
+                            fit: BoxFit.cover,
+                            colorFilter: ColorFilter.mode(
+                              Colors.black.withOpacity(0.6),
+                              BlendMode.darken,
+                            ),
+                          ),
+                        ),
+                      )),
                 ),
 
                 // 2. LE CONTENU TEXTUEL

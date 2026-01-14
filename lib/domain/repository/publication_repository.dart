@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 
 import '../../presentation/styles/variables.dart';
@@ -16,10 +17,10 @@ class PublicationRepository {
   }
 
   Future<Musee> trouverPublication() async {
-    // final String jsonString = await rootBundle
-    //     .loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
-    final String jsonString =
-        await File('${path}/publication.json').readAsString();
+     final String jsonString = await rootBundle
+         .loadString('assets/data/parcours-scenarises/parcoursfusion.json');
+    //final String jsonString =
+    //    await File('${path}/publication.json').readAsString();
     final String jsonScenariseString = await rootBundle
         .loadString('assets/data/parcours-scenarises/parcours-scenarises.json');
 
@@ -27,9 +28,7 @@ class PublicationRepository {
         .loadString('assets/data/parcours-scenarises/images.json');
 
     return Musee.fromJSON(
-      jsonDecode(jsonString) as Map<String, dynamic>,
-      jsonDecode(jsonScenariseString) as Map<String, dynamic>,
-      jsonDecode(jsonImagesString) as Map<String, dynamic>,
+      jsonDecode(jsonString)
     );
   }
 }

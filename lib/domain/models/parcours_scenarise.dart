@@ -7,7 +7,7 @@ class ParcoursScenarise extends Equatable {
   final String titre;
   final String descriptionCourte;
   final String? descriptionLongue;
-  final int image;
+  final String image;
   final List<String> tags;
   final int duree;
   final List<OeuvreParcours> oe;
@@ -29,8 +29,10 @@ class ParcoursScenarise extends Equatable {
         id: json['id'] as int,
         titre: json['titre'] as String,
         descriptionCourte: json['descriptionCourte'] as String,
-        descriptionLongue: json['descriptionLongue'] as String?,
-        image: json['image'] as int,
+        descriptionLongue: json['description'] as String?,
+        image: (json['imagePrincipale'] as Map<String, dynamic>)['url']
+            .split('/')
+            .last as String,
         tags: List<String>.from(json['tags'] as Iterable<dynamic>),
         duree: json['duree'] as int,
         oe: List<Map<String, dynamic>>.from(
@@ -56,5 +58,6 @@ class ParcoursScenarise extends Equatable {
         image,
         tags,
         duree,
+        oe,
       ];
 }
