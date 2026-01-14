@@ -118,11 +118,6 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
     final List<ElementDeConversation> elements = [];
     final enigmeData = _config!['enigme_finale'];
 
-    elements.add(ConversationElementTexteMessage(
-      'Félicitations, tu as atteint la fin du parcours **${widget.nomParcours}** !',
-      temporisation: 0,
-    ));
-
     if (enigmeData['introMessages'] != null) {
       for (var msg in enigmeData['introMessages']) {
         elements.add(ConversationElementTexteMessage(
