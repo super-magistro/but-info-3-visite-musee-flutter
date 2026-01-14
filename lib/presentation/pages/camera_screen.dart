@@ -37,7 +37,7 @@ class _CameraScreenState extends State<CameraScreen> {
         children: [
           // Caméra
           CameraAwesomeBuilder.custom(
-            saveConfig: SaveConfig.photo(mirrorFrontCamera: true),
+            saveConfig: SaveConfig.photo(mirrorFrontCamera: false),
             previewFit: CameraPreviewFit.contain, // Pas de zoom
             sensorConfig: SensorConfig.single(
               sensor: Sensor.position(SensorPosition.back),
@@ -66,7 +66,7 @@ class _CameraScreenState extends State<CameraScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               BoutonRetour(
-                              onTap: () async => Navigator.pop(context),
+                                onTap: () async => Navigator.pop(context),
                               ),
                               StreamBuilder<FlashMode>(
                                 stream: cameraState.sensorConfig.flashMode$,
@@ -164,6 +164,9 @@ class _CameraScreenState extends State<CameraScreen> {
     setState(() => _isProcessing = true);
 
     try {
+      final sensorPosition = cameraState.sensorConfig.sensors.first.position;
+      final bool isFrontCamera = sensorPosition == SensorPosition.front;
+
       final captureRequest = await cameraState.when(
         onPhotoMode: (photoState) => photoState.takePhoto(),
       );
@@ -174,7 +177,8 @@ class _CameraScreenState extends State<CameraScreen> {
         originalFile: rawImageFile,
         nomParcours: widget.nomParcours,
         nomMusee: widget.nomMusee,
-        frameAssetPath: widget.frameAssetPath, // Le service gère s'il est null ou pas
+        frameAssetPath: widget.frameAssetPath,
+        shouldMirror: isFrontCamera,
       );
 
       // Galerie

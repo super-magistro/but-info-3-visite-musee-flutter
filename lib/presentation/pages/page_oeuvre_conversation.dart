@@ -41,7 +41,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
         premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
 
     const List<ElementDeConversation> conversationTutoAuProgramme =
-        <ElementDeConversation>[
+    <ElementDeConversation>[
       ConversationElementTexteMessage(
         'As-tu vu le bouton **Au Programme** en bas de ton écran ?',
         temporisation: 0,
@@ -53,7 +53,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     ];
 
     final List<ElementDeConversation> elementsAAfficher =
-        <ElementDeConversation>[
+    <ElementDeConversation>[
       ...(tutoAuProgrammeActif
           ? conversationTutoAuProgramme
           : <ElementDeConversation>[]),
@@ -102,14 +102,18 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   }
 
   @override
-  Widget build(final BuildContext context) => BarreDuBasParcours(
-    nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
-    scanKey: scanKey,
-    onPanelClose: onPanelClose,
-    body: Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(
-          (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
+  Widget build(final BuildContext context) {
+    return BarreDuBasParcours(
+      nomParcours:
+      context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
+      scanKey: scanKey,
+      onPanelClose: onPanelClose,
+      body: Scaffold(
+        appBar: PreferredSize(
+          preferredSize: Size.fromHeight(
+            (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
+          ),
+          child: BarreDuHautParcours(exitKey: exitKey),
         ),
         backgroundColor: AppCouleurs.noir,
         body: SingleChildScrollView(
