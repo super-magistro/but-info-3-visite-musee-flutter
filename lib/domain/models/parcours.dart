@@ -2,7 +2,9 @@
 import 'package:equatable/equatable.dart';
 import 'package:visite_musee/domain/models/oeuvre_parcours.dart';
 
-class Parcours extends Equatable {
+import '../viewmodels/parcours_interface.dart';
+
+class Parcours extends Equatable implements ParcoursInterface {
   const Parcours({
     required this.id,
     required this.duree,
@@ -30,7 +32,7 @@ class Parcours extends Equatable {
           json['oeuvres'] as Iterable<dynamic>,
         ).map(OeuvreParcours.fromJSON).toList()
           ..sort(
-                (final OeuvreParcours a, final OeuvreParcours b) =>
+            (final OeuvreParcours a, final OeuvreParcours b) =>
                 a.position.compareTo(b.position),
           ),
         idParcoursSuggere: json['parcoursSuggere'] as String,
@@ -41,6 +43,21 @@ class Parcours extends Equatable {
       rethrow;
     }
   }
+
+  @override
+  String get idUnique => id;
+
+  @override
+  List<OeuvreParcours> get listeOeuvres => oeuvres;
+
+  @override
+  String get imageParcours => image;
+
+  @override
+  String get idSuggere => idParcoursSuggere;
+
+  @override
+  int get dureeParcours => int.parse(duree);
 
   final String id;
   final String duree;
@@ -54,13 +71,13 @@ class Parcours extends Equatable {
 
   @override
   List<Object?> get props => <Object?>[
-    id,
-    duree,
-    titre,
-    description,
-    image,
-    oeuvres,
-    idParcoursSuggere,
-    cadrePhoto,
-  ];
+        id,
+        duree,
+        titre,
+        description,
+        image,
+        oeuvres,
+        idParcoursSuggere,
+        cadrePhoto,
+      ];
 }

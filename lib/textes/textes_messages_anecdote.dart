@@ -36,7 +36,7 @@ class TextesMessagesAnecdote {
     final Oeuvre oeuvre,
   ) =>
       parcoursState is ParcoursEnCoursState
-          ? parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle]
+          ? parcoursState.parcours.listeOeuvres[parcoursState.oeuvreActuelle]
                       .personnalisation.anecdotes!.length ==
                   1
               ? "J'ai une anecdote à te raconter, ça t'intéresse ?"

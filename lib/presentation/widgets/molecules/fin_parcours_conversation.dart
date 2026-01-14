@@ -39,9 +39,10 @@ class FinParcoursConversation extends StatefulWidget {
     if (getIt<PublicationCubit>().musee != null) {
       BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
       BlocProvider.of<ParcoursCubit>(context).lancerParcours(
-        parcoursSuggere!.id,
-        getIt<PublicationCubit>().musee!,
-      );
+          parcoursSuggere!.id,
+          getIt<PublicationCubit>().musee!,
+          false // todo: use dynamic param
+          );
     }
     await Navigator.pushNamedAndRemoveUntil(
       context,
@@ -107,8 +108,10 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
 
   final List<String> _indicesImages = [
-    'assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png', // Image pour la 1ère erreur
-    'assets/data/images/01d44737db96e5fa1d898ae3080278d6.jpg', // Image pour la 2ème erreur
+    'assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png',
+    // Image pour la 1ère erreur
+    'assets/data/images/01d44737db96e5fa1d898ae3080278d6.jpg',
+    // Image pour la 2ème erreur
   ];
 
   String? _selectedSuspectId;
@@ -296,8 +299,8 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
                 // On déclare l'indice en utilisant votre classe existante
                 final elementIndice = ConversationElementIndiceImageMessage(
-                  _indicesImages[_errorCount -
-                      1], // Chemin de l'image (vérifiez bien l'extension .jpg/.png)
+                  _indicesImages[_errorCount - 1],
+                  // Chemin de l'image (vérifiez bien l'extension .jpg/.png)
                   imageDeBase: _indicesImages[_errorCount - 1],
                   auteur: "Wilson",
                   legende: "Indice n°$_errorCount : Regarde bien ce détail...",

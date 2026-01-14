@@ -54,8 +54,11 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
             alignment: Alignment.topLeft,
             child: CarteParcoursDetaillee(
               onClick: () async {
-                BlocProvider.of<ParcoursCubit>(context)
-                    .lancerParcours(parcoursMoment.id, musee);
+                final String aLancer = !state.isParcoursScenariseSelected
+                    ? parcoursMoment.id
+                    : parcoursScenarises![0].id.toString();
+                BlocProvider.of<ParcoursCubit>(context).lancerParcours(
+                    aLancer, musee, state.isParcoursScenariseSelected);
                 await Navigator.of(context).pushNamed('/page_details_parcours',
                     arguments: !state.isParcoursScenariseSelected
                         ? PageDetailParcoursArguments(
@@ -95,8 +98,11 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
                 } else {
                   return CarteParcours(
                     callback: () async {
+                      final String aLancer = !state.isParcoursScenariseSelected
+                          ? parcoursGrilleMobile[index].id
+                          : parcoursScenarises![0].id.toString();
                       BlocProvider.of<ParcoursCubit>(context).lancerParcours(
-                          parcoursGrilleMobile[index].id, musee);
+                          aLancer, musee, state.isParcoursScenariseSelected);
                       await Navigator.of(context)
                           .pushNamed('/page_details_parcours',
                               arguments: !state.isParcoursScenariseSelected

@@ -34,6 +34,7 @@ import 'package:visite_musee/utils/preload_data_service.dart';
 import 'package:visite_musee/utils/shared_preference_manager.dart';
 
 import 'domain/repository/indice_repository.dart';
+import 'domain/repository/parcoursScenarises_repository.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -97,6 +98,7 @@ Future<void> main() async {
         BlocProvider<ParcoursCubit>(
           create: (final BuildContext context) => ParcoursCubit(
             parcoursRepository: ParcoursRepository(),
+            parcoursScenarisesRepository: ParcoursScenarisesRepository(),
           ),
         ),
         // pas sure de ce que je fais

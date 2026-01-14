@@ -110,7 +110,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   /* là y on prend l'id du parcours pour plus tard mais pour l'instant on s'en fiche*/
   Future<void> _chargerIndices() async {
     try {
-      final parcoursId = context.read<ParcoursCubit>().state.parcours?.id;
+      final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
 
       final indices =
           await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);
@@ -130,7 +130,8 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   @override
   Widget build(final BuildContext context) {
     return BarreDuBasParcours(
-      nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
+      nomParcours:
+          context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
       scanKey: scanKey,
       onPanelClose: onPanelClose,
       body: Scaffold(
@@ -139,7 +140,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
             (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
           ),
           child: BarreDuHautParcours(exitKey: exitKey),
-
         ),
         backgroundColor: AppCouleurs.noir,
         body: SingleChildScrollView(

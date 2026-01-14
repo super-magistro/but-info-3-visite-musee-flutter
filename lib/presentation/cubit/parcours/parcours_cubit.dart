@@ -7,7 +7,7 @@ import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
 import 'package:visite_musee/domain/models/oeuvre_parcours.dart';
 import 'package:visite_musee/domain/models/oeuvre_personnalisee.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/repository/parcoursScenarises_repository.dart';
 import 'package:visite_musee/domain/repository/parcours_repository.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
@@ -16,23 +16,39 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 
+import '../../../domain/viewmodels/parcours_interface.dart';
 import '../../../main.dart';
 import '../../../routes/app_router.dart';
 import '../publicationCubit/publication_cubit.dart';
 
 class ParcoursCubit extends Cubit<ParcoursState> {
   final ParcoursRepository parcoursRepository;
+  final ParcoursScenarisesRepository parcoursScenarisesRepository;
 
-  ParcoursCubit({required this.parcoursRepository})
+  ParcoursCubit(
+      {required this.parcoursRepository,
+      required this.parcoursScenarisesRepository})
       : super(const ParcoursInitial());
 
-  void lancerParcours(final String idParcours, final Musee musee) {
-    final Parcours parcoursChoisi =
-        parcoursRepository.recupererOeuvresParcours(idParcours, musee)!;
+  void lancerParcours(
+      final String idParcours, final Musee musee, bool isScenarise) {
+    // On déclare la variable avec le type de l'interface
+    final ParcoursInterface? parcoursChoisi;
+
+    if (isScenarise) {
+      parcoursChoisi = parcoursScenarisesRepository
+          .recupererOeuvresParcoursScenarise(int.parse(idParcours), musee);
+    } else {
+      parcoursChoisi =
+          parcoursRepository.recupererOeuvresParcours(idParcours, musee);
+    }
+
+    if (parcoursChoisi == null) return;
+
     final Map<int, bool> oeuvresVues = <int, bool>{};
 
-    // Toute les oeuvres sont non visitées
-    for (final OeuvreParcours oeuvre in parcoursChoisi.oeuvres) {
+    // On utilise 'listeOeuvres' qui est commun aux deux via l'interface
+    for (final OeuvreParcours oeuvre in parcoursChoisi.listeOeuvres) {
       oeuvresVues[oeuvre.position] = false;
     }
 
@@ -52,8 +68,8 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     final ParcoursEnCoursState parcoursEnCoursState =
         state as ParcoursEnCoursState;
 
-    final int index = parcoursEnCoursState.parcours.oeuvres.indexOf(
-      parcoursEnCoursState.parcours.oeuvres.firstWhere(
+    final int index = parcoursEnCoursState.parcours.listeOeuvres.indexOf(
+      parcoursEnCoursState.parcours.listeOeuvres.firstWhere(
         (final OeuvreParcours oeuvreParcours) =>
             oeuvreParcours.oeuvreId == idOeuvre,
       ),
@@ -96,7 +112,8 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     }
 
     final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
-    return parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle].oeuvre;
+    return parcoursState
+        .parcours.listeOeuvres[parcoursState.oeuvreActuelle].oeuvre;
   }
 
   void allerOeuvrePrecise(final int position) {
@@ -178,11 +195,11 @@ class ParcoursCubit extends Cubit<ParcoursState> {
 
     final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
 
-    final Oeuvre? oeuvre =
-        parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle].oeuvre;
+    final Oeuvre? oeuvre = parcoursState
+        .parcours.listeOeuvres[parcoursState.oeuvreActuelle].oeuvre;
 
     final OeuvrePersonnalisee oeuvrePersonalisee = parcoursState
-        .parcours.oeuvres[parcoursState.oeuvreActuelle].personnalisation;
+        .parcours.listeOeuvres[parcoursState.oeuvreActuelle].personnalisation;
 
     if (oeuvre == null) {
       return <ElementDeConversation>[];
@@ -196,7 +213,7 @@ class ParcoursCubit extends Cubit<ParcoursState> {
         ),
       if (parcoursState.oeuvreActuelle == 0)
         ConversationElementTexteMessage(
-          'Pour commencer tu vas devoir trouver **${parcoursState.parcours.oeuvres[0].oeuvre!.nom}**',
+          'Pour commencer tu vas devoir trouver **${parcoursState.parcours.listeOeuvres[0].oeuvre!.nom}**',
         ),
       if (parcoursState.oeuvreActuelle != 0)
         _randomMessage(

@@ -59,7 +59,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
 
   bool _isInitialized = false; // 👈 Ajoute ceci en haut de ton State
 
-  bool _quizTermine = false; /* ça va ptt regler mes problèmes */
+  bool _quizTermine = false;
+
+  /* ça va ptt regler mes problèmes */
   Future<void> _initialiserContenuQuiz() async {
     // 1. Sécurité indispensable pour éviter les doublons lors des reconstructions
     if (_isInitialized) return;
@@ -76,7 +78,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
 
       if (stateParcours is ParcoursEnCoursState) {
         final String idOeuvre = stateParcours
-            .parcours.oeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
+            .parcours.listeOeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
             .toString();
         final scenarioData = data['dialogues_par_oeuvre'][idOeuvre];
 

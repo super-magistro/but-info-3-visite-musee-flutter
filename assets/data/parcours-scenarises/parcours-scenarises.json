@@ -5,7 +5,13 @@
       "titre": "Panique au bal du Muséum !",
       "descriptionCourte": "La star du spectacle a été volée !",
       "descriptionLongue": "Le Grand Bal annuel va commencer, mais la star du spectacle a été volée ! Mène l'enquête auprès des animaux...",
-      "image": 0,
+      "image": {
+        "id": 0,
+        "url": "bal.png",
+        "auteur": "Google Gemini",
+        "signature": null,
+        "legende": "Bal d'animaux"
+      },
       "tags": [
         "Enquête",
         "Facile",

@@ -31,23 +31,21 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
     late final bool estDerniereOeuvre;
     final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
 
-    oeuvreDansLeParcours = parcoursState.parcours?.oeuvres
+    oeuvreDansLeParcours = parcoursState.parcours?.listeOeuvres
         .map((final OeuvreParcours e) => e as OeuvreParcours?)
         .firstWhere(
           (final OeuvreParcours? oeuvreParcours) =>
               oeuvreParcours?.oeuvre?.id == oeuvre.id,
           orElse: () => null,
         );
-    estDerniereOeuvre = parcoursState.parcours!.oeuvres.any(
+    estDerniereOeuvre = parcoursState.parcours!.listeOeuvres.any(
           (final OeuvreParcours oeuvreParcours) =>
               oeuvreParcours.oeuvreId == oeuvre.id,
         ) &&
-        oeuvre.id == parcoursState.parcours!.oeuvres.last.oeuvreId;
+        oeuvre.id == parcoursState.parcours!.listeOeuvres.last.oeuvreId;
 
-    final String? idParcoursSuggere = BlocProvider.of<ParcoursCubit>(context)
-        .state
-        .parcours
-        ?.idParcoursSuggere;
+    final String? idParcoursSuggere =
+        BlocProvider.of<ParcoursCubit>(context).state.parcours?.idSuggere;
 
     if (getIt<PublicationCubit>().musee != null) {
       parcoursSuggere = (idParcoursSuggere != '')
@@ -65,21 +63,19 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
       oeuvre: oeuvre,
       estDerniereOeuvre: estDerniereOeuvre,
       estDansParcours: true,
-          naviguerVersFinDeParcours: () async {
-            final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
+      naviguerVersFinDeParcours: () async {
+        final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
 
-            await Navigator.pushNamed(
-              context,
-              '/page_fin_parcours_conversation',
-              arguments: PageFinParcoursConversationArguments(
-                // ✅ Utilisez les variables déjà définies plus haut dans votre build
-                parcours: parcoursState.parcours!,
-                parcoursSuggere: parcoursSuggere,
-                // ✅ Par défaut on met true (ou la logique de votre choix)
-                aGagne: true,
-              ),
-            );
-          },
+        await Navigator.pushNamed(
+          context,
+          '/page_fin_parcours_conversation',
+          arguments: PageFinParcoursConversationArguments(
+            parcours: parcoursState.parcours!,
+            parcoursSuggere: parcoursSuggere,
+            aGagne: true,
+          ),
+        );
+      },
       continuerParcours: () async {
         await BlocProvider.of<ParcoursCubit>(context)
             .continuerParcours(oeuvre.id, context);

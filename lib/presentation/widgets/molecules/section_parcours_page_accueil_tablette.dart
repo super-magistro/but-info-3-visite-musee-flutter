@@ -78,8 +78,10 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                 height: AppEspacements.tailleParcoursMoment,
                 child: CarteParcoursDetaillee(
                   onClick: () {
-                    BlocProvider.of<ParcoursCubit>(context)
-                        .lancerParcours(parcoursMoment.id, musee);
+                    BlocProvider.of<ParcoursCubit>(context).lancerParcours(
+                        parcoursMoment.id,
+                        musee,
+                        state.isParcoursScenariseSelected);
 
                     unawaited(
                       Navigator.of(context).pushNamed('/page_details_parcours',
@@ -123,7 +125,8 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                           child: CarteParcours(
                             callback: () {
                               BlocProvider.of<ParcoursCubit>(context)
-                                  .lancerParcours(parcours.id, musee);
+                                  .lancerParcours(parcours.id, musee,
+                                      state.isParcoursScenariseSelected);
                               unawaited(
                                 Navigator.of(context).pushNamed(
                                     '/page_details_parcours',
@@ -174,6 +177,7 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                                     .lancerParcours(
                                   parcoursGrilleTabletteClassiques[index].id,
                                   musee,
+                                  state.isParcoursScenariseSelected,
                                 );
                                 unawaited(
                                   Navigator.of(context).pushNamed(
