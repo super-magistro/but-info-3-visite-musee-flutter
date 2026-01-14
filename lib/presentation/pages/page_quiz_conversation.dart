@@ -126,6 +126,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
       // On passe la liste des index déjà cliqués au widget pour qu'il les grise
       indicesErreurs: _indicesCliques,
       onAction: (reponse, index) {
+        setState(() {
+          conversationCubit.supprimerDernierMessage();
+        });
         // On récupère aussi l'index du bouton cliqué
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
@@ -157,7 +160,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         } else {
           // --- ERREUR ---
           setState(() {
-            conversationCubit.supprimerDernierMessage();
+            //conversationCubit.supprimerDernierMessage();
             _errorCount++;
             _indicesCliques.add(index);
           });
