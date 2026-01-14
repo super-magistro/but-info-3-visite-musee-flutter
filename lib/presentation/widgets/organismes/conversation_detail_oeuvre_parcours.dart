@@ -28,20 +28,16 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
   Widget build(final BuildContext context) {
     final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
 
-    // 1. Protection de base : Si pas de parcours en cours, on n'affiche rien
     final parcours = parcoursState.parcours;
     if (parcours == null) return const SizedBox();
 
-    // 2. Récupération sécurisée de l'oeuvre dans le parcours
     final OeuvreParcours? oeuvreDansLeParcours = parcours.listeOeuvres
         .where((e) => e.oeuvre?.id == oeuvre.id)
         .firstOrNull;
 
-    // 3. Calcul sécurisé de la dernière oeuvre
     final bool estDerniereOeuvre = parcours.listeOeuvres.isNotEmpty &&
         parcours.listeOeuvres.last.oeuvreId == oeuvre.id;
 
-    // 4. Gestion sécurisée du parcours suggéré
     Parcours? parcoursSuggere;
     final String? idSuggere = parcours.idSuggere;
     final musee = getIt<PublicationCubit>().musee;
@@ -51,7 +47,6 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
           ParcoursRepository().recupererOeuvresParcours(idSuggere, musee);
     }
 
-    // 5. Construction des messages
     final anecdoteMessagesBuilder = AnecdoteMessagesBuilder(
       parcoursState: parcoursState,
       oeuvreParcours: oeuvreDansLeParcours,
