@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/viewmodels/parcours_interface.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
+import 'package:visite_musee/presentation/widgets/molecules/bulle_recompense.dart';
 import 'package:visite_musee/presentation/widgets/molecules/fin_parcours_conversation.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
+import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
-import 'package:visite_musee/presentation/pages/camera_screen.dart';
-import 'package:visite_musee/presentation/widgets/molecules/bulle_recompense.dart';
-import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
   const PageFinParcoursConversation({
@@ -24,7 +25,7 @@ class PageFinParcoursConversation extends StatefulWidget {
     super.key,
   });
 
-  final Parcours parcours;
+  final ParcoursInterface parcours;
   final Parcours? parcoursSuggere;
   final bool aGagne;
   final String? cadrePhotoRoute;
@@ -34,7 +35,8 @@ class PageFinParcoursConversation extends StatefulWidget {
       _PageFinParcoursConversationState();
 }
 
-class _PageFinParcoursConversationState extends State<PageFinParcoursConversation> {
+class _PageFinParcoursConversationState
+    extends State<PageFinParcoursConversation> {
   bool isAlerteActive = false;
   late bool aGagneLocal;
   bool afficherBulleRecompense = false;
@@ -72,9 +74,8 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
 
   @override
   Widget build(final BuildContext context) {
-    final String imageZarafa = aGagneLocal
-        ? 'zarafa_outro_win.png'
-        : 'zarafa_outro_lose.png';
+    final String imageZarafa =
+        aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png';
 
     final String texteZarafa = aGagneLocal
         ? 'Bravo !\nEnquête résolue avec succès !'
@@ -101,11 +102,10 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
             children: <Widget>[
               ImageParcoursDetaillee(
                 nomParcours: widget.parcours.titre,
-                image: widget.parcours.image,
-                nombreOeuvre: widget.parcours.oeuvres.length,
-                duree: int.parse(widget.parcours.duree),
+                image: widget.parcours.imageParcours,
+                nombreOeuvre: widget.parcours.listeOeuvres.length,
+                duree: widget.parcours.dureeParcours,
               ),
-
               Padding(
                 padding: EdgeInsets.only(
                   top: AppEspacements.petit,
@@ -115,14 +115,13 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                   onTap: () async => Navigator.pop(context),
                 ),
               ),
-
               Positioned(
                 bottom: 0,
                 child: Column(
                   children: <Widget>[
                     TitreDetailParcours(
                       titre: widget.parcours.titre,
-                      nbOeuvre: widget.parcours.oeuvres.length,
+                      nbOeuvre: widget.parcours.listeOeuvres.length,
                     ),
                     Container(
                       height: MediaQuery.of(context).size.height * 0.66,
@@ -153,7 +152,6 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                               },
                             ),
                           ),
-
                           Positioned(
                             bottom: 20,
                             left: 20,
@@ -161,16 +159,13 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                             child: BarreActionsFinParcours(
                               onHomePressed: () {
                                 Navigator.pushNamedAndRemoveUntil(
-                                    context,
-                                    '/page_accueil',
-                                        (route) => false
-                                );
+                                    context, '/page_accueil', (route) => false);
                               },
                               onCameraPressed: _ouvrirCamera,
                             ),
                           ),
-
-                          if (afficherBulleRecompense && widget.cadrePhotoRoute != null)
+                          if (afficherBulleRecompense &&
+                              widget.cadrePhotoRoute != null)
                             Positioned(
                               bottom: 85,
                               right: 20,
@@ -178,7 +173,8 @@ class _PageFinParcoursConversationState extends State<PageFinParcoursConversatio
                                 imagePath: widget.cadrePhotoRoute!,
                                 onTap: _ouvrirCamera,
                                 onClose: () {
-                                  setState(() => afficherBulleRecompense = false);
+                                  setState(
+                                      () => afficherBulleRecompense = false);
                                 },
                               ),
                             ),

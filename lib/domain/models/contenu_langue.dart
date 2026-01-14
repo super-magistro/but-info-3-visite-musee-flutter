@@ -9,11 +9,12 @@ class ContenuLangue extends Equatable {
     required this.parcoursMoment,
   });
 
-  factory ContenuLangue.fromJSON(Map<String, dynamic> json) {
+  factory ContenuLangue.fromJSON(
+      Map<String, dynamic> json, List<dynamic> balises) {
     try {
       return ContenuLangue(
         oeuvres: List<Map<String, dynamic>>.from(json['oeuvres'] as Iterable)
-            .map((e) => Oeuvre.fromJSON(e))
+            .map((e) => Oeuvre.fromJSON(e, balises))
             .toList(),
         parcours: List<Map<String, dynamic>>.from(json['parcours'] as Iterable)
             .map((e) => Parcours.fromJSON(e))
@@ -29,6 +30,7 @@ class ContenuLangue extends Equatable {
       rethrow;
     }
   }
+
   final List<Oeuvre> oeuvres;
   final List<Parcours> parcours;
   final Parcours parcoursMoment;

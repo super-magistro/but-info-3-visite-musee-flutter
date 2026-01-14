@@ -11,6 +11,7 @@ import 'package:visite_musee/presentation/widgets/molecules/carte_parcours.dart'
 import 'package:visite_musee/routes/app_router.dart';
 
 import '../../../domain/models/parcours_scenarise.dart';
+import '../../../domain/viewmodels/parcours_interface.dart';
 import '../../cubit/parcoursScenarise/parcoursScenarise_state.dart';
 import '../organismes/carte_parcours_detaillee.dart';
 import '../organismes/toggle_types_parcours.dart';
@@ -31,102 +32,109 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final List<Parcours> parcoursGrilleMobile = <Parcours>[];
-
-    for (final Parcours unParcours in parcours) {
-      if (unParcours.id != parcoursMoment.id) {
-        parcoursGrilleMobile.add(unParcours);
-      }
-    }
     return BlocBuilder<ParcoursScenariseCubit, ParcoursScenariseState>(
-        builder: (context, state) {
-      return Column(
-        children: <Widget>[
-          if (parcoursScenarises!.isNotEmpty)
-            ToggleTypesParcours(
-              isParcoursScenarisesSelected: state.isParcoursScenariseSelected,
-              isDeviceTablet: false,
-            ),
-          SizedBox(
-            height: AppEspacements.espacementGrille,
-          ),
-          Align(
-            alignment: Alignment.topLeft,
-            child: CarteParcoursDetaillee(
-              onClick: () async {
-                BlocProvider.of<ParcoursCubit>(context)
-                    .lancerParcours(parcoursMoment.id, musee);
-                await Navigator.of(context).pushNamed('/page_details_parcours',
-                    arguments: !state.isParcoursScenariseSelected
-                        ? PageDetailParcoursArguments(
-                            InfosCarteParcours.fromParcours(parcoursMoment),
-                            true,
-                            false,
-                          )
-                        : PageDetailParcoursArguments(
-                            InfosCarteParcours.fromScenarise(
-                                parcoursScenarises![0]),
-                            false,
-                            true,
-                          ));
-              },
-              couleurMusee: AppCouleurs.principale,
-              infos: state.isParcoursScenariseSelected
-                  ? InfosCarteParcours.fromScenarise(parcoursScenarises![0])
-                  : InfosCarteParcours.fromParcours(parcoursMoment),
-              tags: (state.isParcoursScenariseSelected
-                  ? parcoursScenarises![0].tags
-                  : ['Parcours du moment']),
-              isParcoursScenarise: state.isParcoursScenariseSelected,
-            ),
-          ),
-          if (!state.isParcoursScenariseSelected)
-            SizedBox(
-              height: AppEspacements.espacementGrille,
-            ),
-          if (!state.isParcoursScenariseSelected)
-            GridView.builder(
-              itemCount: parcoursGrilleMobile.length,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (final BuildContext context, final int index) {
-                if (parcoursGrilleMobile[index].id == parcoursMoment.id) {
-                  return Container();
-                } else {
-                  return CarteParcours(
-                    callback: () async {
-                      BlocProvider.of<ParcoursCubit>(context).lancerParcours(
-                          parcoursGrilleMobile[index].id, musee);
-                      await Navigator.of(context)
-                          .pushNamed('/page_details_parcours',
-                              arguments: !state.isParcoursScenariseSelected
-                                  ? PageDetailParcoursArguments(
-                                      InfosCarteParcours.fromParcours(
-                                          parcoursMoment),
-                                      true,
-                                      false,
-                                    )
-                                  : PageDetailParcoursArguments(
-                                      InfosCarteParcours.fromScenarise(
-                                          parcoursScenarises![0]),
-                                      false,
-                                      true,
-                                    ));
-                    },
-                    imageFond: parcoursGrilleMobile[index].image,
-                    nomParcours: parcoursGrilleMobile[index].titre,
-                    nbOeuvre: parcoursGrilleMobile[index].oeuvres.length,
-                  );
-                }
-              },
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: AppEspacements.espacementGrille,
-                mainAxisSpacing: AppEspacements.espacementGrille,
+      builder: (context, state) {
+        final bool isScenarise = state.isParcoursScenariseSelected;
+
+        final ParcoursInterface parcoursVedette;
+        final List<ParcoursInterface> parcoursGrille = [];
+
+        if (isScenarise &&
+            parcoursScenarises != null &&
+            parcoursScenarises!.isNotEmpty) {
+          // Mode Scénarisé : Le 1er en vedette, le reste en grille
+          parcoursVedette = parcoursScenarises![0] as ParcoursInterface;
+          if (parcoursScenarises!.length > 1) {
+            parcoursGrille.addAll(
+                parcoursScenarises!.sublist(1).cast<ParcoursInterface>());
+          }
+        } else {
+          // Mode Classique : Le parcours du moment en vedette, le reste en grille
+          parcoursVedette = parcoursMoment as ParcoursInterface;
+          for (final p in parcours) {
+            if (p.id != parcoursMoment.id) {
+              parcoursGrille.add(p as ParcoursInterface);
+            }
+          }
+        }
+
+        return Column(
+          children: <Widget>[
+            // Toggle de sélection
+            if (parcoursScenarises != null && parcoursScenarises!.isNotEmpty)
+              ToggleTypesParcours(
+                isParcoursScenarisesSelected: isScenarise,
+                isDeviceTablet: false,
+              ),
+
+            SizedBox(height: AppEspacements.espacementGrille),
+
+            Align(
+              alignment: Alignment.topLeft,
+              child: CarteParcoursDetaillee(
+                onClick: () => _naviguerVersDetail(
+                    context, parcoursVedette, isScenarise, true),
+                couleurMusee: AppCouleurs.principale,
+                infos: isScenarise
+                    ? InfosCarteParcours.fromScenarise(
+                        parcoursVedette as ParcoursScenarise)
+                    : InfosCarteParcours.fromParcours(
+                        parcoursVedette as Parcours),
+                tags: isScenarise
+                    ? (parcoursVedette as ParcoursScenarise).tags
+                    : ['Parcours du moment'],
+                isParcoursScenarise: isScenarise,
               ),
             ),
-        ],
-      );
-    });
+
+            SizedBox(height: AppEspacements.espacementGrille),
+
+            if (parcoursGrille.isNotEmpty)
+              GridView.builder(
+                itemCount: parcoursGrille.length,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: AppEspacements.espacementGrille,
+                  mainAxisSpacing: AppEspacements.espacementGrille,
+                ),
+                itemBuilder: (context, index) {
+                  final p = parcoursGrille[index];
+                  return CarteParcours(
+                    callback: () =>
+                        _naviguerVersDetail(context, p, isScenarise, false),
+                    imageFond: p.imageParcours,
+                    nomParcours: p.titre,
+                    nbOeuvre: p.listeOeuvres.length,
+                  );
+                },
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _naviguerVersDetail(
+    BuildContext context,
+    ParcoursInterface p,
+    bool isScenarise,
+    bool isVedette,
+  ) {
+    context
+        .read<ParcoursCubit>()
+        .lancerParcours(p.idUnique, musee, isScenarise);
+
+    Navigator.of(context).pushNamed(
+      '/page_details_parcours',
+      arguments: PageDetailParcoursArguments(
+        isScenarise
+            ? InfosCarteParcours.fromScenarise(p as ParcoursScenarise)
+            : InfosCarteParcours.fromParcours(p as Parcours),
+        !isScenarise && isVedette,
+        isScenarise,
+      ),
+    );
   }
 }

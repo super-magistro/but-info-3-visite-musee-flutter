@@ -31,10 +31,8 @@ class GalleryService {
     final bool exist = await directory.exists();
 
     if (!exist) {
-      print('Le dossier semble inexistant pour Dart.');
       try {
         final list = directory.listSync();
-        print('Succès forcé : ${list.length} fichiers trouvés');
       } catch (e) {
         throw DossierIntrouvableException("Inaccessible ou inexistant : $racinePath");
       }
@@ -53,8 +51,7 @@ class GalleryService {
 
       return photos;
     } catch (e) {
-      print('Erreur lors de la récupération des photos : $e');
-      return <String>[];
+      throw(e);
     }
   }
 

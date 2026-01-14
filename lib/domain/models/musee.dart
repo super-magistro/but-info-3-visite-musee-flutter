@@ -44,6 +44,7 @@ class Musee extends Equatable {
         ).map(Salle.fromJSON).toList(),
         contenuFr: ContenuLangue.fromJSON(
           json['contenu']['Fr'] as Map<String, dynamic>,
+          json['contenu']['balises'] as List<dynamic>,
         ),
         imageVisiteLibre:
             (json['metadonnees']['imageVisiteLibre'] ?? '').split('/').last,

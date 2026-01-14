@@ -8,7 +8,7 @@ class InfosCarteParcours {
   final String titre;
   final String descriptionCourte;
   final String descriptionLongue;
-  final Future<String> imagePath;
+  final String imagePath;
   final int nombreEtapesOuOeuvres;
   final String? duree;
   final List<String> tags;
@@ -29,7 +29,7 @@ class InfosCarteParcours {
       titre: p.titre,
       descriptionCourte: p.descriptionCourte,
       descriptionLongue: p.description,
-      imagePath: Future.value(p.image),
+      imagePath: p.image,
       nombreEtapesOuOeuvres: p.oeuvres.length,
       duree: p.duree.toString(),
       tags: ['Parcours du moment'],
@@ -42,10 +42,7 @@ class InfosCarteParcours {
       titre: p.titre,
       descriptionCourte: p.descriptionCourte,
       descriptionLongue: p.descriptionLongue ?? '',
-      imagePath: ImageDepuisScenarioRepository()
-          .retrouverUneImageDepuisScenario(p.image)
-          .then((imageObjet) => imageObjet.url)
-          .catchError((_) => ""),
+      imagePath: p.image,
       nombreEtapesOuOeuvres: p.duree,
       duree: null,
       tags: p.tags,

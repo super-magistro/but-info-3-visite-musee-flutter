@@ -56,28 +56,31 @@ class _CameraScreenState extends State<CameraScreen> {
                         cacheWidth: 400,
                       ),
                     ),
-
                   SafeArea(
                     child: Column(
                       children: [
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 10),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               BoutonRetour(
-                              onTap: () async => Navigator.pop(context),
+                                onTap: () async => Navigator.pop(context),
                               ),
                               StreamBuilder<FlashMode>(
                                 stream: cameraState.sensorConfig.flashMode$,
                                 builder: (context, snapshot) {
-                                  final currentMode = snapshot.data ?? FlashMode.none;
+                                  final currentMode =
+                                      snapshot.data ?? FlashMode.none;
                                   return CameraBoutonRond(
                                     icon: _getFlashIcon(currentMode),
                                     onTap: () {
-                                      final next = _getNextFlashMode(currentMode);
+                                      final next =
+                                          _getNextFlashMode(currentMode);
                                       try {
-                                        cameraState.sensorConfig.setFlashMode(next);
+                                        cameraState.sensorConfig
+                                            .setFlashMode(next);
                                       } catch (e) {
                                         debugPrint("Flash err: $e");
                                       }
@@ -91,7 +94,8 @@ class _CameraScreenState extends State<CameraScreen> {
                         const Spacer(),
                         // Bas
                         Padding(
-                          padding: const EdgeInsets.only(bottom: 30, left: 30, right: 30),
+                          padding: const EdgeInsets.only(
+                              bottom: 30, left: 30, right: 30),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -106,10 +110,12 @@ class _CameraScreenState extends State<CameraScreen> {
                                   color: Colors.black54,
                                 ),
                                 child: IconButton(
-                                  icon: const Icon(Icons.cameraswitch_outlined, color: Colors.white, size: 30),
+                                  icon: const Icon(Icons.cameraswitch_outlined,
+                                      color: Colors.white, size: 30),
                                   onPressed: () {
                                     cameraState.switchCameraSensor();
-                                    cameraState.sensorConfig.setFlashMode(FlashMode.none);
+                                    cameraState.sensorConfig
+                                        .setFlashMode(FlashMode.none);
                                   },
                                 ),
                               ),
@@ -128,7 +134,8 @@ class _CameraScreenState extends State<CameraScreen> {
           if (_isProcessing)
             Container(
               color: Colors.black54,
-              child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+              child: const Center(
+                  child: CircularProgressIndicator(color: Colors.white)),
             ),
         ],
       ),
@@ -137,19 +144,27 @@ class _CameraScreenState extends State<CameraScreen> {
 
   IconData _getFlashIcon(FlashMode mode) {
     switch (mode) {
-      case FlashMode.none: return Icons.flash_off;
-      case FlashMode.on: return Icons.flash_on;
-      case FlashMode.auto: return Icons.flash_auto;
-      case FlashMode.always: return Icons.highlight;
+      case FlashMode.none:
+        return Icons.flash_off;
+      case FlashMode.on:
+        return Icons.flash_on;
+      case FlashMode.auto:
+        return Icons.flash_auto;
+      case FlashMode.always:
+        return Icons.highlight;
     }
   }
 
   FlashMode _getNextFlashMode(FlashMode current) {
     switch (current) {
-      case FlashMode.none: return FlashMode.auto;
-      case FlashMode.auto: return FlashMode.on;
-      case FlashMode.on: return FlashMode.always;
-      case FlashMode.always: return FlashMode.none;
+      case FlashMode.none:
+        return FlashMode.auto;
+      case FlashMode.auto:
+        return FlashMode.on;
+      case FlashMode.on:
+        return FlashMode.always;
+      case FlashMode.always:
+        return FlashMode.none;
     }
   }
 
@@ -167,18 +182,20 @@ class _CameraScreenState extends State<CameraScreen> {
       final captureRequest = await cameraState.when(
         onPhotoMode: (photoState) => photoState.takePhoto(),
       );
-      final File rawImageFile = File((captureRequest as SingleCaptureRequest).file!.path);
+      final File rawImageFile =
+          File((captureRequest as SingleCaptureRequest).file!.path);
 
       // Traitement & Sauvegarde (Délégué au Service)
       final String savedPath = await PhotoService.processAndSave(
         originalFile: rawImageFile,
         nomParcours: widget.nomParcours,
         nomMusee: widget.nomMusee,
-        frameAssetPath: widget.frameAssetPath, // Le service gère s'il est null ou pas
+        frameAssetPath: widget.frameAssetPath,
       );
 
       // Galerie
-      await Gal.putImage(savedPath, album: 'Visite Musée/${widget.nomParcours}');
+      await Gal.putImage(savedPath,
+          album: 'Visite Musée/${widget.nomParcours}');
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -186,7 +203,6 @@ class _CameraScreenState extends State<CameraScreen> {
           backgroundColor: Colors.green,
         ));
       }
-
     } catch (e) {
       debugPrint("Erreur : $e");
       if (mounted) {

@@ -65,20 +65,12 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                 sansMarge: true,
                 sansMenu: true,
                 children: <Widget>[
-                  FutureBuilder<String>(
-                      future: widget.infos.imagePath,
-                      builder: (context, snapshot) {
-                        if (!snapshot.hasData) {
-                          return const SizedBox();
-                        } else {
-                          return ImageParcoursDetaillee(
-                            nomParcours: widget.infos.titre,
-                            image: snapshot.data!,
-                            nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
-                            duree: widget.infos.nombreEtapesOuOeuvres,
-                          );
-                        }
-                      }),
+                  ImageParcoursDetaillee(
+                    nomParcours: widget.infos.titre,
+                    image: widget.infos.imagePath,
+                    nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                    duree: widget.infos.nombreEtapesOuOeuvres,
+                  ),
                   Padding(
                     padding: EdgeInsets.only(
                       top: AppEspacements.petit,
@@ -117,7 +109,7 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                           ),
                           child: LancementParcoursConversation(
                             description: widget.infos.descriptionLongue,
-                            oeuvres: parcoursState.parcours.oeuvres,
+                            oeuvres: parcoursState.parcours.listeOeuvres,
                             setAlerteActive: () {
                               widget.isParcoursScenarise
                                   ? setState(() {

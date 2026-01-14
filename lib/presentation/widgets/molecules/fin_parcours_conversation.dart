@@ -1,7 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:visite_musee/domain/models/oeuvre_parcours.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
@@ -19,7 +20,7 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
-import '../../cubit/indice/indice_cubit.dart';
+import '../../../domain/models/parcours_scenarise.dart';
 import '../../cubit/indice/indice_state.dart';
 import '../templates/conversation/text_message/element_indice_message.dart';
 import '../templates/conversation/text_message/element_liste_indice_message.dart';
@@ -29,7 +30,7 @@ class FinParcoursConversation extends StatefulWidget {
     required this.nomParcours,
     required this.parcoursSuggere,
     required this.context,
-    this.onResultatEnigme, // Nouveau callback
+    this.onResultatEnigme,
     super.key,
   });
 
@@ -37,69 +38,6 @@ class FinParcoursConversation extends StatefulWidget {
   final Parcours? parcoursSuggere;
   final BuildContext context;
   final Function(bool aGagne)? onResultatEnigme;
-
-  Future<void> changerDeParcours(final BuildContext context) async {
-    if (getIt<PublicationCubit>().musee != null) {
-      BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
-      BlocProvider.of<ParcoursCubit>(context).lancerParcours(
-        parcoursSuggere!.id,
-        getIt<PublicationCubit>().musee!,
-      );
-    }
-    await Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/page_oeuvre_conversation',
-      (final Route<dynamic> route) => false,
-    );
-  }
-
-  List<BoutonPourConversation> boutonPourConversation({
-    final Parcours? parcoursSuggere,
-  }) {
-    final List<BoutonPourConversation> res = <BoutonPourConversation>[];
-    if (parcoursSuggere != null) {
-      final BoutonPourConversation boutonDecouvrir = BoutonPourConversation(
-        'Découvrir le parcours',
-        () async {
-          await changerDeParcours(context);
-        },
-        AppCouleurs.principale,
-        AppCouleurs.blanc,
-      );
-      final BoutonPourConversation boutonAccueil = BoutonPourConversation(
-        "Retour à l'accueil",
-        () async {
-          BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
-          await Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/page_accueil',
-            (final Route<dynamic> route) => false,
-          );
-        },
-        AppCouleurs.gris,
-        AppCouleurs.blanc,
-      );
-      res
-        ..add(boutonAccueil)
-        ..add(boutonDecouvrir);
-    } else {
-      final BoutonPourConversation boutonAccueilRose = BoutonPourConversation(
-        "Retour à l'accueil",
-        () async {
-          BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
-          await Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/page_accueil',
-            (final Route<dynamic> route) => false,
-          );
-        },
-        AppCouleurs.principale,
-        AppCouleurs.blanc,
-      );
-      res.add(boutonAccueilRose);
-    }
-    return res;
-  }
 
   @override
   State<FinParcoursConversation> createState() =>
@@ -110,100 +48,183 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
   late IndiceState indiceState;
   bool _initialized = false;
-
-  final List<String> _indicesImages = [
-    'assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png', // Image pour la 1ère erreur
-    'assets/data/images/01d44737db96e5fa1d898ae3080278d6.jpg', // Image pour la 2ème erreur
-  ];
+  Map<String, dynamic>? _config;
 
   String? _selectedSuspectId;
-  Set<String> _eliminatedSuspectsIds = {};
-
-  // NOUVELLES VARIABLES D'ÉTAT
-  final String _correctSuspectId = 'orangutan';
+  final Set<String> _eliminatedSuspectsIds = {};
   bool _quizResolu = false;
 
   int _errorCount = 0;
-  final int _maxErrors =
-      3; // Drapeau pour s'assurer que la suite n'est ajoutée qu'une fois
+  bool _isLoading = true;
 
-  final List<Map<String, dynamic>> suspectsData = [
-    {
-      'id': 'chimpanzee',
-      'name': 'Le Chimpanzé',
-      'imagePath': 'assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png',
-      'borderColor': Colors.red,
-    },
-    {
-      'id': 'orangutan',
-      'name': "L'Orang-Outan",
-      'imagePath': 'assets/data/images/0b992a24c22a642789d307bc7c3ca705.png',
-      'borderColor': Colors.blue,
-    },
-    {
-      'id': 'lemur',
-      'name': 'Le Lémurien',
-      'imagePath': 'assets/data/images/1b78c84a09553a045d21a21cd364d068.jpg',
-      'borderColor': Colors.limeAccent,
-    },
-    {
-      'id': 'shark',
-      'name': 'Le Requin',
-      'imagePath': 'assets/data/images/1bc110119cd0189c60e703a5a677f94e.jpg',
-      'borderColor': Colors.green,
-    },
-  ];
+  @override
+  void initState() {
+    super.initState();
 
-  void _ajouterElementsDefaite() {
-    final List<ElementDeConversation> elementsDeDefaite = [];
+    // 1. Détermination du type de parcours
+    final parcoursState = BlocProvider.of<ParcoursCubit>(widget.context).state;
+    final bool estScenarise = parcoursState.parcours?.isScenarise ?? false;
 
-    // Message de défaite
-    elementsDeDefaite.add(
-      const ConversationElementTexteMessage(
-        "Oups ! Tu as épuisé tes 3 tentatives. L'orang-outan était le coupable. Pas de panique, l'important est de continuer l'aventure !",
-      ),
+    // 2. Initialisation du Cubit
+    // Si scénarisé, on commence vide car on attend le JSON.
+    // Si classique, on initialise tout de suite.
+    conversation = ConversationCubit(
+      theme: ConversationTheme.SOMBRE,
+      elementsAAfficher: estScenarise ? [] : _initialiserElementsClassiques(),
+      avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
 
-    // Message de fin de parcours (Texte original que vous aviez)
-    elementsDeDefaite.add(
-      const ConversationElementTexteMessage(
-        "Même sans avoir trouvé le coupable, le parcours est terminé. J'espère que tu as apprécié cette visite.",
+    // 3. Chargement asynchrone des données si nécessaire
+    if (estScenarise) {
+      _loadConfiguration();
+    } else {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _loadConfiguration() async {
+    try {
+      final String response = await DefaultAssetBundle.of(context).loadString(
+          'assets/data/parcours-scenarises/parcours_dialogues.json');
+      final data = await json.decode(response);
+
+      if (mounted) {
+        setState(() {
+          _config = data;
+          _isLoading = false;
+
+          // Une fois chargé, on injecte les éléments dans le Cubit existant
+          final vraisElements = _initialiserElementsScenarises();
+          conversation.ajouterElements(vraisElements);
+        });
+      }
+    } catch (e) {
+      debugPrint("Erreur lors du chargement du JSON: $e");
+    }
+  }
+
+  List<ElementDeConversation> _initialiserElementsClassiques() {
+    final List<ElementDeConversation> res = [
+      ConversationElementTexteMessage(
+        'Félicitations, tu as terminé le parcours **${widget.nomParcours}**',
+        temporisation: 0,
       ),
+      const ConversationElementTexteMessage(
+        "J'espère que tu as apprécié cette visite. Tu peux maintenant retourner à l'accueil pour continuer à explorer le musée.",
+        temporisation: 500,
+      ),
+    ];
+    _ajouterSuggestionEtBoutons(res);
+    return res;
+  }
+
+  List<ElementDeConversation> _initialiserElementsScenarises() {
+    if (_config == null) return [];
+
+    final List<ElementDeConversation> elements = [];
+    final enigmeData = _config!['enigme_finale'];
+
+    if (enigmeData['introMessages'] != null) {
+      for (var msg in enigmeData['introMessages']) {
+        elements.add(ConversationElementTexteMessage(
+          msg.replaceAll("{nomParcours}", widget.nomParcours),
+          temporisation: 500,
+        ));
+      }
+    }
+    elements.add(ConversationElementListeIndicesMessage(
+      indices: indiceState.listeIndices,
+      ConvFinale: true,
+    ));
+
+    elements.add(_buildQuizElement());
+    return elements;
+  }
+
+  Color hexToColor(String code) {
+    return Color(int.parse(code.substring(1, 7), radix: 16) + 0xFF000000);
+  }
+
+  ConversationElementResponsesList _buildQuizElement() {
+    final enigmeData = _config!['enigme_finale'];
+
+    final List<Map<String, dynamic>> suspects =
+        List<Map<String, dynamic>>.from(enigmeData['suspects']).map((s) {
+      return {
+        'id': s['id'],
+        'name': s['name'],
+        'imagePath': s['imagePath'],
+        'borderColor': hexToColor(s['colorHex'] ?? "#FFFFFF"),
+      };
+    }).toList();
+
+    return ConversationElementResponsesList(
+      suspectsData: suspects,
+      selectedSuspectId: _selectedSuspectId,
+      eliminatedSuspectsIds: _eliminatedSuspectsIds,
+      temporisation: 0,
+      estUnELementBloquant: true,
+      onSuspectSelected: (suspectId) => _handleSuspectSelection(suspectId),
     );
+  }
 
-    // Ajoutez la suggestion de parcours et les boutons (logique réutilisée)
-    _ajouterSuggestionEtBoutons(elementsDeDefaite);
+  void _handleSuspectSelection(String suspectId) {
+    if (_quizResolu || _config == null) return;
 
-    // 🚨 Débloque et relance la conversation
-    conversation.ajouterElements(elementsDeDefaite);
+    final enigme = _config!['enigme_finale'];
 
-    Future.delayed(const Duration(milliseconds: 300), () {
-      if (widget.onResultatEnigme != null) {
-        // On force l'état à false pour afficher la Zarafa triste
-        widget.onResultatEnigme!(false);
+    setState(() {
+      if (suspectId == enigme['correctSuspectId']) {
+        _quizResolu = true;
+        _selectedSuspectId = suspectId;
+        _ajouterSequenceFinale(isVictory: true);
+      } else if (!_eliminatedSuspectsIds.contains(suspectId)) {
+        _eliminatedSuspectsIds.add(suspectId);
+        _errorCount++;
+
+        if (_errorCount < enigme['maxErrors']) {
+          _afficherIndice();
+        } else {
+          _quizResolu = true;
+          _ajouterSequenceFinale(isVictory: false);
+        }
       }
     });
   }
 
-  // 🚨 1. MÉTHODE POUR AJOUTER LA SUITE DE LA CONVERSATION
-  void _ajouterElementsFinaux() {
-    final List<ElementDeConversation> elementsDeVictoire = [];
+  void _afficherIndice() {
+    conversation.supprimerDernierMessage();
+    final indiceData = _config!['enigme_finale']['indices'][_errorCount - 1];
 
-    // Message de confirmation/félicitations pour l'énigme (VICTOIRE)
-    elementsDeVictoire.add(
-      const ConversationElementTexteMessage(
-        "Absolument ! L'orang-outan est notre coupable. Bien joué ! Tu as résolu l'énigme !",
+    conversation.ajouterElements([
+      ConversationElementTexteMessage(indiceData['texte']),
+      ConversationElementIndiceImageMessage(
+        indiceData['image'],
+        imageDeBase: indiceData['image'],
+        auteur: "Wilson",
+        legende: "Indice n°$_errorCount",
       ),
-    );
+      _buildQuizElement()
+    ]);
+  }
 
-    if (widget.onResultatEnigme != null) {
-      widget.onResultatEnigme!(true);
+  void _ajouterSequenceFinale({required bool isVictory}) {
+    final List<ElementDeConversation> elements = [];
+    final String key = isVictory ? 'victoryMessages' : 'defeatMessages';
+    final messages = _config!['enigme_finale'][key];
+
+    if (messages != null) {
+      for (var msg in messages) {
+        elements.add(ConversationElementTexteMessage(msg));
+      }
     }
 
-    _ajouterSuggestionEtBoutons(elementsDeVictoire);
+    if (widget.onResultatEnigme != null) {
+      widget.onResultatEnigme!(isVictory);
+    }
 
-    // Débloque et relance la conversation
-    conversation.ajouterElements(elementsDeVictoire);
+    _ajouterSuggestionEtBoutons(elements);
+    conversation.ajouterElements(elements);
   }
 
   void _ajouterSuggestionEtBoutons(List<ElementDeConversation> elements) {
@@ -214,157 +235,81 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         ),
         ConversationElementTexteMessage(widget.parcoursSuggere!.description),
         const ConversationElementTexteMessage(
-          'Voici quelques œuvres que tu pourrais y découvrir :',
-        ),
+            'Voici quelques œuvres que tu pourrais y découvrir :'),
         ConversationElementGallerie(
-          widget.parcoursSuggere!.oeuvres
-              .map(
-                (final OeuvreParcours oeuvreParcours) =>
-                    oeuvreParcours.oeuvre!.imagePrincipale.nom,
-              )
+          widget.parcoursSuggere!.listeOeuvres
+              .where((e) => e.oeuvre != null)
+              .map((e) => e.oeuvre!.imagePrincipale.nom)
               .toList(),
         ),
       ]);
     }
 
-    elements
-      ..add(
-        ConversationElementMultiBouton(
-          estUnELementBloquant: false,
-          widget.boutonPourConversation(
-            parcoursSuggere: widget.parcoursSuggere,
-          ),
-        ),
-      )
-      ..add(ConversationElementEspacement(hauteur: 20.sp));
+    elements.add(
+      ConversationElementMultiBouton(
+        estUnELementBloquant: false,
+        _genererBoutonsFinaux(),
+      ),
+    );
+    elements.add(ConversationElementEspacement(hauteur: 20.sp));
   }
 
-  /* Conversation set up that is called multiple times */
+  List<BoutonPourConversation> _genererBoutonsFinaux() {
+    final List<BoutonPourConversation> boutons = [];
+
+    boutons.add(BoutonPourConversation(
+      "Retour à l'accueil",
+      () => _quitterVersAccueil(),
+      widget.parcoursSuggere == null
+          ? AppCouleurs.principale
+          : AppCouleurs.gris,
+      AppCouleurs.blanc,
+    ));
+
+    if (widget.parcoursSuggere != null) {
+      boutons.add(BoutonPourConversation(
+        'Découvrir le parcours',
+        () => _lancerNouveauParcours(),
+        AppCouleurs.principale,
+        AppCouleurs.blanc,
+      ));
+    }
+
+    return boutons;
+  }
+
+  void _quitterVersAccueil() {
+    BlocProvider.of<ParcoursCubit>(widget.context).reinitialiserParcours();
+    Navigator.pushNamedAndRemoveUntil(
+        widget.context, '/page_accueil', (route) => false);
+  }
+
+  void _lancerNouveauParcours() {
+    if (widget.parcoursSuggere == null) return;
+    final bool prochainEstScenarise =
+        widget.parcoursSuggere is ParcoursScenarise;
+    final cubit = BlocProvider.of<ParcoursCubit>(widget.context);
+
+    cubit.reinitialiserParcours();
+    cubit.lancerParcours(widget.parcoursSuggere!.idUnique,
+        getIt<PublicationCubit>().musee!, prochainEstScenarise);
+
+    Navigator.pushNamedAndRemoveUntil(
+        widget.context, '/page_oeuvre_conversation', (route) => false);
+  }
+
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_initialized) return;
-    _initialized = true;
+  Widget build(final BuildContext context) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
-    indiceState = context.read<IndiceCubit>().state;
-
-    final elementsAAfficher = <ElementDeConversation>[
-      ConversationElementTexteMessage(
-        'Félicitations, tu as atteint la fin du parcours **${widget.nomParcours} !',
-        temporisation: 0,
+    return Container(
+      padding: EdgeInsets.only(top: AppEspacements.moyenGrand),
+      child: Conversation(
+        conversationCubit: conversation,
+        scrollable: true,
       ),
-      ConversationElementListeIndicesMessage(
-        indices: indiceState.listeIndices,
-        ConvFinale: true,
-      ),
-      ConversationElementTexteMessage(
-        "Voici nos 4 suspects potentiels, selon toi qui a kidnappé mon meilleur ami Wilson ?",
-        temporisation: 500,
-      ),
-      _buildQuizElement(),
-    ];
-
-    conversation = ConversationCubit(
-      theme: ConversationTheme.SOMBRE,
-      elementsAAfficher: elementsAAfficher,
-      avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
   }
-
-  @override
-  void initState() {
-    super.initState();
-    debugPrint('❌ Error  fin Parcours');
-  }
-
-  ConversationElementResponsesList _buildQuizElement() {
-    return ConversationElementResponsesList(
-        suspectsData: suspectsData,
-        selectedSuspectId: _selectedSuspectId,
-        eliminatedSuspectsIds: _eliminatedSuspectsIds,
-        temporisation: 0,
-        estUnELementBloquant: true,
-        onSuspectSelected: (suspectId) {
-          // 1. Sécurité : on ne fait rien si le quiz est déjà fini
-          if (_quizResolu) return;
-
-          setState(() {
-            // 2. Gestion de la sélection visuelle (bordure jaune)
-            if (_selectedSuspectId == suspectId) {
-              _selectedSuspectId = null;
-            } else {
-              _selectedSuspectId = suspectId;
-            }
-
-            // 3. LOGIQUE D'ERREUR (Le suspect n'est pas l'orang-outan)
-            if (suspectId != _correctSuspectId &&
-                !_eliminatedSuspectsIds.contains(suspectId)) {
-              _eliminatedSuspectsIds.add(suspectId);
-              _selectedSuspectId = null;
-              _errorCount++;
-
-              // --- ENVOI D'UN INDICE (Tentative 1 et 2) ---
-              if (_errorCount <= 2) {
-                // 🚨 CRUCIAL : On supprime la grille actuelle qui bloque le Cubit
-                conversation.supprimerDernierMessage();
-
-                // On déclare l'indice en utilisant votre classe existante
-                final elementIndice = ConversationElementIndiceImageMessage(
-                  _indicesImages[_errorCount -
-                      1], // Chemin de l'image (vérifiez bien l'extension .jpg/.png)
-                  imageDeBase: _indicesImages[_errorCount - 1],
-                  auteur: "Wilson",
-                  legende: "Indice n°$_errorCount : Regarde bien ce détail...",
-                  temporisation: 500,
-                  estUnELementBloquant:
-                      false, // L'image ne doit pas bloquer la suite
-                );
-
-                final elementIndiceText = ConversationElementTexteMessage(
-                  "Tu t'es trompé(e) mais ce n'est pas grave car j'ai l'indice n°$_errorCount ! pour toi !",
-                  temporisation: 500,
-                );
-
-                // 🚨 REDÉMARRAGE : On injecte l'indice PUIS la nouvelle grille
-                // La nouvelle grille (via _buildQuizElement) rebloquera le Cubit après l'image.
-                conversation.ajouterElements(
-                    [elementIndiceText, elementIndice, _buildQuizElement()]);
-
-                return; // On sort pour éviter de rafraîchir deux fois
-              }
-
-              // --- DÉFAITE (Tentative 3) ---
-              if (_errorCount >= _maxErrors) {
-                _quizResolu = true;
-                _ajouterElementsDefaite();
-                return;
-              }
-            }
-
-            // 4. LOGIQUE DE VICTOIRE (L'orang-outan est trouvé)
-            else if (suspectId == _correctSuspectId) {
-              _quizResolu = true;
-              _selectedSuspectId = suspectId;
-              _ajouterElementsFinaux();
-              return;
-            }
-
-            // 5. RAFRAÎCHISSEMENT SIMPLE (Si clic sur un déjà éliminé ou désélection)
-            if (!_quizResolu) {
-              conversation.remplacerDernierMessage(_buildQuizElement());
-            }
-          });
-        });
-  }
-
-  @override
-  Widget build(final BuildContext context) => Container(
-        padding: EdgeInsets.only(
-          top: AppEspacements.moyenGrand,
-        ),
-        child: Conversation(
-          conversationCubit: conversation,
-          scrollable: true,
-        ),
-      );
 }

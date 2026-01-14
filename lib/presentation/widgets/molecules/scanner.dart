@@ -30,7 +30,8 @@ class Scanner extends StatelessWidget {
     return BlocProvider<BoolCubit>(
       create: (final BuildContext context) => popupMenuSkipVisible,
       child: BlocBuilder<ParcoursCubit, ParcoursState>(
-        builder: (final BuildContext context, final ParcoursState parcoursState) {
+        builder:
+            (final BuildContext context, final ParcoursState parcoursState) {
           return GestureDetector(
             onTap: () {
               FocusManager.instance.primaryFocus?.unfocus();
@@ -48,7 +49,8 @@ class Scanner extends StatelessWidget {
                       child: Column(
                         children: <Widget>[
                           Padding(
-                            padding: EdgeInsets.only(left: AppEspacements.normal),
+                            padding:
+                                EdgeInsets.only(left: AppEspacements.normal),
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: BoutonRetour(
@@ -100,7 +102,7 @@ class Scanner extends StatelessWidget {
                                         contenu: 'Valider',
                                         taille: AppPolices.petitTexte.copyWith(
                                           fontSize: Device.screenType ==
-                                              ScreenType.tablet
+                                                  ScreenType.tablet
                                               ? 3.w
                                               : 4.w,
                                         ),
@@ -109,7 +111,8 @@ class Scanner extends StatelessWidget {
                                   ),
                                 ),
                                 onTap: () async {
-                                  await _scannerService.validerSaisieNumeroOeuvre(
+                                  await _scannerService
+                                      .validerSaisieNumeroOeuvre(
                                     parcoursState,
                                     context,
                                   );
@@ -148,28 +151,27 @@ class Scanner extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (parcoursState.parcours?.id != null)
+                    if (parcoursState.parcours?.idUnique != null)
                       Padding(
-                        padding: EdgeInsets.only(
-                          bottom: 2.h,
-                        ),
-                        child: Align(
-                          alignment: AlignmentGeometry.bottomCenter,
-                          child: BoutonActionConversation(
-                            texte: "Passer",
-                            onTap: () => context.read<BoolCubit>().toggle(),
-                            messageFontSize: Device.screenType ==
-                                ScreenType.tablet
-                                ? 3.w
-                                : 4.w,
+                          padding: EdgeInsets.only(
+                            bottom: 2.h,
                           ),
-                        )
-                      ),
+                          child: Align(
+                            alignment: AlignmentGeometry.bottomCenter,
+                            child: BoutonActionConversation(
+                              texte: "Passer",
+                              onTap: () => context.read<BoolCubit>().toggle(),
+                              messageFontSize:
+                                  Device.screenType == ScreenType.tablet
+                                      ? 3.w
+                                      : 4.w,
+                            ),
+                          )),
                     BlocBuilder<BoolCubit, bool>(
                       builder: (
-                          final BuildContext context,
-                          final bool popupMenuSkipVisible,
-                          ) {
+                        final BuildContext context,
+                        final bool popupMenuSkipVisible,
+                      ) {
                         if (popupMenuSkipVisible) {
                           return Stack(
                             children: <Widget>[
@@ -191,29 +193,32 @@ class Scanner extends StatelessWidget {
                                             '/page_info_oeuvre_dans_parcours',
                                           ),
                                         },
-                                        messageFontSize: Device.screenType == ScreenType.tablet
+                                        messageFontSize: Device.screenType ==
+                                                ScreenType.tablet
                                             ? 3.w
                                             : 4.w,
                                       ),
-                                      if (parcoursState.oeuvreActuelle != parcoursState.parcours!.oeuvres.length-1)
-                                      ...[
+                                      if (parcoursState.oeuvreActuelle !=
+                                          parcoursState.parcours!.listeOeuvres
+                                                  .length -
+                                              1) ...[
                                         SizedBox(height: 5.h),
                                         BoutonActionConversation(
                                           texte: "Passer l'étape",
-                                          onTap: () async =>
-                                          {
+                                          onTap: () async => {
                                             BlocProvider.of<ParcoursCubit>(
-                                                context).allerOeuvreSuivante(),
+                                                    context)
+                                                .allerOeuvreSuivante(),
                                             await Navigator
                                                 .pushNamedAndRemoveUntil(
                                               context,
                                               '/page_oeuvre_conversation',
-                                                  (final Route<
-                                                  dynamic> route) => false,
+                                              (final Route<dynamic> route) =>
+                                                  false,
                                             ),
                                           },
                                           messageFontSize: Device.screenType ==
-                                              ScreenType.tablet
+                                                  ScreenType.tablet
                                               ? 3.w
                                               : 4.w,
                                         )
@@ -221,8 +226,10 @@ class Scanner extends StatelessWidget {
                                       SizedBox(height: 5.h),
                                       BoutonActionConversation(
                                         texte: "Annuler",
-                                        onTap: () => context.read<BoolCubit>().toggle(),
-                                        messageFontSize: Device.screenType == ScreenType.tablet
+                                        onTap: () =>
+                                            context.read<BoolCubit>().toggle(),
+                                        messageFontSize: Device.screenType ==
+                                                ScreenType.tablet
                                             ? 3.w
                                             : 4.w,
                                       ),
