@@ -41,7 +41,8 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   bool _isLoading = true;
   List<int> _indicesCliques = [];
   int _errorCount = 0;
-  final ScrollController _conversationScrollController = ScrollController();
+  bool _quizResolving = false;
+  bool _interactionBloquee = false;
 
   @override
   void initState() {
@@ -125,16 +126,18 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
       // On passe la liste des index déjà cliqués au widget pour qu'il les grise
       indicesErreurs: _indicesCliques,
       onAction: (reponse, index) {
+        if (_quizResolving) return;
+        _quizResolving = true;
         setState(() {
-          conversationCubit.supprimerDernierMessage();
+          _interactionBloquee = true;
         });
+        conversationCubit.supprimerDernierMessage();
         // On récupère aussi l'index du bouton cliqué
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
 
           /* arrêt de la possibilité de rechoisir la réponse*/
           setState(() {
-            conversationCubit.supprimerDernierMessage();
             _errorCount += 2;
             _indicesCliques.add(index);
           });
@@ -147,10 +150,12 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           /* The one and only clue*/
           context.read<IndiceCubit>().IndiceVictory();
 
-          Future.delayed(const Duration(seconds: 3), () {
-            conversationCubit.ajouterElement(
-              ConversationElementBouton(
+          Future.delayed(
+            const Duration(seconds: 3),
+            () {
+              conversationCubit.ajouterElement(ConversationElementBouton(
                   "Appuie pour continuer", Colors.pink, Colors.white, () {
+                _interactionBloquee = false;
                 final parcoursCubit = context.read<ParcoursCubit>();
                 parcoursCubit.allerOeuvreSuivante();
                 Navigator.pushNamedAndRemoveUntil(
@@ -158,9 +163,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                   '/page_oeuvre_conversation',
                   (route) => false,
                 );
-              }),
-            );
-          });
+              }));
+            },
+          );
         } else {
           // --- ERREUR ---
           setState(() {
@@ -271,15 +276,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                             conversationCubit: conversationCubit,
                             scrollable:
                                 true, // Pour pouvoir scroller si le quiz est long
-                            onDeblocage: () {
-                              debugPrint(
-                                  "🟢 Conversation débloquée → œuvre suivante");
-
-                              context
-                                  .read<ParcoursCubit>()
-                                  .allerOeuvreSuivante();
-                              _terminerLeQuiz();
-                            },
+                            interactionEnabled: !_interactionBloquee,
                           ),
                         ),
                 )
