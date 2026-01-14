@@ -131,7 +131,7 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                                             .isParcoursScenariseSelected
                                         ? PageDetailParcoursArguments(
                                             InfosCarteParcours.fromParcours(
-                                                parcoursMoment),
+                                                parcours),
                                             true,
                                             false,
                                           )
@@ -182,7 +182,8 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                                               .isParcoursScenariseSelected
                                           ? PageDetailParcoursArguments(
                                               InfosCarteParcours.fromParcours(
-                                                  parcoursMoment),
+                                                  parcoursGrilleTabletteClassiques[
+                                                      index]),
                                               true,
                                               false,
                                             )
