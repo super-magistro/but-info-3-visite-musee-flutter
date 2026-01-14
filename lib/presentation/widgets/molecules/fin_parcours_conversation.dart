@@ -21,6 +21,7 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../../domain/models/parcours_scenarise.dart';
+import '../../cubit/indice/indice_cubit.dart';
 import '../../cubit/indice/indice_state.dart';
 import '../templates/conversation/text_message/element_indice_message.dart';
 import '../templates/conversation/text_message/element_liste_indice_message.dart';
@@ -47,7 +48,6 @@ class FinParcoursConversation extends StatefulWidget {
 class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
   late IndiceState indiceState;
-  bool _initialized = false;
   Map<String, dynamic>? _config;
 
   String? _selectedSuspectId;
@@ -120,6 +120,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
   List<ElementDeConversation> _initialiserElementsScenarises() {
     if (_config == null) return [];
+    indiceState = context.read<IndiceCubit>().state;
 
     final List<ElementDeConversation> elements = [];
     final enigmeData = _config!['enigme_finale'];
