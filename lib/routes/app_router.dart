@@ -117,6 +117,7 @@ class AppRouter {
           ),
           transitionDuration: Duration.zero,
         );
+
       case '/page_fin_parcours_conversation':
         final PageFinParcoursConversationArguments arguments =
             routeSettings.arguments! as PageFinParcoursConversationArguments;

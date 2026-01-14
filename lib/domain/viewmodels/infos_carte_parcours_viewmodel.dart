@@ -36,12 +36,12 @@ class InfosCarteParcours {
 
   factory InfosCarteParcours.fromScenarise(ParcoursScenarise p) {
     return InfosCarteParcours(
-      id: p.id,
+      id: int.parse(p.id),
       titre: p.titre,
       descriptionCourte: p.descriptionCourte,
       descriptionLongue: p.descriptionLongue ?? '',
       imagePath: p.image,
-      nombreEtapesOuOeuvres: p.duree,
+      nombreEtapesOuOeuvres: int.parse(p.duree),
       duree: null,
       tags: p.tags,
     );

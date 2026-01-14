@@ -21,11 +21,11 @@ class PublicationRepository {
          .loadString('assets/data/parcours-scenarises/parcoursfusion.json');
     //final String jsonString =
     //    await File('${path}/publication.json').readAsString();
-    final String jsonScenariseString = await rootBundle
-        .loadString('assets/data/parcours-scenarises/parcours-scenarises.json');
+    //final String jsonScenariseString = await rootBundle
+    //    .loadString('assets/data/parcours-scenarises/parcours-scenarises.json');
 
-    final String jsonImagesString = await rootBundle
-        .loadString('assets/data/parcours-scenarises/images.json');
+    //final String jsonImagesString = await rootBundle
+     //   .loadString('assets/data/parcours-scenarises/images.json');
 
     return Musee.fromJSON(
       jsonDecode(jsonString)

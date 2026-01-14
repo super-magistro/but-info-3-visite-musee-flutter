@@ -1,10 +1,9 @@
-import 'package:visite_musee/domain/models/dialogue_oeuvre.dart';
 import 'package:visite_musee/domain/models/enigme_finale.dart';
-import 'package:visite_musee/domain/models/response.dart';
+import 'dialogue.dart';
 
 class QuestionParcours {
   final EnigmeFinal enigmeFinal;
-  final DialogueOeuvre dialoguesParOeuvre;
+  final Map<String, ScenarioDialogue> dialoguesParOeuvre;
 
   QuestionParcours({
     required this.enigmeFinal,
@@ -13,8 +12,11 @@ class QuestionParcours {
 
   factory QuestionParcours.fromJson(Map<String, dynamic> json) {
     return QuestionParcours(
-        enigmeFinal: json['enigme_finale'].map(EnigmeFinal.fromJson),
-        dialoguesParOeuvre: json['dialogues_par_oeuvre'].map(EnigmeFinal.fromJson),
+      enigmeFinal: EnigmeFinal.fromJson(json['enigme_finale'] as Map<String, dynamic>),
+      dialoguesParOeuvre:
+          (json['dialogues_par_oeuvre'] as Map<String, dynamic>).map(
+        (key, value) => MapEntry(key, ScenarioDialogue.fromJson(value)),
+      ),
     );
   }
 }

@@ -26,9 +26,9 @@ class EnigmeFinal {
     return EnigmeFinal(
       correctSuspectId: json['correctSuspectId'],
       maxErrors: json['maxErrors'],
-      introMessages: json['introMessages'],
-      victoryMessages: json['victoryMessages'],
-      defeatMessages: json['defeatMessages'],
+      introMessages: List<String>.from(json['introMessages'] ?? []),
+      victoryMessages: List<String>.from(json['victoryMessages'] ?? []),
+      defeatMessages: List<String>.from(json['defeatMessages'] ?? []),
       indices: (json['indices'] as List)
           .map((i) => Indice.fromJson(i))
           .toList(),

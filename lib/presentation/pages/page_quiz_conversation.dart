@@ -9,6 +9,7 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/indice/indice_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_quitter_parcours.dart';
@@ -45,7 +46,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   @override
   void initState() {
     super.initState();
-    // 1. Initialisation du Cubit
     conversationCubit = ConversationCubit(
       elementsAAfficher: [],
       theme: ConversationTheme.SOMBRE,
@@ -64,23 +64,17 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _isInitialized = true;
 
     try {
-      // 2. Chargement des données JSON
-      final String contenu = await rootBundle.loadString(
-          'assets/data/parcours-scenarises/parcours_dialogues.json');
-      final Map<String, dynamic> data = json.decode(contenu);
-
       // 3. Récupération de l'œuvre via le ParcoursCubit
       final stateParcours = context.read<ParcoursCubit>().state;
+      final questionsParcours = context.read<ParcoursScenariseCubit>().state;
 
       if (stateParcours is ParcoursEnCoursState) {
         final String idOeuvre = stateParcours
             .parcours.oeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
             .toString();
-        final scenarioData = data['dialogues_par_oeuvre'][idOeuvre];
+        final scenario = questionsParcours.contenuParcours?.dialoguesParOeuvre[idOeuvre];
 
-        if (scenarioData != null) {
-          final scenario = ScenarioDialogue.fromJson(scenarioData);
-
+        if (scenario != null) {
           if (mounted) {
             setState(() => _isLoading = false);
           }
