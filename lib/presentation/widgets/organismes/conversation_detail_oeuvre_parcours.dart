@@ -29,7 +29,6 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
     final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
 
     final parcours = parcoursState.parcours;
-    print("PARCOURS : ${parcours!.idSuggere}");
 
     if (parcours == null) return const SizedBox();
 
@@ -48,7 +47,6 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
       parcoursSuggere =
           ParcoursRepository().recupererOeuvresParcours(idSuggere, musee);
     }
-    print('parcoursSuggere: $parcoursSuggere');
 
     final anecdoteMessagesBuilder = AnecdoteMessagesBuilder(
       parcoursState: parcoursState,

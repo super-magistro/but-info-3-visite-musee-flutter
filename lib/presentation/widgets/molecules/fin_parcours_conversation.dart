@@ -111,8 +111,6 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       ),
     ];
 
-    print("parcoursSuggere: ${widget.parcoursSuggere}");
-
     // C'est cette méthode qui va gérer proprement l'affichage SI ET SEULEMENT SI le parcours existe
     _ajouterSuggestionEtBoutons(res);
     return res;

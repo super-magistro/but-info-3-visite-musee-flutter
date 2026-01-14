@@ -36,7 +36,6 @@ class Parcours extends Equatable implements ParcoursInterface {
                 a.position.compareTo(b.position),
           ),
         idParcoursSuggere: json['parcoursSuggere'] as String,
-        cadrePhoto: json['cadrePhoto'] as String?,
       );
       return parcours;
     } on Exception catch (_) {
@@ -61,6 +60,9 @@ class Parcours extends Equatable implements ParcoursInterface {
 
   @override
   bool get isScenarise => false;
+
+  @override
+  String? get cadrePhotoParcours => cadrePhoto;
 
   final String id;
   final String duree;

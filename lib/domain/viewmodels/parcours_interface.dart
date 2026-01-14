@@ -7,7 +7,7 @@ abstract class ParcoursInterface {
 
   List<OeuvreParcours> get listeOeuvres;
 
-  String? get cadrePhoto;
+  String? get cadrePhotoParcours;
 
   String get imageParcours;
 
