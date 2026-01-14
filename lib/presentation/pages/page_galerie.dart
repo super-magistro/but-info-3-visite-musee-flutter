@@ -29,62 +29,67 @@ class _PageGalerieState extends State<PageGalerie> {
   Widget build(final BuildContext context) {
     return BlocBuilder<GalerieCubit, GalerieState>(
         builder: (final BuildContext context, final GalerieState galerieState) {
-      return Scaffold(
-          backgroundColor: AppCouleurs.noir,
-          body: SafeArea(
-              child: Stack(
-            fit: StackFit.expand,
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.only(
-                  bottom: 2.h,
-                ),
-                child: SafeArea(
-                  bottom: false,
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: AppEspacements.espacementLateralPage,
-                      ),
-                      child: Column(
-                        children: <Widget>[
-                          BienvenueGalerie(),
-                          const VerticalSpace(),
-                          switch (galerieState) {
-                            GalerieInitial() || GalerieChargement() => Center(
-                                child: CircularProgressIndicator(
-                                    color: AppCouleurs.principale),
+          return Scaffold(
+              backgroundColor: AppCouleurs.noir,
+              body: SafeArea(
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: 2.h,
+                        ),
+                        child: SafeArea(
+                          bottom: false,
+                          child: SingleChildScrollView(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: AppEspacements.espacementLateralPage,
                               ),
-                            GalerieDossierInexistant(chemin: final p) => Center(
-                                child: Text(
-                                    "Erreur : Le dossier $p est introuvable. Vérifiez les branchements."),
-                              ),
-                            GalerieErreur(message: final msg) => Center(
-                                child: Text("Oups : $msg"),
-                              ),
-                            GalerieChargee(albums: final albums) =>
-                              albums.isEmpty
-                                  ? const Center(
-                                      child: Text("Aucune photo trouvée."))
-                                  : Galerie(
+                              child: Column(
+                                children: <Widget>[
+                                  BienvenueGalerie(),
+                                  const VerticalSpace(),
+                                  switch (galerieState) {
+                                    GalerieInitial() || GalerieChargement() => Center(
+                                      child: CircularProgressIndicator(
+                                          color: AppCouleurs.principale),
+                                    ),
+                                    GalerieDossierInexistant(chemin: final _) => const Center(
+                                      child: Text(
+                                        "Aucune photo trouvée.",
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                    ),
+                                    GalerieErreur(message: final msg) => Center(
+                                      child: Text("Oups : $msg", style: const TextStyle(color: Colors.white)),
+                                    ),
+                                    GalerieChargee(albums: final albums) =>
+                                    albums.isEmpty
+                                        ? const Center(
+                                        child: Text(
+                                          "Aucune photo trouvée.",
+                                          style: TextStyle(color: Colors.white),
+                                        ))
+                                        : Galerie(
                                       albums: albums,
                                     )
-                          },
-                          const VerticalSpace(),
-                          SizedBox(
-                            height: MenuBas.height,
+                                  },
+                                  const VerticalSpace(),
+                                  SizedBox(
+                                    height: MenuBas.height,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                  ),
-                ),
-              ),
-              const MenuBas(
-                indexOngletActif: OngletsApp.galerie,
-              ),
-            ],
-          )));
-    });
+                      const MenuBas(
+                        indexOngletActif: OngletsApp.galerie,
+                      ),
+                    ],
+                  )));
+        });
   }
 }
