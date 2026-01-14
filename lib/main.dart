@@ -85,7 +85,7 @@ Future<void> main() async {
   path = baseDir.path;
   final preloadService = PreloadDataService(
       assetPath: 'assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
-  await preloadService.preloadDataWithJsonPublicationFile();
+  await preloadService.preloadDataWithApiCall();
 
   await setUpRepositoryCubit();
 
