@@ -59,6 +59,9 @@ class Parcours extends Equatable implements ParcoursInterface {
   @override
   int get dureeParcours => int.parse(duree);
 
+  @override
+  bool get isScenarise => false;
+
   final String id;
   final String duree;
   final String titre;

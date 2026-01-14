@@ -68,6 +68,9 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
   int get dureeParcours => duree;
 
   @override
+  bool get isScenarise => true;
+
+  @override
   List<Object?> get props => <Object?>[
         id,
         titre,

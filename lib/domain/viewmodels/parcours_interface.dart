@@ -14,4 +14,6 @@ abstract class ParcoursInterface {
   String? get idSuggere;
 
   int get dureeParcours;
+
+  bool get isScenarise;
 }

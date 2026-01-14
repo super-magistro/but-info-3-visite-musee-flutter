@@ -10,6 +10,7 @@ import 'package:visite_musee/presentation/cubit/decoupeCubit/decoupe_cubit.dart'
 import 'package:visite_musee/presentation/cubit/galerie/galerie_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/cubit/scanMusee/scan_cubit.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
 import 'package:visite_musee/presentation/pages/page_accueil.dart';
 import 'package:visite_musee/presentation/pages/page_credits.dart';
 import 'package:visite_musee/presentation/pages/page_details_parcours.dart';
@@ -21,7 +22,6 @@ import 'package:visite_musee/presentation/pages/page_plan.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
-import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
 import '../domain/models/musee.dart';
 import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
@@ -111,6 +111,7 @@ class AppRouter {
       case '/page_fin_parcours_conversation':
         final PageFinParcoursConversationArguments arguments =
             routeSettings.arguments! as PageFinParcoursConversationArguments;
+        print("navigation - parcours suggéré : ${arguments.parcoursSuggere}");
         return PageRouteBuilder<Widget>(
           pageBuilder: (
             final BuildContext context,
