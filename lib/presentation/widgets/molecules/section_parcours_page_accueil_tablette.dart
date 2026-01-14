@@ -132,7 +132,7 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                                         ? PageDetailParcoursArguments(
                                             InfosCarteParcours.fromParcours(
                                                 parcours),
-                                            true,
+                                            false,
                                             false,
                                           )
                                         : PageDetailParcoursArguments(
@@ -184,7 +184,7 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
                                               InfosCarteParcours.fromParcours(
                                                   parcoursGrilleTabletteClassiques[
                                                       index]),
-                                              true,
+                                              false,
                                               false,
                                             )
                                           : PageDetailParcoursArguments(

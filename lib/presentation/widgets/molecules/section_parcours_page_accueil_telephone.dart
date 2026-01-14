@@ -102,8 +102,8 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
                               arguments: !state.isParcoursScenariseSelected
                                   ? PageDetailParcoursArguments(
                                       InfosCarteParcours.fromParcours(
-                                          parcoursMoment),
-                                      true,
+                                          parcoursGrilleMobile[index]),
+                                      false,
                                       false,
                                     )
                                   : PageDetailParcoursArguments(
