@@ -15,6 +15,9 @@ class ContenuScenarise extends Equatable {
   factory ContenuScenarise.fromJSON(
       final Map<String, dynamic> json, final Map<String, dynamic> jsonImages) {
     try {
+      print("nb parcours : ${List<Map<String, dynamic>>.from(
+        json['parcours'] as Iterable<dynamic>,
+      ).map(ParcoursScenarise.fromJSON).toList().length}");
       return ContenuScenarise(
         parcoursScenarises: List<Map<String, dynamic>>.from(
           json['parcours'] as Iterable<dynamic>,
