@@ -14,9 +14,9 @@ class CarteParcoursDetaillee extends StatelessWidget {
     required this.infos,
     required this.couleurMusee,
     required this.onClick,
-    super.key,
     required this.tags,
     required this.isParcoursScenarise,
+    super.key,
   });
 
   final InfosCarteParcours infos;
@@ -26,119 +26,92 @@ class CarteParcoursDetaillee extends StatelessWidget {
   final bool isParcoursScenarise;
 
   @override
-  Widget build(final BuildContext context) => SizedBox(
-        child: GestureDetector(
-          onTap: onClick,
-          child: Container(
-            key: const Key('carte-parcours-moment'),
-            width: 95.w,
-            height: 95.w,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
+  Widget build(final BuildContext context) => GestureDetector(
+    onTap: onClick,
+    child: Container(
+      key: const Key('carte-parcours-moment'),
+      width: 95.w,
+      height: 95.w,
+      decoration: BoxDecoration(
+        color: Colors.grey.shade300,
+        borderRadius: AppDecoration.normalRadius,
+      ),
+      child: Stack(
+        children: [
+          // 1. IMAGE DE FOND AVEC OVERLAY SOMBRE
+          Positioned.fill(
+            child: ClipRRect(
               borderRadius: AppDecoration.normalRadius,
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
-                      borderRadius: AppDecoration.normalRadius,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: ImageStockage(
-                              infos.imagePath,
-                            ),
-                            fit: BoxFit.cover,
-                            colorFilter: ColorFilter.mode(
-                              Colors.black.withOpacity(0.6),
-                              BlendMode.darken,
-                            ),
-                          ),
+              child: FutureBuilder<String>(
+                future: infos.imagePath,
+                builder: (context, snapshot) {
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      image: snapshot.hasData
+                          ? DecorationImage(
+                        image: ImageStockage(snapshot.data!),
+                        fit: BoxFit.cover,
+                        colorFilter: ColorFilter.mode(
+                          Colors.black.withOpacity(0.5),
+                          BlendMode.darken,
                         ),
-                      )),
+                      )
+                          : null,
+                      color: Colors.grey.shade800,
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+
+          // 2. CONTENU TEXTUEL ET BADGES
+          Padding(
+            padding: EdgeInsets.all(AppEspacements.normal),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                // Ligne du haut : Tag unique (si classique) et Compteur
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!isParcoursScenarise && tags.isNotEmpty)
+                      Tag(nom: tags[0])
+                    else
+                      const SizedBox.shrink(),
+                    IndicateurNombreOeuvre(
+                      nbOeuvre: infos.nombreEtapesOuOeuvres,
+                    ),
+                  ],
                 ),
 
-                // 2. LE CONTENU TEXTUEL
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: Device.screenType == ScreenType.tablet
-                        ? AppEspacements.petit
-                        : AppEspacements.normal,
-                    left: AppEspacements.normal,
-                    right: AppEspacements.normal,
-                    bottom: AppEspacements.normal,
+                const Spacer(),
+
+                // Section des Tags (Scénarisés) : Enquête, Facile, Famille...
+                if (isParcoursScenarise)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8.0),
+                    child: Wrap(
+                      spacing: 8.0, // Espace entre les badges
+                      runSpacing: 4.0, // Espace si retour à la ligne
+                      children: tags.map((t) => Tag(nom: t)).toList(),
+                    ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            if (!isParcoursScenarise)
-                              Flexible(
-                                flex: 2,
-                                child: Tag(
-                                  nom: tags[0],
-                                ),
-                              ),
-                            if (isParcoursScenarise)
-                              Flexible(flex: 2, child: Container()),
-                            Flexible(
-                              child: IndicateurNombreOeuvre(
-                                // On utilise les infos du ViewModel
-                                nbOeuvre: infos.nombreEtapesOuOeuvres,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Spacer(),
-                      if (isParcoursScenarise)
-                        if (isParcoursScenarise)
-                          SizedBox(
-                            width: double.infinity,
-                            child: Text.rich(
-                              TextSpan(
-                                children: tags.map((t) {
-                                  return WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: Padding(
-                                      padding:
-                                          const EdgeInsets.only(right: 8.0),
-                                      child: Tag(
-                                        nom: t,
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 20,
-                                height: 1.2,
-                              ),
-                            ),
-                          ),
-                      SizedBox(height: AppEspacements.petit),
-                      DetailsParcours(
-                        description: infos.descriptionCourte,
-                        nbMaxLigne: 3,
-                        duree:
-                            infos.duree == null ? 0 : int.parse(infos.duree!),
-                        nbOeuvres: infos.nombreEtapesOuOeuvres,
-                        nomParcours: infos.titre,
-                      ),
-                    ],
-                  ),
+
+                // Titre, Description et Durée
+                DetailsParcours(
+                  description: infos.descriptionCourte,
+                  nbMaxLigne: 2,
+                  duree: infos.duree == null ? 0 : int.parse(infos.duree!),
+                  nbOeuvres: infos.nombreEtapesOuOeuvres,
+                  nomParcours: infos.titre,
                 ),
               ],
             ),
           ),
-        ),
-      );
+        ],
+      ),
+    ),
+  );
 }
