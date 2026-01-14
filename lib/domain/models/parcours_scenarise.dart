@@ -1,13 +1,14 @@
 import 'package:equatable/equatable.dart';
 
+import '../viewmodels/parcours_interface.dart';
 import 'oeuvre_parcours.dart';
 
-class ParcoursScenarise extends Equatable {
+class ParcoursScenarise extends Equatable implements ParcoursInterface {
   final int id;
   final String titre;
   final String descriptionCourte;
   final String? descriptionLongue;
-  final int image;
+  final String image;
   final List<String> tags;
   final int duree;
   final List<OeuvreParcours> oe;
@@ -30,7 +31,7 @@ class ParcoursScenarise extends Equatable {
         titre: json['titre'] as String,
         descriptionCourte: json['descriptionCourte'] as String,
         descriptionLongue: json['descriptionLongue'] as String?,
-        image: json['image'] as int,
+        image: json['image']['url'] as String,
         tags: List<String>.from(json['tags'] as Iterable<dynamic>),
         duree: json['duree'] as int,
         oe: List<Map<String, dynamic>>.from(
@@ -46,6 +47,25 @@ class ParcoursScenarise extends Equatable {
       rethrow;
     }
   }
+
+  @override
+  String get idUnique => id.toString();
+
+  @override
+  List<OeuvreParcours> get listeOeuvres => oe;
+
+  @override
+  String? get cadrePhoto =>
+      null; // todo: change json first (parcours-scenarises.json)
+
+  @override
+  String get imageParcours => image;
+
+  @override
+  String? get idSuggere => null;
+
+  @override
+  int get dureeParcours => duree;
 
   @override
   List<Object?> get props => <Object?>[

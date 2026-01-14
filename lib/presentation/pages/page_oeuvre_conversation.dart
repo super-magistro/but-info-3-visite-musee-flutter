@@ -111,7 +111,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   /* là y on prend l'id du parcours pour plus tard mais pour l'instant on s'en fiche*/
   Future<void> _chargerIndices() async {
     try {
-      final parcoursId = context.read<ParcoursCubit>().state.parcours?.id;
+      final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
 
       final indices =
           await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);

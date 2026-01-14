@@ -4,6 +4,7 @@ import 'package:visite_musee/domain/models/decoupe.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/repository/decoupe_repository.dart';
+import 'package:visite_musee/domain/viewmodels/parcours_interface.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/decoupeCubit/decoupe_cubit.dart';
 import 'package:visite_musee/presentation/cubit/galerie/galerie_cubit.dart';
@@ -24,6 +25,7 @@ import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
 import '../domain/models/musee.dart';
 import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../presentation/pages/page_lancement.dart';
 import '../presentation/pages/page_quiz_conversation.dart';
 import '../utils/file_system.dart';
 import '../utils/gallery_service.dart';
@@ -31,6 +33,15 @@ import '../utils/gallery_service.dart';
 class AppRouter {
   Route<dynamic>? onGenerate(final RouteSettings routeSettings) {
     switch (routeSettings.name) {
+      case '/page_lancement':
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> secondaryAnimation,
+              ) => const PageLancement(),
+          transitionDuration: Duration.zero,
+        );
       case '/page_accueil':
         return PageRouteBuilder<Widget>(
           pageBuilder: (
@@ -117,12 +128,12 @@ class AppRouter {
             final Animation<double> secondaryAnimation,
           ) =>
               PageFinParcoursConversation(
-                cadrePhotoRoute: arguments.parcours.cadrePhoto,
-                parcours: arguments.parcours,
-                parcoursSuggere: arguments.parcoursSuggere,
-                // Utilisation du paramètre dynamique provenant de l'énigme
-                aGagne: arguments.aGagne,
-              ),
+            cadrePhotoRoute: arguments.parcours.cadrePhoto,
+            parcours: arguments.parcours,
+            parcoursSuggere: arguments.parcoursSuggere,
+            // Utilisation du paramètre dynamique provenant de l'énigme
+            aGagne: arguments.aGagne,
+          ),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':
@@ -206,18 +217,18 @@ class AppRouter {
         );
       case '/camera':
         final CameraScreenArguments arguments =
-        routeSettings.arguments! as CameraScreenArguments;
+            routeSettings.arguments! as CameraScreenArguments;
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-              final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,
-              ) =>
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
               CameraScreen(
-                frameAssetPath: arguments.frameAssetPath,
-                nomParcours: arguments.nomParcours,
-                nomMusee: arguments.nomMusee,
-              ),
+            frameAssetPath: arguments.frameAssetPath,
+            nomParcours: arguments.nomParcours,
+            nomMusee: arguments.nomMusee,
+          ),
           transitionDuration: Duration.zero,
         );
     }
@@ -239,7 +250,7 @@ class PageDetailParcoursArguments {
 }
 
 class PageFinParcoursConversationArguments {
-  final Parcours parcours;
+  final ParcoursInterface parcours;
   final Parcours? parcoursSuggere;
   final bool aGagne;
 

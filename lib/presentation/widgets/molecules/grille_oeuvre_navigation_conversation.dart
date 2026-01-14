@@ -27,7 +27,6 @@ class GrilleOeuvreNavigationConversation extends StatefulWidget {
 
 class _GrilleOeuvreNavigationConversationState
     extends State<GrilleOeuvreNavigationConversation> {
-
   @override
   Widget build(final BuildContext context) =>
       BlocBuilder<ParcoursCubit, ParcoursState>(
@@ -39,7 +38,7 @@ class _GrilleOeuvreNavigationConversationState
 
           return GridView.builder(
             padding: EdgeInsets.zero,
-            itemCount: parcoursState.parcours.oeuvres.length,
+            itemCount: parcoursState.parcours.listeOeuvres.length,
             shrinkWrap: true,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               crossAxisSpacing: 3.w,
@@ -58,7 +57,8 @@ class _GrilleOeuvreNavigationConversationState
                   if (index == parcoursState.oeuvreActuelle) {
                     widget.togglePanel();
                   } else {
-                    BlocProvider.of<AppCubit>(context).utilisateurAFiniTutoAuProgramme();
+                    BlocProvider.of<AppCubit>(context)
+                        .utilisateurAFiniTutoAuProgramme();
                     widget.togglePanel();
 
                     context.read<ParcoursCubit>().allerOeuvrePrecise(index);
@@ -98,7 +98,7 @@ class _GrilleOeuvreNavigationConversationState
                               ? AppFiltresSombre.fort
                               : null,
                           image: ImageStockage(
-                            parcoursState.parcours.oeuvres[index].oeuvre!
+                            parcoursState.parcours.listeOeuvres[index].oeuvre!
                                 .imagePrincipale.nom,
                           ),
                           fit: BoxFit.cover,

@@ -24,13 +24,11 @@ class ScannerService {
         .toList();
     final String rawValue = rawList.first;
     late String oeuvreID;
-    if (rawValue.startsWith('https://') ||
-        rawValue.startsWith('http://')) {
+    if (rawValue.startsWith('https://') || rawValue.startsWith('http://')) {
       final String url = rawValue;
       oeuvreID = url.split('/').last;
     } else {
-      final Map<String, dynamic> decoded =
-          jsonDecode(rawValue);
+      final Map<String, dynamic> decoded = jsonDecode(rawValue);
       oeuvreID = decoded['oeuvreID'];
     }
     await getIt<ScanCubit>().oeuvreTrouvee(oeuvreID);
@@ -55,7 +53,7 @@ class ScannerService {
     final BuildContext context,
   ) async {
     if (parcoursState is ParcoursEnCoursState) {
-      final bool oeuvreEstDansParcours = parcoursState.parcours.oeuvres
+      final bool oeuvreEstDansParcours = parcoursState.parcours.listeOeuvres
           .any((final OeuvreParcours oeuvre) => oeuvre.oeuvre!.id == oeuvreID);
 
       if (oeuvreEstDansParcours) {
@@ -84,7 +82,7 @@ class ScannerService {
   ) async {
     int position = -1;
 
-    final List<OeuvreParcours> oeuvres = parcoursState.parcours.oeuvres;
+    final List<OeuvreParcours> oeuvres = parcoursState.parcours.listeOeuvres;
 
     final OeuvreParcours oeuvre = oeuvres.firstWhere(
       (final OeuvreParcours oeuvre) => oeuvre.oeuvre!.id == oeuvreID,
