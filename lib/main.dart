@@ -129,21 +129,22 @@ class VisiteMusee extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => ResponsiveSizer(
-        builder: (final BuildContext context, final Orientation orientation,
-                final ScreenType screenType) =>
-            MaterialApp(
+    builder: (final BuildContext context, final Orientation orientation,
+        final ScreenType screenType) =>
+        MaterialApp(
           onGenerateRoute: _appRouter.onGenerate,
-          initialRoute: '/page_accueil',
+          initialRoute: '/page_lancement',
           debugShowCheckedModeBanner: false,
           darkTheme: ThemeData.dark(),
           navigatorObservers: <NavigatorObserver>[CustomNavigatorObserver()],
           themeMode: ThemeMode.dark,
           builder: (final BuildContext context, final Widget? child) =>
               MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.noScaling),
-            child: child!,
-          ),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.noScaling),
+                child: child!,
+              ),
         ),
-      );
+  );
+
 }
