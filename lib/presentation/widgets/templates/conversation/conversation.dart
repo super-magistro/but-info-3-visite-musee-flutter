@@ -10,11 +10,13 @@ class Conversation extends StatelessWidget {
     required this.scrollable,
     super.key,
     this.onDeblocage,
+    this.interactionEnabled = true,
   });
 
   final bool scrollable;
   final ConversationCubit conversationCubit;
   final VoidCallback? onDeblocage;
+  final bool interactionEnabled;
 
   @override
   Widget build(BuildContext context) {
@@ -23,15 +25,16 @@ class Conversation extends StatelessWidget {
       child: BlocBuilder<ConversationCubit, ConversationState>(
         builder: (context, state) {
           return GestureDetector(
-            onTap: () {
-              conversationCubit.forcerProchainMessage();
-
-              if (!state.unElementEstEnCoursDAffichage &&
-                  state.elementsAAfficher.length ==
-                      state.nombreElementDejaVues) {
-                onDeblocage?.call();
-              }
-            },
+            onTap: interactionEnabled
+                ? () {
+                    conversationCubit.forcerProchainMessage();
+                    if (!state.unElementEstEnCoursDAffichage &&
+                        state.elementsAAfficher.length ==
+                            state.nombreElementDejaVues) {
+                      onDeblocage?.call();
+                    }
+                  }
+                : null,
             child: ConversationListe(
               scrollable: scrollable,
               listeMessages: state.elementsVisibles,

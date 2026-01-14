@@ -95,12 +95,13 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
     /* launches the tutoriel when everything is built  */
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (premiereOeuvrePasse == false) {
+      if (premiereOeuvrePasse == false && !appCubit.state.tutoAuProgrammeFini) {
         Future.delayed(const Duration(milliseconds: 300), () {
           Tutoriel.show(context: context, listeTarget: {
             exitKey: "Appuyez ici pour quitter le parcours",
             scanKey: "Amusez vous à scanner les QR codes que vous trouverez",
           });
+          appCubit.utilisateurAFiniTutoAuProgramme();
         });
       }
     });

@@ -85,7 +85,7 @@ Future<void> main() async {
   path = baseDir.path;
   final preloadService = PreloadDataService(
       assetPath: 'assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
-  await preloadService.preloadDataWithJsonPublicationFile();
+  await preloadService.preloadDataWithApiCall();
 
   await setUpRepositoryCubit();
 
@@ -129,21 +129,22 @@ class VisiteMusee extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) => ResponsiveSizer(
-        builder: (final BuildContext context, final Orientation orientation,
-                final ScreenType screenType) =>
-            MaterialApp(
+    builder: (final BuildContext context, final Orientation orientation,
+        final ScreenType screenType) =>
+        MaterialApp(
           onGenerateRoute: _appRouter.onGenerate,
-          initialRoute: '/page_accueil',
+          initialRoute: '/page_lancement',
           debugShowCheckedModeBanner: false,
           darkTheme: ThemeData.dark(),
           navigatorObservers: <NavigatorObserver>[CustomNavigatorObserver()],
           themeMode: ThemeMode.dark,
           builder: (final BuildContext context, final Widget? child) =>
               MediaQuery(
-            data: MediaQuery.of(context)
-                .copyWith(textScaler: TextScaler.noScaling),
-            child: child!,
-          ),
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.noScaling),
+                child: child!,
+              ),
         ),
-      );
+  );
+
 }
