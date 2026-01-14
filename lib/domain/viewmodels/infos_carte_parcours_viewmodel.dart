@@ -1,8 +1,6 @@
 import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/models/parcours_scenarise.dart';
 
-import '../repository/image_depuis_scenario_repository.dart';
-
 class InfosCarteParcours {
   final int id;
   final String titre;
