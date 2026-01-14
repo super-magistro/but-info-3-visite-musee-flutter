@@ -183,6 +183,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             Future.delayed(const Duration(seconds: 3), () {
               conversationCubit.ajouterElement(ConversationElementBouton(
                   "Appuie pour continuer", Colors.pink, Colors.white, () {
+                _interactionBloquee = false;
                 final parcoursCubit = context.read<ParcoursCubit>();
                 parcoursCubit.allerOeuvreSuivante();
                 Navigator.pushNamedAndRemoveUntil(
@@ -194,11 +195,16 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             });
           } else {
             // PREMIÈRE CHANCE PERDUE
+
             conversationCubit.ajouterElement(
               const ConversationElementTexteMessage(
                   "Ce n'est pas ça... Il te reste une chance !"),
             );
             conversationCubit.ajouterElement(_buildQuizElement(quiz));
+            setState(() {
+              _quizResolving = false;
+              _interactionBloquee = false;
+            });
           }
         }
       },
