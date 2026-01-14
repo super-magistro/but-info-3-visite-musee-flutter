@@ -79,17 +79,21 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     // Utile dans le cas où l'utilisateur saute une oeuvre grace a la grille dans le panneau "AU PROGRAMME"
     allerOeuvrePrecise(index);
 
-    // 3. NAVIGATION VERS LE QUIZ (Nouvelle étape)
-    // On récupère le musée depuis le PublicationCubit (via getIt ou context)
-    // Note: Assurez-vous d'importer PageQuizConversationArguments
-    await Navigator.pushNamed(
-      context,
-      '/page_quiz_conversation',
-      arguments: PageQuizConversationArguments(
-        // On suppose que le musée est accessible via votre injection de dépendance
-        getIt<PublicationCubit>().musee!,
-      ),
-    );
+    // quizz après oeuvre
+    if (parcoursEnCoursState.parcours.isScenarise) {
+      await Navigator.pushNamed(
+        context,
+        '/page_quiz_conversation',
+        arguments: PageQuizConversationArguments(
+          // On suppose que le musée est accessible via votre injection de dépendance
+          getIt<PublicationCubit>().musee!,
+        ),
+      );
+    } else {
+      allerOeuvreSuivante();
+      Navigator.pushNamedAndRemoveUntil(
+          context, '/page_oeuvre_conversation', (route) => false);
+    }
   }
 
   void allerOeuvreSuivante() {

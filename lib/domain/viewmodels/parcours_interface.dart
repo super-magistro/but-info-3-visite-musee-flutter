@@ -7,11 +7,13 @@ abstract class ParcoursInterface {
 
   List<OeuvreParcours> get listeOeuvres;
 
-  String? get cadrePhoto;
+  String? get cadrePhotoParcours;
 
   String get imageParcours;
 
   String? get idSuggere;
 
   int get dureeParcours;
+
+  bool get isScenarise;
 }

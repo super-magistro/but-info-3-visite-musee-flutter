@@ -1,9 +1,10 @@
-import 'package:flutter/cupertino.dart';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:visite_musee/domain/models/oeuvre_parcours.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/models/parcours_scenarise.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
@@ -16,23 +17,17 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/convers
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_espacement.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_gallerie_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_indice_message.dart';
+import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_indice_message.dart';
-import 'dart:convert';
-
-
-// Assurez-vous d'importer votre widget de grille
-import 'package:visite_musee/presentation/widgets/organismes/Responses_list.dart';
-
 
 class FinParcoursConversation extends StatefulWidget {
   const FinParcoursConversation({
     required this.nomParcours,
     required this.parcoursSuggere,
     required this.context,
-    this.onResultatEnigme, // Nouveau callback
+    this.onResultatEnigme,
     super.key,
   });
 
@@ -41,70 +36,6 @@ class FinParcoursConversation extends StatefulWidget {
   final BuildContext context;
   final Function(bool aGagne)? onResultatEnigme;
 
-  Future<void> changerDeParcours(final BuildContext context) async {
-    if (getIt<PublicationCubit>().musee != null) {
-      BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
-      BlocProvider.of<ParcoursCubit>(context).lancerParcours(
-        parcoursSuggere!.id,
-        getIt<PublicationCubit>().musee!,
-        true
-      );
-    }
-    await Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/page_oeuvre_conversation',
-          (final Route<dynamic> route) => false,
-    );
-  }
-
-  List<BoutonPourConversation> boutonPourConversation({
-    final Parcours? parcoursSuggere,
-  }) {
-    final List<BoutonPourConversation> res = <BoutonPourConversation>[];
-    if (parcoursSuggere != null) {
-      final BoutonPourConversation boutonDecouvrir = BoutonPourConversation(
-        'Découvrir le parcours',
-            () async {
-          await changerDeParcours(context);
-        },
-        AppCouleurs.principale,
-        AppCouleurs.blanc,
-      );
-      final BoutonPourConversation boutonAccueil = BoutonPourConversation(
-        "Retour à l'accueil",
-            () async {
-          BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
-          await Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/page_accueil',
-                (final Route<dynamic> route) => false,
-          );
-        },
-        AppCouleurs.gris,
-        AppCouleurs.blanc,
-      );
-      res
-        ..add(boutonAccueil)
-        ..add(boutonDecouvrir);
-    } else {
-      final BoutonPourConversation boutonAccueilRose = BoutonPourConversation(
-        "Retour à l'accueil",
-            () async {
-          BlocProvider.of<ParcoursCubit>(context).reinitialiserParcours();
-          await Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/page_accueil',
-                (final Route<dynamic> route) => false,
-          );
-        },
-        AppCouleurs.principale,
-        AppCouleurs.blanc,
-      );
-      res.add(boutonAccueilRose);
-    }
-    return res;
-  }
-
   @override
   State<FinParcoursConversation> createState() =>
       _FinParcoursConversationState();
@@ -112,10 +43,10 @@ class FinParcoursConversation extends StatefulWidget {
 
 class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
-  Map<String, dynamic>? _config; // Contiendra le JSON
+  Map<String, dynamic>? _config;
 
   String? _selectedSuspectId;
-  Set<String> _eliminatedSuspectsIds = {};
+  final Set<String> _eliminatedSuspectsIds = {};
   bool _quizResolu = false;
   int _errorCount = 0;
   bool _isLoading = true;
@@ -123,44 +54,86 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   @override
   void initState() {
     super.initState();
-    _loadConfiguration();
+
+    // 1. Détermination du type de parcours
+    final parcoursState = BlocProvider.of<ParcoursCubit>(widget.context).state;
+    final bool estScenarise = parcoursState.parcours?.isScenarise ?? false;
+
+    // 2. Initialisation du Cubit
+    // Si scénarisé, on commence vide car on attend le JSON.
+    // Si classique, on initialise tout de suite.
+    conversation = ConversationCubit(
+      theme: ConversationTheme.SOMBRE,
+      elementsAAfficher: estScenarise ? [] : _initialiserElementsClassiques(),
+      avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
+    );
+
+    // 3. Chargement asynchrone des données si nécessaire
+    if (estScenarise) {
+      _loadConfiguration();
+    } else {
+      setState(() => _isLoading = false);
+    }
   }
 
-  // Charger le JSON
   Future<void> _loadConfiguration() async {
-    print("Chargement du JSON");
-    final String response = await DefaultAssetBundle.of(context).loadString('assets/data/parcours-scenarises/parcours_dialogues.json');
-    print("Finito");
-    final data = await json.decode(response);
+    try {
+      final String response = await DefaultAssetBundle.of(context).loadString(
+          'assets/data/parcours-scenarises/parcours_dialogues.json');
+      final data = await json.decode(response);
 
-    setState(() {
-      _config = data;
-      _isLoading = false;
-      _initialiserConversation();
-    });
+      if (mounted) {
+        setState(() {
+          _config = data;
+          _isLoading = false;
+
+          // Une fois chargé, on injecte les éléments dans le Cubit existant
+          final vraisElements = _initialiserElementsScenarises();
+          conversation.ajouterElements(vraisElements);
+        });
+      }
+    } catch (e) {
+      debugPrint("Erreur lors du chargement du JSON: $e");
+    }
   }
 
-  void _initialiserConversation() {
-    final List<ElementDeConversation> elements = [];
-
-    // On récupère la section spécifique du JSON
-    final enigmeData = _config!['enigme_finale']; // AJOUT DE CETTE LIGNE
-
-    // Utiliser enigmeData au lieu de _config
-    for (var msg in enigmeData['introMessages']) {
-      elements.add(ConversationElementTexteMessage(
-        msg.replaceAll("{nomParcours}", widget.nomParcours),
+  List<ElementDeConversation> _initialiserElementsClassiques() {
+    final List<ElementDeConversation> res = [
+      ConversationElementTexteMessage(
+        'Félicitations, tu as terminé le parcours **${widget.nomParcours}**',
+        temporisation: 0,
+      ),
+      const ConversationElementTexteMessage(
+        "J'espère que tu as apprécié cette visite. Tu peux maintenant retourner à l'accueil pour continuer à explorer le musée.",
         temporisation: 500,
-      ));
+      ),
+    ];
+    _ajouterSuggestionEtBoutons(res);
+    return res;
+  }
+
+  List<ElementDeConversation> _initialiserElementsScenarises() {
+    if (_config == null) return [];
+
+    final List<ElementDeConversation> elements = [];
+    final enigmeData = _config!['enigme_finale'];
+
+    elements.add(ConversationElementTexteMessage(
+      'Félicitations, tu as atteint la fin du parcours **${widget.nomParcours}** !',
+      temporisation: 0,
+    ));
+
+    if (enigmeData['introMessages'] != null) {
+      for (var msg in enigmeData['introMessages']) {
+        elements.add(ConversationElementTexteMessage(
+          msg.replaceAll("{nomParcours}", widget.nomParcours),
+          temporisation: 500,
+        ));
+      }
     }
 
     elements.add(_buildQuizElement());
-
-    conversation = ConversationCubit(
-      theme: ConversationTheme.SOMBRE,
-      elementsAAfficher: elements,
-      avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
-    );
+    return elements;
   }
 
   Color hexToColor(String code) {
@@ -168,16 +141,14 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   }
 
   ConversationElementResponsesList _buildQuizElement() {
-    // Accès sécurisé à la section enigme_finale
     final enigmeData = _config!['enigme_finale'];
 
     final List<Map<String, dynamic>> suspects =
-    List<Map<String, dynamic>>.from(enigmeData['suspects']).map((s) {
+        List<Map<String, dynamic>>.from(enigmeData['suspects']).map((s) {
       return {
         'id': s['id'],
         'name': s['name'],
         'imagePath': s['imagePath'],
-        // Conversion de la chaîne hexadécimale en objet Color
         'borderColor': hexToColor(s['colorHex'] ?? "#FFFFFF"),
       };
     }).toList();
@@ -193,21 +164,20 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   }
 
   void _handleSuspectSelection(String suspectId) {
-    if (_quizResolu) return;
+    if (_quizResolu || _config == null) return;
+
+    final enigme = _config!['enigme_finale'];
 
     setState(() {
-      // 1. Victoire
-      if (suspectId == _config!['enigme_finale']['correctSuspectId']) {
+      if (suspectId == enigme['correctSuspectId']) {
         _quizResolu = true;
         _selectedSuspectId = suspectId;
         _ajouterSequenceFinale(isVictory: true);
-      }
-      // 2. Erreur
-      else if (!_eliminatedSuspectsIds.contains(suspectId)) {
+      } else if (!_eliminatedSuspectsIds.contains(suspectId)) {
         _eliminatedSuspectsIds.add(suspectId);
         _errorCount++;
 
-        if (_errorCount < _config!['enigme_finale']['maxErrors']) {
+        if (_errorCount < enigme['maxErrors']) {
           _afficherIndice();
         } else {
           _quizResolu = true;
@@ -219,7 +189,6 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
   void _afficherIndice() {
     conversation.supprimerDernierMessage();
-
     final indiceData = _config!['enigme_finale']['indices'][_errorCount - 1];
 
     conversation.ajouterElements([
@@ -230,17 +199,19 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         auteur: "Wilson",
         legende: "Indice n°$_errorCount",
       ),
-      _buildQuizElement() // On remet la grille
+      _buildQuizElement()
     ]);
   }
 
   void _ajouterSequenceFinale({required bool isVictory}) {
     final List<ElementDeConversation> elements = [];
     final String key = isVictory ? 'victoryMessages' : 'defeatMessages';
+    final messages = _config!['enigme_finale'][key];
 
-    // Accès via 'enigme_finale'
-    for (var msg in _config!['enigme_finale'][key]) {
-      elements.add(ConversationElementTexteMessage(msg));
+    if (messages != null) {
+      for (var msg in messages) {
+        elements.add(ConversationElementTexteMessage(msg));
+      }
     }
 
     if (widget.onResultatEnigme != null) {
@@ -259,35 +230,74 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         ),
         ConversationElementTexteMessage(widget.parcoursSuggere!.description),
         const ConversationElementTexteMessage(
-          'Voici quelques œuvres que tu pourrais y découvrir :',
-        ),
+            'Voici quelques œuvres que tu pourrais y découvrir :'),
         ConversationElementGallerie(
-          widget.parcoursSuggere!.oeuvres
-              .map(
-                (final OeuvreParcours oeuvreParcours) =>
-            oeuvreParcours.oeuvre!.imagePrincipale.nom,
-          )
+          widget.parcoursSuggere!.listeOeuvres
+              .where((e) => e.oeuvre != null)
+              .map((e) => e.oeuvre!.imagePrincipale.nom)
               .toList(),
         ),
       ]);
     }
 
-    elements
-      ..add(
-        ConversationElementMultiBouton(
-          estUnELementBloquant: false,
-          widget.boutonPourConversation(
-            parcoursSuggere: widget.parcoursSuggere,
-          ),
-        ),
-      )
-      ..add(ConversationElementEspacement(hauteur: 20.sp));
+    elements.add(
+      ConversationElementMultiBouton(
+        estUnELementBloquant: false,
+        _genererBoutonsFinaux(),
+      ),
+    );
+    elements.add(ConversationElementEspacement(hauteur: 20.sp));
   }
 
+  List<BoutonPourConversation> _genererBoutonsFinaux() {
+    final List<BoutonPourConversation> boutons = [];
+
+    boutons.add(BoutonPourConversation(
+      "Retour à l'accueil",
+      () => _quitterVersAccueil(),
+      widget.parcoursSuggere == null
+          ? AppCouleurs.principale
+          : AppCouleurs.gris,
+      AppCouleurs.blanc,
+    ));
+
+    if (widget.parcoursSuggere != null) {
+      boutons.add(BoutonPourConversation(
+        'Découvrir le parcours',
+        () => _lancerNouveauParcours(),
+        AppCouleurs.principale,
+        AppCouleurs.blanc,
+      ));
+    }
+
+    return boutons;
+  }
+
+  void _quitterVersAccueil() {
+    BlocProvider.of<ParcoursCubit>(widget.context).reinitialiserParcours();
+    Navigator.pushNamedAndRemoveUntil(
+        widget.context, '/page_accueil', (route) => false);
+  }
+
+  void _lancerNouveauParcours() {
+    if (widget.parcoursSuggere == null) return;
+    final bool prochainEstScenarise =
+        widget.parcoursSuggere is ParcoursScenarise;
+    final cubit = BlocProvider.of<ParcoursCubit>(widget.context);
+
+    cubit.reinitialiserParcours();
+    cubit.lancerParcours(widget.parcoursSuggere!.idUnique,
+        getIt<PublicationCubit>().musee!, prochainEstScenarise);
+
+    Navigator.pushNamedAndRemoveUntil(
+        widget.context, '/page_oeuvre_conversation', (route) => false);
+  }
 
   @override
   Widget build(final BuildContext context) {
-    if (_isLoading) return const Center(child: CircularProgressIndicator());
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
     return Container(
       padding: EdgeInsets.only(top: AppEspacements.moyenGrand),

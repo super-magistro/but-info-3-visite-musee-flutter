@@ -12,6 +12,7 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
   final List<String> tags;
   final int duree;
   final List<OeuvreParcours> oe;
+  final String? cadrePhoto;
 
   const ParcoursScenarise({
     required this.id,
@@ -22,6 +23,7 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
     required this.tags,
     required this.duree,
     required this.oe,
+    required this.cadrePhoto,
   });
 
   factory ParcoursScenarise.fromJSON(final Map<String, dynamic> json) {
@@ -41,6 +43,7 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
             (final OeuvreParcours a, final OeuvreParcours b) =>
                 a.position.compareTo(b.position),
           ),
+        cadrePhoto: json['cadrePhoto'] as String?,
       );
       return parcoursScenarise;
     } on Exception catch (_) {
@@ -55,8 +58,7 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
   List<OeuvreParcours> get listeOeuvres => oe;
 
   @override
-  String? get cadrePhoto =>
-      null; // todo: change json first (parcours-scenarises.json)
+  String? get cadrePhotoParcours => cadrePhoto;
 
   @override
   String get imageParcours => image;
@@ -68,6 +70,9 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
   int get dureeParcours => duree;
 
   @override
+  bool get isScenarise => true;
+
+  @override
   List<Object?> get props => <Object?>[
         id,
         titre,
@@ -76,5 +81,7 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
         image,
         tags,
         duree,
+        oe,
+        cadrePhoto,
       ];
 }
