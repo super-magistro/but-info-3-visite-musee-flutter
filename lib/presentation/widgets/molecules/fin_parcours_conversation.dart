@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
-import 'package:visite_musee/domain/models/parcours_scenarise.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
@@ -17,10 +16,15 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/convers
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_espacement.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_gallerie_message.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_indice_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
+
+import '../../../domain/models/parcours_scenarise.dart';
+import '../../cubit/indice/indice_cubit.dart';
+import '../../cubit/indice/indice_state.dart';
+import '../templates/conversation/text_message/element_indice_message.dart';
+import '../templates/conversation/text_message/element_liste_indice_message.dart';
 
 class FinParcoursConversation extends StatefulWidget {
   const FinParcoursConversation({
@@ -43,11 +47,13 @@ class FinParcoursConversation extends StatefulWidget {
 
 class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
+  late IndiceState indiceState;
   Map<String, dynamic>? _config;
 
   String? _selectedSuspectId;
   final Set<String> _eliminatedSuspectsIds = {};
   bool _quizResolu = false;
+
   int _errorCount = 0;
   bool _isLoading = true;
 
@@ -114,6 +120,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
   List<ElementDeConversation> _initialiserElementsScenarises() {
     if (_config == null) return [];
+    indiceState = context.read<IndiceCubit>().state;
 
     final List<ElementDeConversation> elements = [];
     final enigmeData = _config!['enigme_finale'];
@@ -126,6 +133,10 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         ));
       }
     }
+    elements.add(ConversationElementListeIndicesMessage(
+      indices: indiceState.listeIndices,
+      ConvFinale: true,
+    ));
 
     elements.add(_buildQuizElement());
     return elements;

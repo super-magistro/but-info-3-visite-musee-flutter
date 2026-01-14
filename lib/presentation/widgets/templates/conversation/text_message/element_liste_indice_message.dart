@@ -4,18 +4,27 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/vars.da
 
 import '../../../../../domain/models/indice.dart';
 import '../../../molecules/Liste_indices.dart';
+import '../../../molecules/liste_indice_finale.dart';
 
 class ConversationElementListeIndicesMessage extends ElementDeConversation {
   final Map<Indice, bool> indices;
+  final bool ConvFinale;
+
   const ConversationElementListeIndicesMessage({
     super.temporisation = 500,
     super.estUnELementBloquant = false,
+    this.ConvFinale = false,
     required this.indices,
   });
 
   @override
   ElementDeConversationWidget getWidget({
     ConversationTheme theme = ConversationTheme.SOMBRE,
-  }) =>
-      ListeIndices(indices: indices);
+  }) {
+    if (ConvFinale) {
+      return ListeIndiceFinale(indices: indices);
+    } else {
+      return ListeIndices(indices: indices);
+    }
+  }
 }
