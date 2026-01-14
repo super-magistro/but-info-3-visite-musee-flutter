@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -14,20 +15,25 @@ import 'package:visite_musee/presentation/widgets/molecules/au_programme.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_scan.dart';
 import 'package:visite_musee/presentation/widgets/organismes/menu_bas.dart';
 import 'package:visite_musee/presentation/widgets/organismes/popup_info.dart';
+import 'package:visite_musee/presentation/widgets/organismes/popup_plan.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
 class BarreDuBasParcours extends StatefulWidget {
   final GlobalKey scanKey;
+  final Widget body;
+  final void Function()? onPanelClose;
+
+  // Paramètre ajouté pour transmettre le nom
+  final String nomParcours;
 
   const BarreDuBasParcours({
     required this.scanKey,
     required this.body,
+    required this.nomParcours, // Requis
     super.key,
     this.onPanelClose,
   });
-
-  final Widget body;
-  final void Function()? onPanelClose;
 
   @override
   State<BarreDuBasParcours> createState() => _BarreDuBasParcoursState();
@@ -47,10 +53,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
     image: AssetImage('assets/icons/icon_down.png'),
     color: AppCouleurs.blanc,
   );
-  Image flecheVisible = const Image(
-    image: AssetImage('assets/icons/icon_up.png'),
-    color: AppCouleurs.blanc,
-  );
+  late Image flecheVisible;
 
   bool assombrirConversation = false;
   bool autoriserFermeturePanneau = false;
@@ -73,6 +76,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
   @override
   void initState() {
     super.initState();
+    flecheVisible = flecheHaut;
     _panelController = PanelController();
 
     _animationController = AnimationController(
@@ -131,14 +135,14 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                   animation: _animation,
                   builder: (final BuildContext context, final Widget? child) =>
                       Transform.translate(
-                    offset: Offset(
-                      0,
-                      lancerTutoriel && _panelController.isPanelClosed
-                          ? _animation.value
-                          : 0,
-                    ),
-                    child: child,
-                  ),
+                        offset: Offset(
+                          0,
+                          lancerTutoriel && _panelController.isPanelClosed
+                              ? _animation.value
+                              : 0,
+                        ),
+                        child: child,
+                      ),
                   child: Align(
                     alignment: Alignment.topLeft,
                     child: GestureDetector(
@@ -169,11 +173,11 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                             if (lancerTutoriel && _panelController.isAttached)
                               GestureDetector(
                                 onVerticalDragStart:
-                                    _panelController.isPanelOpen
-                                        ? (final _) {}
-                                        : null,
+                                _panelController.isPanelOpen
+                                    ? (final _) {}
+                                    : null,
                                 onTap:
-                                    _panelController.isPanelOpen ? () {} : null,
+                                _panelController.isPanelOpen ? () {} : null,
                                 child: Container(
                                   width: 100.w,
                                   height: 100.h,
@@ -192,11 +196,12 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                     ),
                   ),
                 ),
+
                 BlocBuilder<ParcoursCubit, ParcoursState>(
                   builder: (
-                    final BuildContext context,
-                    final ParcoursState parcoursState,
-                  ) {
+                      final BuildContext context,
+                      final ParcoursState parcoursState,
+                      ) {
                     if (parcoursState is ParcoursEnCoursState &&
                         (!lancerTutoriel)) {
                       return Align(
@@ -205,8 +210,10 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
+                            // --- BOUTON CAMERA ---
                             Padding(
-                              padding: EdgeInsets.only(top: 25),
+                              padding: EdgeInsets.only(right: 3.w, top: 25),
+
                               child: SizedBox(
                                 width: 12.w,
                                 height: 12.w,
@@ -222,7 +229,26 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                   child: Icon(Icons.map,
                                       color: Colors.white, size: 20),
                                   onPressed: () {
-                                    // todo
+                                    showGeneralDialog(
+                                        context: context,
+                                        barrierDismissible: true,
+                                        barrierLabel: '',
+                                        barrierColor: Colors.black38,
+                                        transitionDuration:
+                                            Duration(milliseconds: 500),
+                                        transitionBuilder:
+                                            (ctx, anim1, anim2, child) =>
+                                                BackdropFilter(
+                                                  filter: ImageFilter.blur(
+                                                      sigmaX: 4 * anim1.value,
+                                                      sigmaY: 4 * anim1.value),
+                                                  child: FadeTransition(
+                                                    child: child,
+                                                    opacity: anim1,
+                                                  ),
+                                                ),
+                                        pageBuilder: (ctx, anim1, anim2) =>
+                                            PopUpPlan());
                                   },
                                 ),
                               ),
@@ -244,20 +270,21 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                   child: const Icon(Icons.camera_alt,
                                       color: Colors.white, size: 20),
                                   onPressed: () {
-                                    // Navigator.push(
-                                    //   context,
-                                    //   MaterialPageRoute(
-                                    //     builder: (context) => const CameraScreen(
-                                    //       frameAssetPath: null,
-                                    //       nomParcours: "MonParcours",
-                                    //       nomMusee: "Museum-Histoire-naturelle-La-Rochelle",
-                                    //     ),
-                                    //   ),
-                                    // );
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => CameraScreen(
+                                          frameAssetPath: null,
+                                          nomParcours: widget.nomParcours,
+                                          nomMusee: "Museum-Histoire-naturelle-La-Rochelle",
+                                        ),
+                                      ),
+                                   );
                                   },
                                 ),
                               ),
                             ),
+                            // --- BOUTON SCAN ---
                             BlinkingOpacity(
                               key: UniqueKey(),
                               isEnabled: parcoursState.faireClignoterBoutonScan,
@@ -328,14 +355,14 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                   animation: _animation,
                   builder: (final BuildContext context, final Widget? child) =>
                       Transform.translate(
-                    offset: Offset(
-                      0,
-                      lancerTutoriel && _panelController.isPanelClosed
-                          ? _animation.value
-                          : 0,
-                    ),
-                    child: child,
-                  ),
+                        offset: Offset(
+                          0,
+                          lancerTutoriel && _panelController.isPanelClosed
+                              ? _animation.value
+                              : 0,
+                        ),
+                        child: child,
+                      ),
                   child: Stack(
                     alignment: Alignment.topCenter,
                     children: <Widget>[
@@ -354,7 +381,8 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                   padding: EdgeInsets.all(AppEspacements.petit),
                                   child: AuProgramme(
                                       togglePanel: _togglePanel,
-                                      paddingTitre: EdgeInsets.only(left: 5.w)),
+                                      paddingTitre: EdgeInsets.only(left: 5.w)
+                                  ),
                                 ),
                                 if (lancerTutoriel)
                                   Container(
@@ -363,7 +391,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                     decoration: BoxDecoration(
                                       color: couleurAssombrissement,
                                       borderRadius:
-                                          AppDecoration.hautGrandRadius,
+                                      AppDecoration.hautGrandRadius,
                                     ),
                                   ),
                               ],
@@ -378,7 +406,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
               if (lancerTutoriel && _panelController.isAttached) ...<Widget>[
                 GestureDetector(
                   onVerticalDragStart:
-                      _panelController.isPanelOpen ? (final _) {} : null,
+                  _panelController.isPanelOpen ? (final _) {} : null,
                   child: Container(
                     width: 100.w,
                     height: 100.h,
@@ -391,7 +419,7 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                     body: conversation,
                     iconAlignment: MainAxisAlignment.end,
                     hauteur:
-                        Device.screenType == ScreenType.tablet ? 65.sp : 70.sp,
+                    Device.screenType == ScreenType.tablet ? 65.sp : 70.sp,
                   ),
                 ),
               ],

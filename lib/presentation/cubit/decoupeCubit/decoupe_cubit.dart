@@ -31,7 +31,6 @@ class DecoupeCubit extends Cubit<DecoupeState> {
     try {
       emit(DecoupeChargement());
       paireDecoupeListeOeuvre = await repository.retrouverPaireDecoupOeuvres();
-      print("nb paires : ${paireDecoupeListeOeuvre.length}");
       if (paireDecoupeListeOeuvre.isEmpty) {
         emit(DecoupeVide());
         return;

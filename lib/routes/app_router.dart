@@ -20,6 +20,7 @@ import 'package:visite_musee/presentation/pages/page_plan.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
 import 'package:visite_musee/presentation/pages/page_lancement.dart';
 
 import '../domain/models/musee.dart';
@@ -126,11 +127,12 @@ class AppRouter {
             final Animation<double> secondaryAnimation,
           ) =>
               PageFinParcoursConversation(
-            parcours: arguments.parcours,
-            parcoursSuggere: arguments.parcoursSuggere,
-            // Utilisation du paramètre dynamique provenant de l'énigme
-            aGagne: arguments.aGagne,
-          ),
+                cadrePhotoRoute: arguments.parcours.cadrePhoto,
+                parcours: arguments.parcours,
+                parcoursSuggere: arguments.parcoursSuggere,
+                // Utilisation du paramètre dynamique provenant de l'énigme
+                aGagne: arguments.aGagne,
+              ),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':
@@ -212,6 +214,22 @@ class AppRouter {
           ),
           transitionDuration: Duration.zero,
         );
+      case '/camera':
+        final CameraScreenArguments arguments =
+        routeSettings.arguments! as CameraScreenArguments;
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> secondaryAnimation,
+              ) =>
+              CameraScreen(
+                frameAssetPath: arguments.frameAssetPath,
+                nomParcours: arguments.nomParcours,
+                nomMusee: arguments.nomMusee,
+              ),
+          transitionDuration: Duration.zero,
+        );
     }
     return null;
   }
@@ -246,4 +264,16 @@ class PageQuizConversationArguments {
   PageQuizConversationArguments(this.musee);
 
   final Musee musee;
+}
+
+class CameraScreenArguments {
+  final String? frameAssetPath;
+  final String nomParcours;
+  final String nomMusee;
+
+  CameraScreenArguments({
+    this.frameAssetPath,
+    required this.nomParcours,
+    required this.nomMusee,
+  });
 }

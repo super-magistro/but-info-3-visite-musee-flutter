@@ -85,8 +85,6 @@ class _PagePlanState extends State<PagePlan> {
   List<Widget> genererCarteEtOeuvres(
     final Map<Decoupe, List<Oeuvre>> paireActuelle,
   ) {
-    // print(
-    //     "* page_plan - genererCarteEtOeuvres() / pairActuelle : $paireActuelle");
     final List<Widget> listeCartesEtPointsW = <Widget>[
       SizedBox(
         height: hauteurImage,
