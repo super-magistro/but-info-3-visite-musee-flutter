@@ -95,12 +95,13 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
     /* launches the tutoriel when everything is built  */
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (premiereOeuvrePasse == false) {
+      if (premiereOeuvrePasse == false && !appCubit.state.tutoAuProgrammeFini) {
         Future.delayed(const Duration(milliseconds: 300), () {
           Tutoriel.show(context: context, listeTarget: {
             exitKey: "Appuyez ici pour quitter le parcours",
             scanKey: "Amusez vous à scanner les QR codes que vous trouverez",
           });
+          appCubit.utilisateurAFiniTutoAuProgramme();
         });
       }
     });
@@ -130,7 +131,8 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   @override
   Widget build(final BuildContext context) {
     return BarreDuBasParcours(
-      nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
+      nomParcours:
+          context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
       scanKey: scanKey,
       onPanelClose: onPanelClose,
       body: Scaffold(
@@ -139,7 +141,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
             (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
           ),
           child: BarreDuHautParcours(exitKey: exitKey),
-
         ),
         backgroundColor: AppCouleurs.noir,
         body: SingleChildScrollView(
