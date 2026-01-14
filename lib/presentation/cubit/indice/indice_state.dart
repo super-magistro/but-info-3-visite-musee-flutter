@@ -27,6 +27,9 @@ class IndiceState {
     this.estInitialise = false,
     required this.dernierIndiceDecouvert,
   });
+
+  get state => null;
+
   IndiceState copyWith({
     int? nbIndices,
     Map<Indice, bool>? listeIndices,

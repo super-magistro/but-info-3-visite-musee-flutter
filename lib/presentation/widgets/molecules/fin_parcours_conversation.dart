@@ -19,7 +19,10 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
+import '../../cubit/indice/indice_cubit.dart';
+import '../../cubit/indice/indice_state.dart';
 import '../templates/conversation/text_message/element_indice_message.dart';
+import '../templates/conversation/text_message/element_liste_indice_message.dart';
 
 class FinParcoursConversation extends StatefulWidget {
   const FinParcoursConversation({
@@ -105,6 +108,8 @@ class FinParcoursConversation extends StatefulWidget {
 
 class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
+  late IndiceState indiceState;
+  bool _initialized = false;
 
   final List<String> _indicesImages = [
     'assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png', // Image pour la 1ère erreur
@@ -234,33 +239,42 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       ..add(ConversationElementEspacement(hauteur: 20.sp));
   }
 
+  /* Conversation set up that is called multiple times */
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _initialized = true;
 
-    // 🚨 2. LA LISTE INITIALE NE CONTIENT PLUS QUE L'INTRO ET L'ÉNIGME
-    final List<ElementDeConversation> elementsAAfficher =
-        <ElementDeConversation>[
+    indiceState = context.read<IndiceCubit>().state;
+
+    final elementsAAfficher = <ElementDeConversation>[
       ConversationElementTexteMessage(
         'Félicitations, tu as atteint la fin du parcours **${widget.nomParcours} !',
         temporisation: 0,
+      ),
+      ConversationElementListeIndicesMessage(
+        indices: indiceState.listeIndices,
+        ConvFinale: true,
       ),
       ConversationElementTexteMessage(
         "Voici nos 4 suspects potentiels, selon toi qui a kidnappé mon meilleur ami Wilson ?",
         temporisation: 500,
       ),
-
-      // Utiliser la méthode de construction pour obtenir la version à jour de l'élément
       _buildQuizElement(),
-    ]; // Fin de la liste initiale
+    ];
 
-    // 🚨 3. RETRAIT DE LA LOGIQUE DE SUITE DE L'INITSTATE.
-    // L'initialisation du Cubit se fait avec la liste courte et bloquante.
     conversation = ConversationCubit(
       theme: ConversationTheme.SOMBRE,
       elementsAAfficher: elementsAAfficher,
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    debugPrint('❌ Error  fin Parcours');
   }
 
   ConversationElementResponsesList _buildQuizElement() {

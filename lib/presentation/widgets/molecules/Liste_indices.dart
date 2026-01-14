@@ -45,7 +45,7 @@ class ListeIndices extends ElementDeConversationWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               /* Nouvel Indice */
-              TextMessage(message: "Voici votre nouvel indice"),
+              TextMessage(message: "Voici ton nouvel indice"),
               _buildIndice(
                 MapEntry(nouvelIndice!, true),
               ),
@@ -61,7 +61,7 @@ class ListeIndices extends ElementDeConversationWidget {
               if (anciensIndices.length != state.nbIndices)
                 TextMessage(
                   message:
-                      "Il vous reste $restants indice${restants > 1 ? 's' : ''} à trouver",
+                      "Il te reste $restants indice${restants > 1 ? 's' : ''} à trouver!",
                 ),
               Container(
                 margin: EdgeInsets.only(left: 2.w, top: 1.h, bottom: 1.h),
