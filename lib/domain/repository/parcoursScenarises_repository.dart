@@ -12,7 +12,7 @@ class ParcoursScenarisesRepository {
   ParcoursScenarise? recupererOeuvresParcoursScenarise(
       int parcoursId, Musee musee) {
     ParcoursScenarise? parcours;
-    for (final element in musee.contenuScenarise!.parcoursScenarises) {
+    for (final element in musee.contenuFr.parcoursScenarise) {
       if (element.id == parcoursId) {
         parcours = element;
       }

@@ -3701,6 +3701,151 @@
             "Facile",
             "Famille"
           ],
+          "questions": {
+            "enigme_finale": {
+              "correctSuspectId": "orangutan",
+              "maxErrors": 3,
+              "introMessages": [
+                "Félicitations, tu as atteint la fin du parcours **{nomParcours}** !",
+                "Voici nos 4 suspects potentiels, selon toi qui a kidnappé mon meilleur ami Wilson ?"
+              ],
+              "victoryMessages": [
+                "Absolument ! L'orang-outan est notre coupable. Bien joué ! Tu as résolu l'énigme !"
+              ],
+              "defeatMessages": [
+                "Oups ! Tu as épuisé tes 3 tentatives. L'orang-outan était le coupable. Pas de panique, l'important est de continuer l'aventure !",
+                "Même sans avoir trouvé le coupable, le parcours est terminé. J'espère que tu as apprécié cette visite."
+              ],
+              "indices": [
+                {
+                  "image": "assets/data/images/1a6b5d0dea10a56c25c48ee03e8fb592.png",
+                  "texte": "Tu t'es trompé(e) mais ce n'est pas grave car j'ai l'indice n°1 pour toi !"
+                },
+                {
+                  "image": "assets/data/images/01d44737db96e5fa1d898ae3080278d6.jpg",
+                  "texte": "C'est encore raté ! Voici l'indice n°2 pour t'aider..."
+                }
+              ],
+              "suspects": [
+                {
+                  "id": "ours",
+                  "name": "L'ours brun",
+                  "imagePath": "assets/data/images/3e46d2d14cde527d873162d18efb4e8a.png",
+                  "colorHex": "#F44336"
+                },
+                {
+                  "id": "orangutan",
+                  "name": "L'Orang-Outan",
+                  "imagePath": "assets/data/images/0b992a24c22a642789d307bc7c3ca705.png",
+                  "colorHex": "#2196F3"
+                },
+                {
+                  "id": "capucin",
+                  "name": "Le Capucin",
+                  "imagePath": "assets/data/images/f7675f6cfc7f5500c9e2f897b469ee4c.jpg",
+                  "colorHex": "#CDDC39"
+                },
+                {
+                  "id": "mandrill",
+                  "name": "Le Mandrill",
+                  "imagePath": "assets/data/images/b0a5fc3de742007c5d20ded325c929f5.jpg",
+                  "colorHex": "#4CAF50"
+                }
+              ]
+            },
+            "dialogues_par_oeuvre": [
+              {
+                "idOeuvre": 1515,
+                "messages_introduction": [
+                  "Bienvenue au 3ème étage ! Commençons par situer ce magnifique archipel.",
+                  "Le Vanuatu est composé de 83 îles dans l'Océan Pacifique."
+                ],
+                "quiz": {
+                  "id": "q_1515",
+                  "titre": "Géographie",
+                  "question": "À quelle distance l'île d'Ambryn se situe-t-elle de la Nouvelle-Calédonie ?",
+                  "reponses": [
+                    { "id": "r1515_1", "titre": "Plus de 500 km", "bonne_reponse": true },
+                    { "id": "r1515_2", "titre": "Moins de 100 km", "bonne_reponse": false },
+                    { "id": "r1515_3", "titre": "Plus de 2000 km", "bonne_reponse": false },
+                    { "id": "r1515_4", "titre": "Juste à côté", "bonne_reponse": false }
+                  ]
+                }
+              },
+              {
+                "idOeuvre": 1516,
+                "messages_introduction": [
+                  "Regarde ce tambour à fente, c'est un objet central ici.",
+                  "On l'appelle aussi un 'tamtam' en langue locale."
+                ],
+                "quiz": {
+                  "id": "q_1516",
+                  "titre": "Langues du Monde",
+                  "question": "Sais-tu comment on appelle la langue parlée au Vanuatu ?",
+                  "reponses": [
+                    { "id": "r1516_1", "titre": "Le Bislama", "bonne_reponse": true },
+                    { "id": "r1516_2", "titre": "Le Vanuatais", "bonne_reponse": false },
+                    { "id": "r1516_3", "titre": "L'Anglais pur", "bonne_reponse": false },
+                    { "id": "r1516_4", "titre": "Le Papou", "bonne_reponse": false }
+                  ]
+                }
+              },
+              {
+                "idOeuvre": 1517,
+                "messages_introduction": [
+                  "Cette sculpture est faite dans un matériau très particulier : la fougère arborescente.",
+                  "C'est une plante qui existe depuis l'époque des dinosaures !"
+                ],
+                "quiz": {
+                  "id": "q_1517",
+                  "titre": "Botanique Ancienne",
+                  "question": "Depuis combien de temps la fougère arborescente est-elle présente sur Terre ?",
+                  "reponses": [
+                    { "id": "r1517_1", "titre": "Plus de 200 millions d'ans", "bonne_reponse": true },
+                    { "id": "r1517_2", "titre": "Seulement 1000 ans", "bonne_reponse": false },
+                    { "id": "r1517_3", "titre": "50 millions d'années", "bonne_reponse": false },
+                    { "id": "r1517_4", "titre": "Depuis la Préhistoire", "bonne_reponse": false }
+                  ]
+                }
+              },
+              {
+                "idOeuvre": 1473,
+                "messages_introduction": [
+                  "Cette œuvre vient de Malakula.",
+                  "C'est la deuxième plus grande île de l'archipel."
+                ],
+                "quiz": {
+                  "id": "q_1473",
+                  "titre": "Démographie",
+                  "question": "Combien d'habitants compte l'île de Malakula ?",
+                  "reponses": [
+                    { "id": "r1473_1", "titre": "25 000 habitants", "bonne_reponse": true },
+                    { "id": "r1473_2", "titre": "100 000 habitants", "bonne_reponse": false },
+                    { "id": "r1473_3", "titre": "5 000 habitants", "bonne_reponse": false },
+                    { "id": "r1473_4", "titre": "40 000 habitants", "bonne_reponse": false }
+                  ]
+                }
+              },
+              {
+                "idOeuvre": 1474,
+                "messages_introduction": [
+                  "Voici un mannequin funéraire très impressionnant avec deux têtes.",
+                  "Les bracelets qu'il porte ont une signification sociale importante."
+                ],
+                "quiz": {
+                  "id": "q_1474",
+                  "titre": "Symboles de Prestige",
+                  "question": "En quoi sont faits les bracelets portés par ce mannequin ?",
+                  "reponses": [
+                    { "id": "r1474_1", "titre": "En dents de cochon", "bonne_reponse": true },
+                    { "id": "r1474_2", "titre": "En ivoire", "bonne_reponse": false },
+                    { "id": "r1474_3", "titre": "En bois sculpté", "bonne_reponse": false },
+                    { "id": "r1474_4", "titre": "En pierre volcanique", "bonne_reponse": false }
+                  ]
+                }
+              }
+            ]
+          },
           "oeuvres": [
             {
               "id": "1515",

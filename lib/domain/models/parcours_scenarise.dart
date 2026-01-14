@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:visite_musee/domain/models/question_parcours.dart';
 
 import 'oeuvre_parcours.dart';
 
@@ -11,6 +12,7 @@ class ParcoursScenarise extends Equatable {
   final List<String> tags;
   final int duree;
   final List<OeuvreParcours> oe;
+  final List<OeuvreParcours> questions;
 
   const ParcoursScenarise({
     required this.id,
@@ -21,6 +23,7 @@ class ParcoursScenarise extends Equatable {
     required this.tags,
     required this.duree,
     required this.oe,
+    required this.questions,
   });
 
   factory ParcoursScenarise.fromJSON(final Map<String, dynamic> json) {
@@ -35,6 +38,7 @@ class ParcoursScenarise extends Equatable {
             .last as String,
         tags: List<String>.from(json['tags'] as Iterable<dynamic>),
         duree: json['duree'] as int,
+        questions: json['questions'].map(QuestionParcours.fromJson),
         oe: List<Map<String, dynamic>>.from(
           json['oeuvres'] as Iterable<dynamic>,
         ).map(OeuvreParcours.fromJSON).toList()
