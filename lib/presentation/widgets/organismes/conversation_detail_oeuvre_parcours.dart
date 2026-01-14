@@ -26,58 +26,52 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final OeuvreParcours? oeuvreDansLeParcours;
-    late final Parcours? parcoursSuggere;
-    late final bool estDerniereOeuvre;
     final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
 
-    oeuvreDansLeParcours = parcoursState.parcours?.listeOeuvres
-        .map((final OeuvreParcours e) => e as OeuvreParcours?)
-        .firstWhere(
-          (final OeuvreParcours? oeuvreParcours) =>
-              oeuvreParcours?.oeuvre?.id == oeuvre.id,
-          orElse: () => null,
-        );
-    estDerniereOeuvre = parcoursState.parcours!.listeOeuvres.any(
-          (final OeuvreParcours oeuvreParcours) =>
-              oeuvreParcours.oeuvreId == oeuvre.id,
-        ) &&
-        oeuvre.id == parcoursState.parcours!.listeOeuvres.last.oeuvreId;
+    // 1. Protection de base : Si pas de parcours en cours, on n'affiche rien
+    final parcours = parcoursState.parcours;
+    if (parcours == null) return const SizedBox();
 
-    final String? idParcoursSuggere =
-        BlocProvider.of<ParcoursCubit>(context).state.parcours?.idSuggere;
+    // 2. Récupération sécurisée de l'oeuvre dans le parcours
+    final OeuvreParcours? oeuvreDansLeParcours = parcours.listeOeuvres
+        .where((e) => e.oeuvre?.id == oeuvre.id)
+        .firstOrNull;
 
-    if (getIt<PublicationCubit>().musee != null) {
-      parcoursSuggere = (idParcoursSuggere != '')
-          ? ParcoursRepository().recupererOeuvresParcours(
-              idParcoursSuggere!,
-              getIt<PublicationCubit>().musee!,
-            )
-          : null;
+    // 3. Calcul sécurisé de la dernière oeuvre
+    final bool estDerniereOeuvre = parcours.listeOeuvres.isNotEmpty &&
+        parcours.listeOeuvres.last.oeuvreId == oeuvre.id;
+
+    // 4. Gestion sécurisée du parcours suggéré
+    Parcours? parcoursSuggere;
+    final String? idSuggere = parcours.idSuggere;
+    final musee = getIt<PublicationCubit>().musee;
+
+    if (musee != null && idSuggere != null && idSuggere.isNotEmpty) {
+      parcoursSuggere =
+          ParcoursRepository().recupererOeuvresParcours(idSuggere, musee);
     }
 
-    final AnecdoteMessagesBuilder anecdoteMessagesBuilder =
-        AnecdoteMessagesBuilder(
+    // 5. Construction des messages
+    final anecdoteMessagesBuilder = AnecdoteMessagesBuilder(
       parcoursState: parcoursState,
       oeuvreParcours: oeuvreDansLeParcours,
       oeuvre: oeuvre,
       estDerniereOeuvre: estDerniereOeuvre,
       estDansParcours: true,
       naviguerVersFinDeParcours: () async {
-        final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
-
         await Navigator.pushNamed(
           context,
           '/page_fin_parcours_conversation',
           arguments: PageFinParcoursConversationArguments(
-            parcours: parcoursState.parcours!,
+            parcours: parcours, // Utilise l'interface
             parcoursSuggere: parcoursSuggere,
             aGagne: true,
           ),
         );
       },
       continuerParcours: () async {
-        await BlocProvider.of<ParcoursCubit>(context)
+        await context
+            .read<ParcoursCubit>()
             .continuerParcours(oeuvre.id, context);
       },
       continuerConversationAction: () {
@@ -87,11 +81,10 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
       },
     );
 
-    // TODO(bastien): Étrange de se servir de urlAvatar du musee pour l'avatar par défaut
     conversationCubit = ConversationCubit(
         elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(),
         theme: ConversationTheme.SOMBRE,
-        avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '');
+        avatarParDefaut: musee?.urlAvatar ?? '');
 
     return Conversation(
       conversationCubit: conversationCubit,
