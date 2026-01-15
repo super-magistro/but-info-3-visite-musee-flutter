@@ -126,49 +126,51 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   ConversationElementQuiz _buildQuizElement(Quiz quiz) {
     return ConversationElementQuiz(
       quiz: quiz,
-      // On passe la liste des index déjà cliqués au widget pour qu'il les grise
       indicesErreurs: _indicesCliques,
-      onAction: (reponse, index) {
+      onAction: (reponse, index) async { // Passé en async pour mieux gérer le flux
         if (_quizResolving) return;
         _quizResolving = true;
+
         setState(() {
           _interactionBloquee = true;
         });
+
+        // 1. On retire le quiz pour laisser place à la réponse
         conversationCubit.supprimerDernierMessage();
-        // On récupère aussi l'index du bouton cliqué
+
         if (reponse.bonneReponse) {
           // --- VICTOIRE ---
-
-          /* arrêt de la possibilité de rechoisir la réponse*/
           setState(() {
-            _errorCount += 2;
             _indicesCliques.add(index);
+            _quizTermine = true; // Marquer le quiz comme fini
           });
 
+          // 2. Afficher le message de succès immédiatement
           conversationCubit.ajouterElement(
             ConversationElementTexteMessage(
-              "Bravo! la bonne réponse était effectivement : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
+              "Bravo ! La bonne réponse était effectivement : ${reponse.titre}",
+              temporisation: 0,
             ),
           );
-          /* The one and only clue*/
+
+          // 3. Déclencher la victoire de l'indice dans le BLoC
+          // Le BlocListener dans build s'occupera d'ajouter le widget de l'indice
           context.read<IndiceCubit>().IndiceVictory();
 
-          Future.delayed(
-            const Duration(seconds: 3),
-            () {
-              conversationCubit.ajouterElement(ConversationElementBouton(
-                  "Appuie pour continuer", Colors.pink, Colors.white, () {
-                _interactionBloquee = false;
-                final parcoursCubit = context.read<ParcoursCubit>();
-                parcoursCubit.allerOeuvreSuivante();
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/page_oeuvre_conversation',
-                  (route) => false,
-                );
-              }));
-            },
-          );
+          // 4. Attendre un peu avant d'afficher le bouton final
+          // On augmente un peu le délai pour laisser l'utilisateur voir l'indice
+          await Future.delayed(const Duration(seconds: 4));
+
+          if (mounted) {
+            conversationCubit.ajouterElement(
+              ConversationElementBouton(
+                  "Appuie pour continuer",
+                  Colors.pink,
+                  Colors.white,
+                      () => _allerALaSuite()
+              ),
+            );
+          }
         } else {
           // --- ERREUR ---
           setState(() {
@@ -177,33 +179,25 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           });
 
           if (_errorCount >= 2) {
-            // DEUXIÈME CHANCE PERDUE
             conversationCubit.ajouterElement(
               ConversationElementTexteMessage(
                 "Dommage ! La réponse était : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
               ),
             );
-            Future.delayed(const Duration(seconds: 3), () {
-              conversationCubit.ajouterElement(ConversationElementBouton(
-                  "Appuie pour continuer", Colors.pink, Colors.white, () {
-                _interactionBloquee = false;
-                final parcoursCubit = context.read<ParcoursCubit>();
-                parcoursCubit.allerOeuvreSuivante();
-                Navigator.pushNamedAndRemoveUntil(
-                  context,
-                  '/page_oeuvre_conversation',
-                  (route) => false,
-                );
-              }));
-            });
-          } else {
-            // PREMIÈRE CHANCE PERDUE
 
+            await Future.delayed(const Duration(seconds: 3));
+            _afficherBoutonContinuer();
+          } else {
             conversationCubit.ajouterElement(
               const ConversationElementTexteMessage(
-                  "Ce n'est pas ça... Il te reste une chance !"),
+                "Ce n'est pas ça... Il te reste une chance !",
+                temporisation: 500,
+              ),
             );
+
+            // On ré-affiche le quiz avec les nouveaux boutons grisés
             conversationCubit.ajouterElement(_buildQuizElement(quiz));
+
             setState(() {
               _quizResolving = false;
               _interactionBloquee = false;
@@ -212,6 +206,30 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         }
       },
     );
+  }
+
+  void _allerALaSuite() {
+    _interactionBloquee = false;
+    final parcoursCubit = context.read<ParcoursCubit>();
+    parcoursCubit.allerOeuvreSuivante();
+    Navigator.pushNamedAndRemoveUntil(
+      context,
+      '/page_oeuvre_conversation',
+          (route) => false,
+    );
+  }
+
+  void _afficherBoutonContinuer() {
+    if (mounted) {
+      conversationCubit.ajouterElement(
+        ConversationElementBouton(
+            "Appuie pour continuer",
+            Colors.pink,
+            Colors.white,
+            _allerALaSuite
+        ),
+      );
+    }
   }
 
   void _terminerLeQuiz() {

@@ -1,5 +1,5 @@
 {
-  "enigme_finale": {
+  "enigme_finale_parcours_1": {
     "correctSuspectId": "orangutan",
     "maxErrors": 3,
     "introMessages": [
@@ -47,6 +47,57 @@
         "name": "Le Mandrill",
         "imagePath": "assets/data/images/b0a5fc3de742007c5d20ded325c929f5.jpg",
         "colorHex": "#4CAF50"
+      }
+    ]
+  },
+  "enigme_finale_parcours_2": {
+    "titre": "Le Secret de l'Œuf Mystère",
+    "correctSuspectId": "paradisier",
+    "maxErrors": 3,
+    "introMessages": [
+      "Bravo ! Tu as découvert tous les animaux de la galerie.",
+      "Mais un œuf mystérieux a été retrouvé au pied de l'escalier ! À quel animal appartient-il ?"
+    ],
+    "victoryMessages": [
+      "Incroyable ! C'est bien l'Oiseau de Paradis (Paradisier). On raconte que ces œufs tombent directement du ciel, ce qui explique pourquoi on pensait qu'ils n'avaient pas de pattes !"
+    ],
+    "defeatMessages": [
+      "L'œuf a éclos avant que l'on trouve le parent... C'était le Paradisier grand-émeraude. Un oiseau si rare qu'il cache bien ses secrets !"
+    ],
+    "indices": [
+      {
+        "image": "assets/data/images/d146d4354a9d233246cf61886b34cb63.png",
+        "texte": "Indice n°1 : Le propriétaire de l'œuf est un oiseau que les anciens prenaient pour une créature divine sans pieds."
+      },
+      {
+        "image": "assets/data/images/8789e58478e4e315c2f7418cf5b00f1a.png",
+        "texte": "Indice n°2 : Cet oiseau vient d'une île lointaine appelée Nouvelle-Guinée."
+      }
+    ],
+    "suspects": [
+      {
+        "id": "oryx",
+        "name": "L'Oryx (Gemsbok)",
+        "imagePath": "assets/data/images/b2ac295164ac1e03c725abe72162d822.png",
+        "colorHex": "#8D6E63"
+      },
+      {
+        "id": "paradisier",
+        "name": "Le Paradisier",
+        "imagePath": "assets/data/images/d146d4354a9d233246cf61886b34cb63.png",
+        "colorHex": "#FFC107"
+      },
+      {
+        "id": "panthere",
+        "name": "La Panthère des Neiges",
+        "imagePath": "assets/data/images/f17e1b4f87f04978e0db8cd5cf7ac23b.png",
+        "colorHex": "#9E9E9E"
+      },
+      {
+        "id": "girafe",
+        "name": "Zarafa la Girafe",
+        "imagePath": "assets/identite_musee/avatar.png",
+        "colorHex": "#FF9800"
       }
     ]
   },
