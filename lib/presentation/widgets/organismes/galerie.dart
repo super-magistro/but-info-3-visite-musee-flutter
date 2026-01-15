@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
-import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
+import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/atomes/vertical_space.dart';
 
 class Galerie extends StatefulWidget {
@@ -37,8 +37,10 @@ class _GalerieState extends State<Galerie> {
         ),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
+            isExpanded: true,
             value: albumSelectionne,
-            hint: const Text("Tous les albums", style: TextStyle(color: Colors.white)),
+            hint: const Text("Tous les albums",
+                style: TextStyle(color: Colors.white)),
             dropdownColor: AppCouleurs.gris,
             icon: Icon(Icons.arrow_drop_down, color: AppCouleurs.principale),
             items: [
@@ -63,7 +65,9 @@ class _GalerieState extends State<Galerie> {
       ),
       const VerticalSpace(),
       if (albumSelectionne == null)
-        ...widget.albums.entries.map((entry) => _buildAlbumSection(entry.key, entry.value)).toList()
+        ...widget.albums.entries
+            .map((entry) => _buildAlbumSection(entry.key, entry.value))
+            .toList()
       else
         _buildAlbumSection(albumSelectionne!, widget.albums[albumSelectionne]!),
     ]);
@@ -76,8 +80,7 @@ Widget _buildAlbumSection(String titre, List<String> images) {
     children: [
       Padding(
           padding: const EdgeInsets.symmetric(vertical: 16.0),
-          child:
-          Texte(contenu: titre, taille: AppPolices.normalTexte)),
+          child: Texte(contenu: titre, taille: AppPolices.normalTexte)),
       GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),

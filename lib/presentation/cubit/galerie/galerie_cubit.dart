@@ -3,9 +3,9 @@ import 'dart:io';
 import 'package:external_path/external_path.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:visite_musee/presentation/cubit/galerie/galerie_state.dart';
 import 'package:visite_musee/utils/gallery_service.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 class GalerieCubit extends Cubit<GalerieState> {
   GalerieCubit({
@@ -22,7 +22,10 @@ class GalerieCubit extends Cubit<GalerieState> {
       path = await ExternalPath.getExternalStoragePublicDirectory(
           ExternalPath.DIRECTORY_PICTURES + '/Visite Musée');
     } else {
-      path = (await getApplicationDocumentsDirectory()).path+'/Visite Musée';
+      // path = (await getApplicationDocumentsDirectory()).path+'/Visite Musée';
+      final directory = await getApplicationDocumentsDirectory();
+      path = directory.path;
+      print("path : $path");
     }
 
     try {
@@ -30,8 +33,7 @@ class GalerieCubit extends Cubit<GalerieState> {
 
       await demanderPermissions();
 
-      final List<String> images =
-      await _galleryService.recupererPhotos(path);
+      final List<String> images = await _galleryService.recupererPhotos(path);
 
       if (isClosed) return;
 
@@ -71,6 +73,13 @@ class GalerieCubit extends Cubit<GalerieState> {
       if (await Permission.manageExternalStorage.isDenied) {
         await Permission.manageExternalStorage.request();
       }
+    } else if (Platform.isIOS) {
+      // Sur iOS, il faut demander l'accès aux Photos ET à la médiathèque
+      await [
+        Permission.photos,
+        Permission.mediaLibrary,
+        Permission.storage, // Parfois nécessaire selon les versions
+      ].request();
     }
   }
 }
