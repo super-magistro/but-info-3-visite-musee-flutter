@@ -84,22 +84,33 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
   Future<void> _loadConfiguration() async {
     try {
+      // 1. Récupérer l'ID du parcours actuel
+      final parcoursState = BlocProvider.of<ParcoursCubit>(widget.context).state;
+      final String? idParcours = parcoursState.parcours?.idUnique.toString();
+
       final String response = await DefaultAssetBundle.of(context).loadString(
           'assets/data/parcours-scenarises/parcours_dialogues.json');
       final data = await json.decode(response);
 
       if (mounted) {
         setState(() {
-          _config = data;
+          final String enigmeKey = "enigme_finale_parcours_$idParcours";
+
+          if (data.containsKey(enigmeKey)) {
+            _config = data[enigmeKey];
+          } else {
+            _config = data['enigme_finale']; // Fallback
+          }
+
           _isLoading = false;
 
-          // Une fois chargé, on injecte les éléments dans le Cubit existant
           final vraisElements = _initialiserElementsScenarises();
           conversation.ajouterElements(vraisElements);
         });
       }
     } catch (e) {
       debugPrint("Erreur lors du chargement du JSON: $e");
+      setState(() => _isLoading = false);
     }
   }
 
@@ -123,7 +134,9 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
     indiceState = context.read<IndiceCubit>().state;
 
     final List<ElementDeConversation> elements = [];
-    final enigmeData = _config!['enigme_finale'];
+
+    // _config contient maintenant directement le contenu de "enigme_finale_parcours_X"
+    final enigmeData = _config!;
 
     if (enigmeData['introMessages'] != null) {
       for (var msg in enigmeData['introMessages']) {
@@ -133,6 +146,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
         ));
       }
     }
+
     elements.add(ConversationElementListeIndicesMessage(
       indices: indiceState.listeIndices,
       ConvFinale: true,
@@ -147,10 +161,11 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   }
 
   ConversationElementResponsesList _buildQuizElement() {
-    final enigmeData = _config!['enigme_finale'];
+    // CONFIGURATION CORRIGÉE : _config est déjà l'objet contenant 'suspects'
+    final enigmeData = _config!;
 
     final List<Map<String, dynamic>> suspects =
-        List<Map<String, dynamic>>.from(enigmeData['suspects']).map((s) {
+    List<Map<String, dynamic>>.from(enigmeData['suspects']).map((s) {
       return {
         'id': s['id'],
         'name': s['name'],
@@ -172,39 +187,57 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   void _handleSuspectSelection(String suspectId) {
     if (_quizResolu || _config == null) return;
 
-    final enigme = _config!['enigme_finale'];
+    final enigme = _config!;
 
-    setState(() {
-      if (suspectId == enigme['correctSuspectId']) {
+    if (suspectId == enigme['correctSuspectId']) {
+      // --- VICTOIRE ---
+      setState(() {
         _quizResolu = true;
         _selectedSuspectId = suspectId;
-        _ajouterSequenceFinale(isVictory: true);
-      } else if (!_eliminatedSuspectsIds.contains(suspectId)) {
-        _eliminatedSuspectsIds.add(suspectId);
-        _errorCount++;
+      });
+      conversation.supprimerDernierMessage();
+      _ajouterSequenceFinale(isVictory: true);
+    } else {
+      // --- ERREUR ---
+      if (!_eliminatedSuspectsIds.contains(suspectId)) {
+        setState(() {
+          _eliminatedSuspectsIds.add(suspectId);
+          _errorCount++;
+        });
 
-        if (_errorCount < enigme['maxErrors']) {
+        // On nettoie le quiz actuel avant d'afficher l'indice
+        conversation.supprimerDernierMessage();
+
+        if (_errorCount < (enigme['maxErrors'] ?? 3)) {
           _afficherIndice();
         } else {
-          _quizResolu = true;
+          setState(() => _quizResolu = true);
           _ajouterSequenceFinale(isVictory: false);
         }
       }
-    });
+    }
   }
 
   void _afficherIndice() {
-    conversation.supprimerDernierMessage();
-    final indiceData = _config!['enigme_finale']['indices'][_errorCount - 1];
+    // On récupère les données de l'indice dans la liste "indices" de ton énigme
+    final List<dynamic> listeIndices = _config!['indices'];
+    final indiceData = listeIndices[_errorCount - 1];
 
     conversation.ajouterElements([
-      ConversationElementTexteMessage(indiceData['texte']),
+      // 1. Le texte de Wilson (ex: "Tu t'es trompé(e)... voici l'indice")
+      ConversationElementTexteMessage(
+        indiceData['texte'],
+        temporisation: 500,
+      ),
+      // 2. L'image de l'indice
       ConversationElementIndiceImageMessage(
         indiceData['image'],
         imageDeBase: indiceData['image'],
         auteur: "Wilson",
         legende: "Indice n°$_errorCount",
       ),
+      // 3. ON RE-GÉNÈRE LE QUIZ
+      // Important : il contient maintenant les suspects éliminés grâce au setState
       _buildQuizElement()
     ]);
   }
@@ -212,7 +245,9 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   void _ajouterSequenceFinale({required bool isVictory}) {
     final List<ElementDeConversation> elements = [];
     final String key = isVictory ? 'victoryMessages' : 'defeatMessages';
-    final messages = _config!['enigme_finale'][key];
+
+    // CONFIGURATION CORRIGÉE
+    final messages = _config![key];
 
     if (messages != null) {
       for (var msg in messages) {
