@@ -64,13 +64,14 @@ class Calque extends StatelessWidget {
                       child: Image(
                         image: AssetImage(
                             'assets/parcours_scenarises/calque_assets/$nomImage'),
+                        fit: BoxFit.fitWidth,
                       ),
                     ),
                   if (alerteActive)
                     Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 10,
+                        left: 20,
+                        right: 20,
+                        bottom: 50,
                         child: Stack(
                             alignment: AlignmentGeometry.center,
                             children: <Widget>[
