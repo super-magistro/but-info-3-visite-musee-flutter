@@ -14,6 +14,7 @@ import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../../routes/app_router.dart';
 
 class PageDetailsParcours extends StatefulWidget {
   const PageDetailsParcours({
@@ -34,96 +35,86 @@ class PageDetailsParcours extends StatefulWidget {
 }
 
 class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
-  bool isAlerteActive = false;
-  late bool aGagneLocal;
 
   @override
-  void initState() {
-    super.initState();
-  }
+  Widget build(final BuildContext context) {
 
-  @override
-  Widget build(final BuildContext context) =>
-      BlocBuilder<ParcoursCubit, ParcoursState>(
-        builder:
-            (final BuildContext context, final ParcoursState parcoursState) {
-          if (parcoursState is! ParcoursEnCoursState) {
-            return const SizedBox();
-          }
-          return Calque(
-              alerteActive: isAlerteActive,
-              nomImage: 'zarafa_introduction_enquête.png',
-              texteAlerte: widget.infos.descriptionCourte,
-              onTap: () {
-                if (isAlerteActive) {
-                  setState(() {
-                    isAlerteActive = false;
-                  });
-                }
-              },
-              body: PageDeBase(
-                sansMarge: true,
-                sansMenu: true,
-                children: <Widget>[
-                  ImageParcoursDetaillee(
-                    nomParcours: widget.infos.titre,
-                    image: widget.infos.imagePath,
-                    nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
-                    duree: widget.infos.nombreEtapesOuOeuvres,
+    return BlocBuilder<ParcoursCubit, ParcoursState>(
+      builder: (final BuildContext context, final ParcoursState parcoursState) {
+        if (parcoursState is! ParcoursEnCoursState) {
+          return const SizedBox();
+        }
+
+        // Le Calque englobe la PageDeBase
+        return PageDeBase(
+            sansMarge: true,
+            sansMenu: true,
+            children: <Widget>[
+              ImageParcoursDetaillee(
+                nomParcours: widget.infos.titre,
+                image: widget.infos.imagePath,
+                nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                duree: widget.infos.nombreEtapesOuOeuvres,
+              ),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: AppEspacements.petit,
+                  left: AppEspacements.normal,
+                ),
+                child: SafeArea(
+                  child: BoutonRetour(
+                    onTap: () async {
+                      BlocProvider.of<ParcoursCubit>(context)
+                          .reinitialiserParcours();
+                      await Navigator.popAndPushNamed(context, '/page_accueil');
+                    },
                   ),
-                  Padding(
-                    padding: EdgeInsets.only(
-                      top: AppEspacements.petit,
-                      left: AppEspacements.normal,
+                ),
+              ),
+              Positioned(
+                bottom: 0,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    TitreDetailParcours(
+                      estParcoursDuMoment: widget.estParcoursDuMoment,
+                      titre: widget.infos.titre,
+                      nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
                     ),
-                    child: SafeArea(
-                      child: BoutonRetour(
-                        onTap: () async {
-                          BlocProvider.of<ParcoursCubit>(context)
-                              .reinitialiserParcours();
-                          await Navigator.popAndPushNamed(
-                              context, '/page_accueil');
+                    Container(
+                      height: MediaQuery.of(context).size.height * 0.66,
+                      width: MediaQuery.of(context).size.width,
+                      decoration: const BoxDecoration(
+                        color: AppCouleurs.noir,
+                        borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(30),
+                          topRight: Radius.circular(30),
+                        ),
+                      ),
+                      child:
+                      LancementParcoursConversation(
+                        infos: widget.infos,
+                        description: widget.infos.descriptionLongue,
+                        oeuvres: parcoursState.parcours.listeOeuvres,
+                        isParcoursScenarise: widget.isParcoursScenarise,
+                        setAlerteActive: () {
+                          Navigator.of(context).pushNamed(
+                            '/page_oeuvre_conversation',
+                            arguments: PageDetailParcoursArguments(
+                              widget.infos,
+                              widget.estParcoursDuMoment,
+                              widget.isParcoursScenarise,
+                            ),
+                          );
                         },
                       ),
                     ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        TitreDetailParcours(
-                          estParcoursDuMoment: widget.estParcoursDuMoment,
-                          titre: widget.infos.titre,
-                          nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
-                        ),
-                        Container(
-                          height: MediaQuery.of(context).size.height * 0.66,
-                          width: MediaQuery.of(context).size.width,
-                          decoration: const BoxDecoration(
-                            color: AppCouleurs.noir,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(30),
-                              topRight: Radius.circular(30),
-                            ),
-                          ),
-                          child: LancementParcoursConversation(
-                            description: widget.infos.descriptionLongue,
-                            oeuvres: parcoursState.parcours.listeOeuvres,
-                            setAlerteActive: () {
-                              widget.isParcoursScenarise
-                                  ? setState(() {
-                                      isAlerteActive = true;
-                                    })
-                                  : {};
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ));
-        },
-      );
+                  ],
+                ),
+              ),
+            ],
+        );
+      },
+    );
+  }
 }

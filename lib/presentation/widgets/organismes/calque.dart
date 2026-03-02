@@ -31,67 +31,56 @@ class Calque extends StatelessWidget {
     final double currentAnimationValue = alerteActive ? activeAnimationValue : 0.0;
 
     return TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: currentAnimationValue, end: currentAnimationValue),
-        duration: animationDuration,
-        curve: Curves.easeInOut,
-        builder: (final BuildContext context, final double currentAnimationValue,
-            final Widget? child) {
-          return GestureDetector(
-              onTap: () {
-                onTap();
-                if (routeName != null) {
-                  Navigator.of(context).pushNamed(routeName!);
-                }
-              },
-              child: Stack(
-                children: <Widget>[
-                  ImageFiltered(
-                      imageFilter: ImageFilter.blur(
-                        sigmaX: currentAnimationValue,
-                        sigmaY: currentAnimationValue,
-                      ),
-                      child: body
+      tween: Tween<double>(begin: 0.0, end: alerteActive ? activeAnimationValue : 0.0),
+      duration: animationDuration,
+      curve: Curves.easeInOut,
+      builder: (context, currentAnimationValue, child) {
+        return GestureDetector(
+          onTap: onTap,
+          child: Stack(
+            children: <Widget>[
+              ImageFiltered(
+                imageFilter: ImageFilter.blur(
+                  sigmaX: currentAnimationValue,
+                  sigmaY: currentAnimationValue,
+                ),
+                child: body,
+              ),
+              if (currentAnimationValue > 0) ...[
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: -50 + 4 * currentAnimationValue,
+                  child: Image(
+                    image: AssetImage('assets/parcours_scenarises/calque_assets/$nomImage'),
+                    fit: BoxFit.fitWidth,
                   ),
-                  if (alerteActive)
-                    Container(
-                      color: Colors.transparent,
-                    ),
-                  if (alerteActive)
-                    Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: -50 + 4 * currentAnimationValue,
-                      child: Image(
-                        image: AssetImage(
-                            'assets/parcours_scenarises/calque_assets/$nomImage'),
-                        fit: BoxFit.fitWidth,
+                ),
+                Positioned(
+                  left: 20,
+                  right: 20,
+                  bottom: 50,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: <Widget>[
+                      Texte(
+                        contenu: texteAlerte,
+                        alignement: TextAlign.center,
+                        taille: AppPolices.EventZarafaStroke,
                       ),
-                    ),
-                  if (alerteActive)
-                    Positioned(
-                        left: 20,
-                        right: 20,
-                        bottom: 50,
-                        child: Stack(
-                            alignment: AlignmentGeometry.center,
-                            children: <Widget>[
-                              Texte(
-                                contenu: texteAlerte,
-                                alignement: TextAlign.center,
-                                taille: AppPolices.EventZarafaStroke,
-                              ),
-                              Texte(
-                                contenu: texteAlerte,
-                                alignement: TextAlign.center,
-                                taille: AppPolices.EventZarafa,
-                              ),
-                            ]
-                        )
-                    ),
-                ],
-              )
-          );
-        }
+                      Texte(
+                        contenu: texteAlerte,
+                        alignement: TextAlign.center,
+                        taille: AppPolices.EventZarafa,
+                      ),
+                    ],
+                  ),
+                ),
+              ]
+            ],
+          ),
+        );
+      },
     );
   }
 }
