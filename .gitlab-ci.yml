@@ -5,6 +5,8 @@ variables:
 stages:
   - test
   - build-sonar
+  - build
+  - testflight
 
 flutter-tests:
   stage: test
@@ -44,3 +46,43 @@ build-sonar:
   allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == 'dev'
+
+
+
+archive_and_export_IPA_job:
+  stage: build
+  tags:
+    - macosesteban
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - echo "$IOS_DISTRIBUTION_P12_BASE64" | base64 --decode > cert.p12
+    - security import cert.p12 -P "$IOS_DISTRIBUTION_P12_PASSWORD" -T /usr/bin/codesign
+    - rm cert.p12
+    - mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+    - echo "$IOS_PROVISION_PROFILE_BASE64" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/profile.mobileprovision
+    - flutter pub get
+    - dart run build_runner build --delete-conflicting-outputs
+    # Build de l'archive Xcode
+    - flutter build ios --release --no-codesign
+    - xcodebuild archive -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -archivePath build/Runner.xcarchive
+    # Export de l'IPA
+    - xcodebuild -exportArchive -archivePath build/Runner.xcarchive -exportPath build/export -exportOptionsPlist ios/ExportOptions.plist
+  artifacts:
+    paths:
+      - build/export/*.ipa
+    expire_in: 1 day
+
+upload-testflight-job:
+  stage: testflight
+  tags:
+    - macosesteban
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+      when: manual # On garde le déclenchement manuel pour plus de sécurité
+  needs:
+    - archive_and_export_IPA_job
+  script:
+    - IPA_FILE=$(find build/export -name "*.ipa" | head -n 1)
+    # Upload via altool
+    - xcrun altool --upload-app -t ios --file "$IPA_FILE" -u "$APPLE_ID" -p "$APP_SPECIFIC_PASSWORD" --team-id "$APPLE_TEAM_ID"
