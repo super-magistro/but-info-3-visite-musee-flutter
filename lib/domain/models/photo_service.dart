@@ -16,58 +16,73 @@ class PhotoService {
     String? frameAssetPath,
   }) async {
 
-    // 1. Génération du chemin (Thread principal)
+    // 1. Génération du chemin
     final String finalPath = await _generateFilePath(
         nomParcours: nomParcours,
         nomMusee: nomMusee
     );
 
-    // 2. Pas de cadre = copie instantanée
+    // 2. Pas de cadre = copie instantanée ultra-rapide
     if (frameAssetPath == null) {
       await originalFile.copy(finalPath);
       return finalPath;
     }
 
-    // 3. Préparation des données pour l'Isolate (Thread principal)
-    // On DOIT charger l'asset ici, car rootBundle ne marche pas dans un Isolate
+    // 3. Préparation pour l'Isolate (Lecture de l'asset ici)
     final ByteData assetData = await rootBundle.load(frameAssetPath);
     final Uint8List frameBytes = assetData.buffer.asUint8List();
     final String originalFilePath = originalFile.path;
 
-    // 4. Lancement du traitement lourd en arrière-plan (Isolate)
-    // L'interface de l'application restera parfaitement fluide pendant ce temps !
+    // 4. Lancement du traitement lourd en arrière-plan
     final bool success = await Isolate.run(() async {
       try {
-        // Lecture des octets de la photo (I/O autorisé dans l'Isolate)
         final Uint8List originalBytes = await File(originalFilePath).readAsBytes();
 
-        img.Image? originalPhoto = img.decodeImage(originalBytes);
-        img.Image? frameImage = img.decodeImage(frameBytes);
+        // 🔥 OPTIMISATION 1 : On force le décodage JPG/PNG direct (plus rapide que decodeImage)
+        img.Image? originalPhoto = img.decodeJpg(originalBytes);
+        if (originalPhoto == null) return false;
 
-        if (originalPhoto != null && frameImage != null) {
-          originalPhoto = img.bakeOrientation(originalPhoto);
+        // 🔥 OPTIMISATION 2 : Orientation AVANT le redimensionnement
+        originalPhoto = img.bakeOrientation(originalPhoto);
 
-          img.Image resizedFrame = img.copyResize(
-            frameImage,
-            width: originalPhoto.width,
-            height: originalPhoto.height,
-          );
-
-          img.compositeImage(originalPhoto, resizedFrame);
-
-          // Sauvegarde
-          final File finalFile = File(finalPath);
-          await finalFile.writeAsBytes(img.encodeJpg(originalPhoto, quality: 90));
-          return true; // Succès
+        // 🔥 OPTIMISATION 3 (LA PLUS IMPORTANTE) : Downscaling !
+        // On limite la plus grande dimension à 1200px.
+        // L'image finale fera par exemple 1200x900 au lieu de 4000x3000.
+        // Temps de calcul divisé par 10.
+        const int maxDimension = 1200;
+        if (originalPhoto.width > maxDimension || originalPhoto.height > maxDimension) {
+          if (originalPhoto.width > originalPhoto.height) {
+            originalPhoto = img.copyResize(originalPhoto, width: maxDimension);
+          } else {
+            originalPhoto = img.copyResize(originalPhoto, height: maxDimension);
+          }
         }
-        return false; // Échec du décodage
+
+        // Décodage du cadre
+        img.Image? frameImage = img.decodePng(frameBytes);
+        if (frameImage == null) return false;
+
+        // Redimensionner le cadre pour qu'il s'adapte à la NOUVELLE petite taille de la photo
+        img.Image resizedFrame = img.copyResize(
+          frameImage,
+          width: originalPhoto.width,
+          height: originalPhoto.height,
+        );
+
+        // Fusion super rapide (beaucoup moins de pixels à superposer)
+        img.compositeImage(originalPhoto, resizedFrame);
+
+        // 🔥 OPTIMISATION 4 : Encodage JPG qualité 80 (parfait pour mobile, hyper léger)
+        final File finalFile = File(finalPath);
+        await finalFile.writeAsBytes(img.encodeJpg(originalPhoto, quality: 80));
+
+        return true;
       } catch (e) {
-        // Si erreur dans l'Isolate, on l'attrape proprement
         return false;
       }
     });
 
-    // 5. Gestion du fallback si l'Isolate a échoué
+    // 5. Fallback en cas de crash de traitement
     if (!success) {
       await originalFile.copy(finalPath);
     }
@@ -75,7 +90,7 @@ class PhotoService {
     return finalPath;
   }
 
-  // (Ta méthode _generateFilePath reste exactement la même)
+  // --- Génération de chemin inchangée ---
   static Future<String> _generateFilePath({
     required String nomParcours,
     required String nomMusee,
