@@ -44,11 +44,37 @@ class PopupQuiz extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  const Icon(Icons.auto_awesome, color: Colors.pink),
-                  Titre(contenu: titre),
+                  /*sprite the zarafa en mini */
+                  SizedBox(
+                    width: 80,
+                    child: ClipRect(
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        heightFactor: 0.5,
+                        child: Image.asset(
+                          'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ),
+                  /* Titre et son icon*/
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: const [
+                            Icon(Icons.auto_awesome, color: Colors.pink),
+                            SizedBox(width: 8),
+                          ],
+                        ),
+                        Titre(contenu: titre),
+                      ],
+                    ),
+                  ),
                 ],
               ),
-              //const SizedBox(height: 16),
 
               /* contenu potentiellement scrollable */
               Expanded(
