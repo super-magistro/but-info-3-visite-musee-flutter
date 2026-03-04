@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
@@ -62,44 +63,53 @@ class Calque extends StatelessWidget {
               ),
               if (currentAnimationValue > 0) ...[
                 // --- 1. IMAGE DE LA GIRAFE (Tiers inférieur) ---
-                if (Device.screenType == ScreenType.tablet)
-                  Positioned(
-                    left: estCalqueIntroduction ? null : 0,
-                    right: 10,
-                    bottom: -50 + 4 * currentAnimationValue,
-                    width: estCalqueIntroduction ? tailleEcran.width / 2.5 : null,
-                    height: estCalqueIntroduction ? tailleEcran.height / 2 : null,
-                    child: estCalqueIntroduction
-                        ? FittedBox(
-                      fit: BoxFit.contain,
-                      alignment: Alignment.bottomRight,
-                      child: ClipRect(
-                        child: Align(
-                          alignment: Alignment.topCenter,
-                          heightFactor: 0.7,
-                          child: Image.asset(
-                            'assets/parcours_scenarises/calque_assets/$nomImage',
+                Positioned(
+                  left: (estCalqueIntroduction && Device.screenType == ScreenType.tablet) ? null : 0,
+                  right: Device.screenType == ScreenType.tablet ? 10 : 0,
+                  bottom: -50 + 4 * currentAnimationValue,
+                  width: (estCalqueIntroduction && Device.screenType == ScreenType.tablet) ? tailleEcran.width / 2.5 : null,
+                  height: estCalqueIntroduction ? tailleEcran.height / 2 : null,
+                  child: Align(
+                    alignment: Device.screenType == ScreenType.tablet ? Alignment.bottomRight : Alignment.bottomCenter,
+                    child: SizedBox(
+                      width: Device.screenType == ScreenType.tablet
+                          ? null
+                          : (estCalqueIntroduction
+                          ? (tailleEcran.width / 3) + 50
+                          : tailleEcran.width),
+                      child: estCalqueIntroduction
+                          ? FittedBox(
+                        fit: BoxFit.contain,
+                        alignment: Device.screenType == ScreenType.tablet ? Alignment.bottomRight : Alignment.bottomCenter,
+                        child: ClipRect(
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            heightFactor: 0.7,
+                            child: Image.asset(
+                              'assets/parcours_scenarises/calque_assets/$nomImage',
+                            ),
                           ),
                         ),
+                      )
+                          : Image(
+                        alignment: Device.screenType == ScreenType.tablet ? Alignment.bottomRight : Alignment.bottomCenter,
+                        image: AssetImage('assets/parcours_scenarises/calque_assets/$nomImage'),
+                        fit: Device.screenType == ScreenType.tablet ? BoxFit.contain : BoxFit.fitWidth,
                       ),
-                    )
-                        : Image(
-                      alignment: Alignment.bottomRight,
-                      image: AssetImage('assets/parcours_scenarises/calque_assets/$nomImage'),
-                      fit: BoxFit.contain,
                     ),
                   ),
+                ),
 
-                // --- 2 & 3. TITRE ET BULLE REGROUPÉS (Liés par la hauteur, séparés par la largeur) ---
-                if (estCalqueIntroduction && Device.screenType == ScreenType.tablet)
+                // --- 2 & 3. TITRE ET BULLE REGROUPÉS ---
+                if (estCalqueIntroduction)
                   Positioned(
                     left: 0,
                     right: 0,
-                    bottom: (tailleEcran.height / 3) - 50,
+                    bottom: (tailleEcran.height / 3) - (Device.screenType == ScreenType.tablet ? 120 : 90),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // --- Titre du calque, 50px au-dessus de la bulle de dialogue qui varie en hauteur
+                        // --- Titre du calque ---
                         Stack(
                           alignment: Alignment.center,
                           children: <Widget>[
@@ -115,28 +125,34 @@ class Calque extends StatelessWidget {
                             ),
                           ],
                         ),
+
                         const SizedBox(height: 50.0),
-                        // --- Bulle de dialogue de Zarafa
+
+                        // --- Bulle de dialogue ---
                         Align(
-                          alignment: Alignment.centerLeft,
+                          alignment: Device.screenType == ScreenType.tablet ? Alignment.centerLeft : Alignment.center,
                           child: Padding(
-                            padding: const EdgeInsets.only(left: 50.0),
+                            padding: EdgeInsets.only(left: Device.screenType == ScreenType.tablet ? 50.0 : 0.0),
                             child: SizedBox(
-                              width: tailleEcran.width * 0.75, // La bulle prend 75% de toute la largeur, alignée à gauche
+                              width: Device.screenType == ScreenType.tablet ? tailleEcran.width * 0.75 : tailleEcran.width * 0.90,
                               child: ConstrainedBox(
                                 constraints: BoxConstraints(
-                                  maxHeight: (tailleEcran.height / 2),
+                                  maxHeight: (tailleEcran.height / 2) + 50,
                                 ),
                                 child: Stack(
                                   children: [
                                     Positioned.fill(
                                       child: SvgPicture.asset(
-                                        'assets/parcours_scenarises/calque_assets/introduction_enigme_bulle.svg',
+                                        Device.screenType == ScreenType.tablet
+                                            ? 'assets/parcours_scenarises/calque_assets/introduction_enigme_bulle_tablette.svg'
+                                            : 'assets/parcours_scenarises/calque_assets/introduction_enigme_bulle_tel.svg',
                                         fit: BoxFit.fill,
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.only(left: 32.0, top: 32.0, right: 64.0, bottom: 115.0),
+                                      padding: Device.screenType == ScreenType.tablet
+                                          ? const EdgeInsets.only(left: 32.0, top: 32.0, right: 64.0, bottom: 115.0)
+                                          : const EdgeInsets.only(left: 32.0, top: 32.0, right: 32.0, bottom: 90.0),
                                       child: SingleChildScrollView(
                                         physics: const BouncingScrollPhysics(),
                                         child: RichText(
@@ -161,9 +177,10 @@ class Calque extends StatelessWidget {
                                                     child: SizedBox(
                                                       width: tailleIcone,
                                                       height: tailleIcone,
-                                                      child: Icone(
-                                                        assetName: 'assets/icons/icon_search.png',
-                                                      ),
+                                                      child: Icon(
+                                                        Icons.search,
+                                                        color: AppCouleurs.principale
+                                                      )
                                                     ),
                                                   ),
                                                 )
@@ -187,7 +204,7 @@ class Calque extends StatelessWidget {
                   Positioned(
                     left: 20,
                     right: 20,
-                    bottom: 50,
+                    bottom: Device.screenType == ScreenType.tablet ? 50 : 22,
                     child: Stack(
                       alignment: Alignment.center,
                       children: <Widget>[
