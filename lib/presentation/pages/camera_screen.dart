@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:camerawesome/camerawesome_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
-import 'package:visite_musee/domain/models/photo_service.dart';
+import 'package:visite_musee/presentation/utils/photo_service.dart';
 
 import '../widgets/atomes/camera_bouton_rond.dart';
 import '../widgets/atomes/camera_declencheur.dart';
