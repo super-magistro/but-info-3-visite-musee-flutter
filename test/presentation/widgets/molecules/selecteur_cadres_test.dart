@@ -25,7 +25,6 @@ void main() {
       expect(find.byIcon(Icons.block), findsOneWidget);
     });
 
-    // LE NOUVEAU TEST AVEC LE BON TITRE
     testWidgets('Doit passer a limage suivante en cliquant sur la fleche du BAS', (WidgetTester tester) async {
       String? cadreSelectionne = 'rien';
 
