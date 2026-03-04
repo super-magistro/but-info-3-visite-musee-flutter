@@ -4,14 +4,15 @@ import 'dart:io';
 import 'package:camerawesome/camerawesome_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
-import 'package:visite_musee/presentation/utils/photo_service.dart';
-
+import 'package:visite_musee/domain/models/photo_service.dart';
+import 'package:visite_musee/domain/models/cadre_storage_service.dart';
 import '../widgets/atomes/camera_bouton_rond.dart';
 import '../widgets/atomes/camera_declencheur.dart';
 import '../widgets/molecules/bouton_retour.dart';
+import '../widgets/molecules/selecteur_cadres_vertical.dart';
 
 class CameraScreen extends StatefulWidget {
-  final String? frameAssetPath;
+  final String? frameAssetPath; // Le cadre fraîchement gagné
   final String nomParcours;
   final String nomMusee;
 
@@ -28,37 +29,70 @@ class CameraScreen extends StatefulWidget {
 
 class _CameraScreenState extends State<CameraScreen> {
   bool _isProcessing = false;
+  String? _cadreActuel;
+  List<String> _tousLesCadres = []; // Historique des cadres débloqués
+
+  @override
+  void initState() {
+    super.initState();
+    // Sélection par défaut si on vient de gagner un cadre
+    _cadreActuel = widget.frameAssetPath;
+
+    // Chargement autonome de l'historique
+    _chargerCadres();
+  }
+
+  Future<void> _chargerCadres() async {
+    final cadres = await CadreStorageService.getTousLesCadresDebloques();
+
+    // si on vient de gagner un cadre, on l'ajoute visuellement même si la DB est lente
+    if (widget.frameAssetPath != null && !cadres.contains(widget.frameAssetPath)) {
+      cadres.add(widget.frameAssetPath!);
+    }
+
+    if (mounted) {
+      setState(() {
+        _tousLesCadres = cadres;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    // La liste envoyée au sélecteur : null (pour l'option sans cadre) + l'historique
+    final List<String?> optionsCadres = [null, ..._tousLesCadres];
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Caméra
+          // --- FLUX CAMÉRA ---
           CameraAwesomeBuilder.custom(
             saveConfig: SaveConfig.photo(mirrorFrontCamera: true),
-            previewFit: CameraPreviewFit.contain, // Pas de zoom
+            previewFit: CameraPreviewFit.contain,
             sensorConfig: SensorConfig.single(
               sensor: Sensor.position(SensorPosition.back),
-              aspectRatio: CameraAspectRatios.ratio_4_3, // Format natif
+              aspectRatio: CameraAspectRatios.ratio_4_3,
               flashMode: FlashMode.none,
             ),
             builder: (cameraState, preview) {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (widget.frameAssetPath != null)
+                  // L'OVERLAY DU CADRE
+                  if (_cadreActuel != null)
                     IgnorePointer(
                       child: Image.asset(
-                        widget.frameAssetPath!,
+                        _cadreActuel!,
                         fit: BoxFit.contain,
-                        cacheWidth: 400,
+                        cacheWidth: 400, // Optimisation mémoire importante
                       ),
                     ),
+
                   SafeArea(
                     child: Column(
                       children: [
+                        // HEADER : Retour & Flash
                         Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 20, vertical: 10),
@@ -77,7 +111,7 @@ class _CameraScreenState extends State<CameraScreen> {
                                     icon: _getFlashIcon(currentMode),
                                     onTap: () {
                                       final next =
-                                          _getNextFlashMode(currentMode);
+                                      _getNextFlashMode(currentMode);
                                       try {
                                         cameraState.sensorConfig
                                             .setFlashMode(next);
@@ -91,32 +125,54 @@ class _CameraScreenState extends State<CameraScreen> {
                             ],
                           ),
                         ),
+
                         const Spacer(),
-                        // Bas
+
+                        // BARRE DU BAS : Sélecteur, Bouton Photo, Switch
                         Padding(
                           padding: const EdgeInsets.only(
-                              bottom: 30, left: 30, right: 30),
+                              bottom: 30, left: 20, right: 20),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const SizedBox(width: 48),
+                              // SÉLECTEUR VERTICAL
+                              if (_tousLesCadres.isNotEmpty)
+                                SelecteurCadresVertical(
+                                  frames: optionsCadres,
+                                  initialFrame: _cadreActuel,
+                                  onFrameSelected: (nouveauCadre) {
+                                    setState(() {
+                                      _cadreActuel = nouveauCadre;
+                                    });
+                                  },
+                                )
+                              else
+                                const SizedBox(width: 60), // Placeholder pour garder le bouton centré
+
+                              // DÉCLENCHEUR
                               CameraDeclencheur(
                                 isTakingPicture: _isProcessing,
                                 onPressed: () => _takePicture(cameraState),
                               ),
+
+                              // SWITCH CAMÉRA
                               Container(
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: Colors.black54,
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(Icons.cameraswitch_outlined,
-                                      color: Colors.white, size: 30),
-                                  onPressed: () {
-                                    cameraState.switchCameraSensor();
-                                    cameraState.sensorConfig
-                                        .setFlashMode(FlashMode.none);
-                                  },
+                                width: 60, // Pour faire une symétrie parfaite avec le sélecteur
+                                alignment: Alignment.centerRight,
+                                child: Container(
+                                  decoration: const BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: Colors.black54,
+                                  ),
+                                  child: IconButton(
+                                    icon: const Icon(Icons.cameraswitch_outlined,
+                                        color: Colors.white, size: 30),
+                                    onPressed: () {
+                                      cameraState.switchCameraSensor();
+                                      cameraState.sensorConfig
+                                          .setFlashMode(FlashMode.none);
+                                    },
+                                  ),
                                 ),
                               ),
                             ],
@@ -130,7 +186,7 @@ class _CameraScreenState extends State<CameraScreen> {
             },
           ),
 
-          // Loader
+          // LOADER GLOBAL
           if (_isProcessing)
             Container(
               color: Colors.black54,
@@ -141,6 +197,8 @@ class _CameraScreenState extends State<CameraScreen> {
       ),
     );
   }
+
+  // --- FONCTIONS UTILITAIRES ---
 
   IconData _getFlashIcon(FlashMode mode) {
     switch (mode) {
@@ -183,14 +241,14 @@ class _CameraScreenState extends State<CameraScreen> {
         onPhotoMode: (photoState) => photoState.takePhoto(),
       );
       final File rawImageFile =
-          File((captureRequest as SingleCaptureRequest).file!.path);
+      File((captureRequest as SingleCaptureRequest).file!.path);
 
-      // Traitement & Sauvegarde (Délégué au Service)
+      // Traitement & Sauvegarde avec le cadre ACTUEL
       final String savedPath = await PhotoService.processAndSave(
         originalFile: rawImageFile,
         nomParcours: widget.nomParcours,
         nomMusee: widget.nomMusee,
-        frameAssetPath: widget.frameAssetPath,
+        frameAssetPath: _cadreActuel,
       );
 
       // Galerie
@@ -198,7 +256,7 @@ class _CameraScreenState extends State<CameraScreen> {
           album: 'Visite Musée/${widget.nomParcours}');
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
           content: Text("Sauvegardé !"),
           backgroundColor: Colors.green,
         ));

@@ -15,6 +15,7 @@ import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcour
 import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
+import 'package:visite_musee/domain/models/cadre_storage_service.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
   const PageFinParcoursConversation({
@@ -75,7 +76,7 @@ class _PageFinParcoursConversationState
   @override
   Widget build(final BuildContext context) {
     final String imageZarafa =
-        aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png';
+    aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png';
 
     final String texteZarafa = aGagneLocal
         ? 'Bravo !\nEnquête résolue avec succès !'
@@ -141,7 +142,8 @@ class _PageFinParcoursConversationState
                               nomParcours: widget.parcours.titre,
                               parcoursSuggere: widget.parcoursSuggere,
                               context: context,
-                              onResultatEnigme: (resultat) {
+                              // On passe cette fonction en async
+                              onResultatEnigme: (resultat) async {
                                 setState(() {
                                   aGagneLocal = resultat;
                                   isAlerteActive = true;
@@ -149,6 +151,12 @@ class _PageFinParcoursConversationState
                                     afficherBulleRecompense = true;
                                   }
                                 });
+
+                                // Sauvegarde du cadre définitivement dans le téléphone
+                                if (aGagneLocal && widget.cadrePhotoRoute != null) {
+                                  await CadreStorageService.ajouterCadreDebloque(
+                                      widget.cadrePhotoRoute!);
+                                }
                               },
                             ),
                           ),
@@ -174,7 +182,7 @@ class _PageFinParcoursConversationState
                                 onTap: _ouvrirCamera,
                                 onClose: () {
                                   setState(
-                                      () => afficherBulleRecompense = false);
+                                          () => afficherBulleRecompense = false);
                                 },
                               ),
                             ),
