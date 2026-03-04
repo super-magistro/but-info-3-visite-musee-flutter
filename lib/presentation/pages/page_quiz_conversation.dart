@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/domain/models/musee.dart';
-import 'package:visite_musee/domain/models/quizz.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
 import 'package:visite_musee/presentation/cubit/indice/indice_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
@@ -13,14 +12,16 @@ import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_quitter_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/info_parcours_en_cours.dart';
+import 'package:visite_musee/presentation/widgets/organismes/popup_quiz.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/bouton_message/element_bouton_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_liste_indice_message.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_quiz_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../domain/models/dialogue.dart';
+import '../../domain/models/response.dart';
+import '../cubit/conversation/conversation_state.dart';
 import '../cubit/indice/indice_state.dart';
 import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
@@ -39,9 +40,7 @@ class PageQuizConversation extends StatefulWidget {
 class _PageQuizConversationState extends State<PageQuizConversation> {
   late ConversationCubit conversationCubit;
   bool _isLoading = true;
-  List<int> _indicesCliques = [];
-  int _errorCount = 0;
-  bool _quizResolving = false;
+
   bool _interactionBloquee = false;
 
   @override
@@ -62,7 +61,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
 
   bool _quizTermine = false;
 
-  /* ça va ptt regler mes problèmes */
   Future<void> _initialiserContenuQuiz() async {
     // 1. Sécurité indispensable pour éviter les doublons lors des reconstructions
     if (_isInitialized) return;
@@ -89,7 +87,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           if (mounted) {
             setState(() => _isLoading = false);
           }
-
           // --- PRÉPARATION DE LA LISTE (TOUT D'UN COUP) ---
           final List<ElementDeConversation> nouveauxElements = [];
 
@@ -99,7 +96,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
               ConversationElementTexteMessage(msg, temporisation: 500),
             );
           }
-
           // 5. On ajoute la question du quiz
           nouveauxElements.add(
             ConversationElementTexteMessage(
@@ -109,7 +105,15 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           );
 
           // 6. On ajoute le widget de quiz interactif
-          nouveauxElements.add(_buildQuizElement(scenario.quiz));
+          //nouveauxElements.add(_buildQuizElement(scenario.quiz));
+          nouveauxElements.add(ConversationElementBouton(
+            "Commencer le quiz",
+            Colors.pink,
+            Colors.white,
+            () {
+              conversationCubit.demanderOuvertureQuiz(scenario.quiz);
+            },
+          ));
 
           // --- ENVOI AU CUBIT ---
           // Cette méthode vide la conversation et lance la nouvelle séquence
@@ -123,91 +127,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     }
   }
 
-  ConversationElementQuiz _buildQuizElement(Quiz quiz) {
-    return ConversationElementQuiz(
-      quiz: quiz,
-      indicesErreurs: _indicesCliques,
-      onAction: (reponse, index) async { // Passé en async pour mieux gérer le flux
-        if (_quizResolving) return;
-        _quizResolving = true;
-
-        setState(() {
-          _interactionBloquee = true;
-        });
-
-        // 1. On retire le quiz pour laisser place à la réponse
-        conversationCubit.supprimerDernierMessage();
-
-        if (reponse.bonneReponse) {
-          // --- VICTOIRE ---
-          setState(() {
-            _indicesCliques.add(index);
-            _quizTermine = true; // Marquer le quiz comme fini
-          });
-
-          // 2. Afficher le message de succès immédiatement
-          conversationCubit.ajouterElement(
-            ConversationElementTexteMessage(
-              "Bravo ! La bonne réponse était effectivement : ${reponse.titre}",
-              temporisation: 0,
-            ),
-          );
-
-          // 3. Déclencher la victoire de l'indice dans le BLoC
-          // Le BlocListener dans build s'occupera d'ajouter le widget de l'indice
-          context.read<IndiceCubit>().IndiceVictory();
-
-          // 4. Attendre un peu avant d'afficher le bouton final
-          // On augmente un peu le délai pour laisser l'utilisateur voir l'indice
-          await Future.delayed(const Duration(seconds: 4));
-
-          if (mounted) {
-            conversationCubit.ajouterElement(
-              ConversationElementBouton(
-                  "Appuie pour continuer",
-                  Colors.pink,
-                  Colors.white,
-                      () => _allerALaSuite()
-              ),
-            );
-          }
-        } else {
-          // --- ERREUR ---
-          setState(() {
-            _errorCount++;
-            _indicesCliques.add(index);
-          });
-
-          if (_errorCount >= 2) {
-            conversationCubit.ajouterElement(
-              ConversationElementTexteMessage(
-                "Dommage ! La réponse était : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
-              ),
-            );
-
-            await Future.delayed(const Duration(seconds: 3));
-            _afficherBoutonContinuer();
-          } else {
-            conversationCubit.ajouterElement(
-              const ConversationElementTexteMessage(
-                "Ce n'est pas ça... Il te reste une chance !",
-                temporisation: 500,
-              ),
-            );
-
-            // On ré-affiche le quiz avec les nouveaux boutons grisés
-            conversationCubit.ajouterElement(_buildQuizElement(quiz));
-
-            setState(() {
-              _quizResolving = false;
-              _interactionBloquee = false;
-            });
-          }
-        }
-      },
-    );
-  }
-
   void _allerALaSuite() {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
@@ -215,7 +134,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     Navigator.pushNamedAndRemoveUntil(
       context,
       '/page_oeuvre_conversation',
-          (route) => false,
+      (route) => false,
     );
   }
 
@@ -223,11 +142,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     if (mounted) {
       conversationCubit.ajouterElement(
         ConversationElementBouton(
-            "Appuie pour continuer",
-            Colors.pink,
-            Colors.white,
-            _allerALaSuite
-        ),
+            "Appuie pour continuer", Colors.pink, Colors.white, _allerALaSuite),
       );
     }
   }
@@ -250,11 +165,10 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           return const SizedBox.shrink();
 
         return Scaffold(
-          // ✅ On utilise la couleur de fond de ton thème (sombre)
-          backgroundColor: AppCouleurs.noir,
-          body: SafeArea(
-            child: Column(
-              children: [
+            // ✅ On utilise la couleur de fond de ton thème (sombre)
+            backgroundColor: AppCouleurs.noir,
+            body: SafeArea(
+              child: Column(children: [
                 // 1. HEADER (L'en-tête arrondi avec le titre et le bouton quitter)
                 Padding(
                   padding: EdgeInsets.all(AppEspacements.normal),
@@ -287,30 +201,70 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                       ? const Center(
                           child: CircularProgressIndicator(
                               color: AppCouleurs.noir))
-                      : BlocListener<IndiceCubit, IndiceState>(
-                          listener: (context, state) {
-                            debugPrint(
-                                '🟣 BlocListener triggered: ${state.lastEvent}');
+                      : BlocProvider.value(
+                          value: conversationCubit,
+                          child: MultiBlocListener(
+                            listeners: [
+                              BlocListener<IndiceCubit, IndiceState>(
+                                  listener: (context, state) {
+                                debugPrint(
+                                    '🟣 BlocListener triggered: ${state.lastEvent}');
 
-                            if (state.lastEvent == IndiceEvent.victoire) {
-                              conversationCubit.ajouterElement(
-                                  ConversationElementListeIndicesMessage(
-                                indices: state.listeIndices,
-                              ));
-                            }
-                          },
-                          child: Conversation(
-                            conversationCubit: conversationCubit,
-                            scrollable:
-                                true, // Pour pouvoir scroller si le quiz est long
-                            interactionEnabled: !_interactionBloquee,
+                                if (state.lastEvent == IndiceEvent.victoire) {
+                                  conversationCubit.ajouterElement(
+                                      ConversationElementListeIndicesMessage(
+                                    indices: state.listeIndices,
+                                  ));
+                                }
+                              }),
+                              BlocListener<ConversationCubit,
+                                      ConversationState>(
+                                  listenWhen: (previous, current) =>
+                                      previous.quizAouvrir !=
+                                      current.quizAouvrir,
+                                  listener: (context, state) async {
+                                    if (state.quizAouvrir != null) {
+                                      final quiz = state.quizAouvrir!;
+
+                                      final reponse = await showDialog<Reponse>(
+                                        context: context,
+                                        barrierDismissible: false,
+                                        builder: (_) => PopupQuiz(
+                                          titre: "Quiz du parcours",
+                                          question: quiz.question,
+                                          reponses: quiz.reponses,
+                                        ),
+                                      );
+
+                                      if (reponse != null) {
+                                        final cubit =
+                                            context.read<ConversationCubit>();
+
+                                        cubit.quizTraite(
+                                          quiz: quiz,
+                                          reponse: reponse,
+                                        );
+
+                                        // ✅ Supprime le bouton "Commencer le quiz"
+                                        cubit.supprimerDernierMessage();
+
+                                        // ✅ Ajoute bouton continuer
+                                        _afficherBoutonContinuer();
+                                      }
+                                    }
+                                  })
+                            ],
+                            child: Conversation(
+                              conversationCubit: conversationCubit,
+                              scrollable:
+                                  true, // Pour pouvoir scroller si le quiz est long
+                              interactionEnabled: !_interactionBloquee,
+                            ),
                           ),
                         ),
-                )
-              ],
-            ),
-          ),
-        );
+                ),
+              ]),
+            ));
       },
     );
   }
