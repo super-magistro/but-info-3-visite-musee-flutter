@@ -92,7 +92,7 @@ class CarteParcoursDetaillee extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: AppEspacements.petit),
             child: infoParcoursScenarise(
               note: 3,
-              nbAvis: 67767,
+              nbNotation: 67767,
             ),
           ),
         ),

@@ -10,11 +10,11 @@ import 'package:visite_musee/presentation/widgets/molecules/note_carte_parcours.
 class infoParcoursScenarise extends StatelessWidget {
   const infoParcoursScenarise({
     required this.note,
-    required this.nbAvis,
+    required this.nbNotation,
   });
 
   final int note;
-  final int nbAvis;
+  final int nbNotation;
 
   @override
   Widget build(final BuildContext context) => Column(
@@ -27,7 +27,7 @@ class infoParcoursScenarise extends StatelessWidget {
         ),
         child: noteCarteParcours(
           note: note,
-          nbAvis: nbAvis,
+          nbNotation: nbNotation,
         ),
       ),
     ],

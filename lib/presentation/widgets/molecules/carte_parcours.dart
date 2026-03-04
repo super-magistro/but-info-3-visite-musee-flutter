@@ -61,7 +61,7 @@ class CarteParcours extends StatelessWidget {
                           Expanded(
                             child: infoParcoursScenarise(
                               note: 3,
-                              nbAvis: 67767,
+                              nbNotation: 67767,
                             ),
                           ),
                           SizedBox(width: AppEspacements.petit),

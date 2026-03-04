@@ -9,11 +9,11 @@ import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 class noteCarteParcours extends StatelessWidget {
   const noteCarteParcours({
     required this.note,
-    required this.nbAvis,
+    required this.nbNotation,
   });
 
   final int note;
-  final int nbAvis;
+  final int nbNotation;
 
   String get etoiles {
     int noteAjustee = note.clamp(0, 5);
@@ -30,7 +30,7 @@ class noteCarteParcours extends StatelessWidget {
       bottom: AppEspacements.tresPetit,
     ),
     child: Text(
-      "$etoiles ($nbAvis)",
+      "$etoiles ($nbNotation)",
       style: AppPolices.corpsDeTexte,
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
