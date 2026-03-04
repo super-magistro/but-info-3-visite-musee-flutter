@@ -38,18 +38,17 @@ class PhotoService {
       try {
         final Uint8List originalBytes = await File(originalFilePath).readAsBytes();
 
-        // 🔥 OPTIMISATION 1 : On force le décodage JPG/PNG direct (plus rapide que decodeImage)
+        // On force le décodage JPG/PNG direct (plus rapide que decodeImage)
         img.Image? originalPhoto = img.decodeJpg(originalBytes);
         if (originalPhoto == null) return false;
 
-        // 🔥 OPTIMISATION 2 : Orientation AVANT le redimensionnement
+        // Orientation AVANT le redimensionnement
         originalPhoto = img.bakeOrientation(originalPhoto);
 
-        // 🔥 OPTIMISATION 3 (LA PLUS IMPORTANTE) : Downscaling !
         // On limite la plus grande dimension à 1200px.
         // L'image finale fera par exemple 1200x900 au lieu de 4000x3000.
         // Temps de calcul divisé par 10.
-        const int maxDimension = 1200;
+        const int maxDimension = 1920;
         if (originalPhoto.width > maxDimension || originalPhoto.height > maxDimension) {
           if (originalPhoto.width > originalPhoto.height) {
             originalPhoto = img.copyResize(originalPhoto, width: maxDimension);
@@ -62,17 +61,14 @@ class PhotoService {
         img.Image? frameImage = img.decodePng(frameBytes);
         if (frameImage == null) return false;
 
-        // Redimensionner le cadre pour qu'il s'adapte à la NOUVELLE petite taille de la photo
         img.Image resizedFrame = img.copyResize(
           frameImage,
           width: originalPhoto.width,
           height: originalPhoto.height,
         );
 
-        // Fusion super rapide (beaucoup moins de pixels à superposer)
         img.compositeImage(originalPhoto, resizedFrame);
 
-        // 🔥 OPTIMISATION 4 : Encodage JPG qualité 80 (parfait pour mobile, hyper léger)
         final File finalFile = File(finalPath);
         await finalFile.writeAsBytes(img.encodeJpg(originalPhoto, quality: 80));
 

@@ -4,19 +4,15 @@ import 'dart:io';
 import 'package:camerawesome/camerawesome_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:gal/gal.dart';
-
-// Tes imports métiers
 import 'package:visite_musee/domain/models/photo_service.dart';
-import 'package:visite_musee/domain/models/cadre_storage_service.dart'; // N'oublie pas d'importer ton nouveau service SharedPreferences
-
-// Tes imports UI
+import 'package:visite_musee/domain/models/cadre_storage_service.dart';
 import '../widgets/atomes/camera_bouton_rond.dart';
 import '../widgets/atomes/camera_declencheur.dart';
 import '../widgets/molecules/bouton_retour.dart';
-import '../widgets/molecules/selecteur_cadres_vertical.dart'; // Le nouveau sélecteur
+import '../widgets/molecules/selecteur_cadres_vertical.dart';
 
 class CameraScreen extends StatefulWidget {
-  final String? frameAssetPath; // Le cadre fraîchement gagné (s'il y en a un)
+  final String? frameAssetPath; // Le cadre fraîchement gagné
   final String nomParcours;
   final String nomMusee;
 
@@ -39,7 +35,7 @@ class _CameraScreenState extends State<CameraScreen> {
   @override
   void initState() {
     super.initState();
-    // RÈGLE DE GESTION : Sélection par défaut si on vient de gagner un cadre
+    // Sélection par défaut si on vient de gagner un cadre
     _cadreActuel = widget.frameAssetPath;
 
     // Chargement autonome de l'historique
@@ -49,7 +45,7 @@ class _CameraScreenState extends State<CameraScreen> {
   Future<void> _chargerCadres() async {
     final cadres = await CadreStorageService.getTousLesCadresDebloques();
 
-    // Sécurité : si on vient de gagner un cadre, on l'ajoute visuellement même si la DB est lente
+    // si on vient de gagner un cadre, on l'ajoute visuellement même si la DB est lente
     if (widget.frameAssetPath != null && !cadres.contains(widget.frameAssetPath)) {
       cadres.add(widget.frameAssetPath!);
     }
@@ -83,7 +79,7 @@ class _CameraScreenState extends State<CameraScreen> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  // L'OVERLAY DU CADRE (Protégé contre les crashs car on vérifie != null)
+                  // L'OVERLAY DU CADRE
                   if (_cadreActuel != null)
                     IgnorePointer(
                       child: Image.asset(
@@ -139,7 +135,7 @@ class _CameraScreenState extends State<CameraScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              // 1. GAUCHE : SÉLECTEUR VERTICAL
+                              // SÉLECTEUR VERTICAL
                               if (_tousLesCadres.isNotEmpty)
                                 SelecteurCadresVertical(
                                   frames: optionsCadres,
@@ -153,13 +149,13 @@ class _CameraScreenState extends State<CameraScreen> {
                               else
                                 const SizedBox(width: 60), // Placeholder pour garder le bouton centré
 
-                              // 2. CENTRE : DÉCLENCHEUR
+                              // DÉCLENCHEUR
                               CameraDeclencheur(
                                 isTakingPicture: _isProcessing,
                                 onPressed: () => _takePicture(cameraState),
                               ),
 
-                              // 3. DROITE : SWITCH CAMÉRA
+                              // SWITCH CAMÉRA
                               Container(
                                 width: 60, // Pour faire une symétrie parfaite avec le sélecteur
                                 alignment: Alignment.centerRight,
@@ -190,7 +186,7 @@ class _CameraScreenState extends State<CameraScreen> {
             },
           ),
 
-          // --- LOADER GLOBAL ---
+          // LOADER GLOBAL
           if (_isProcessing)
             Container(
               color: Colors.black54,
@@ -252,7 +248,7 @@ class _CameraScreenState extends State<CameraScreen> {
         originalFile: rawImageFile,
         nomParcours: widget.nomParcours,
         nomMusee: widget.nomMusee,
-        frameAssetPath: _cadreActuel, // <-- Magic happens here
+        frameAssetPath: _cadreActuel,
       );
 
       // Galerie

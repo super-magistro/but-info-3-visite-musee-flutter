@@ -36,7 +36,7 @@ class _SelecteurCadresVerticalState extends State<SelecteurCadresVertical> {
     super.dispose();
   }
 
-  // Fonction utilitaire pour scroller via les flèches (optionnel mais cool si l'utilisateur clique dessus)
+  // Fonction utilitaire pour scroller via les flèches (optionnel: si l'utilisateur clique dessus)
   void _animateToPage(int page) {
     if (page >= 0 && page < widget.frames.length) {
       _controller.animateToPage(

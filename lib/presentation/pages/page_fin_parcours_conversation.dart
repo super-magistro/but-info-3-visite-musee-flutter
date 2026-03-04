@@ -15,8 +15,6 @@ import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcour
 import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
-
-// ⚠️ AJOUTE LE BON CHEMIN D'IMPORT VERS TON SERVICE ICI :
 import 'package:visite_musee/domain/models/cadre_storage_service.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
@@ -144,7 +142,7 @@ class _PageFinParcoursConversationState
                               nomParcours: widget.parcours.titre,
                               parcoursSuggere: widget.parcoursSuggere,
                               context: context,
-                              // NOUVEAU : On passe cette fonction en async
+                              // On passe cette fonction en async
                               onResultatEnigme: (resultat) async {
                                 setState(() {
                                   aGagneLocal = resultat;
@@ -154,7 +152,7 @@ class _PageFinParcoursConversationState
                                   }
                                 });
 
-                                // NOUVEAU : Sauvegarde du cadre définitivement dans le téléphone
+                                // Sauvegarde du cadre définitivement dans le téléphone
                                 if (aGagneLocal && widget.cadrePhotoRoute != null) {
                                   await CadreStorageService.ajouterCadreDebloque(
                                       widget.cadrePhotoRoute!);
