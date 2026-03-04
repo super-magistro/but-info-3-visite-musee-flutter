@@ -107,6 +107,7 @@ class SectionParcoursPageAccueilTelephone extends StatelessWidget {
                     imageFond: p.imageParcours,
                     nomParcours: p.titre,
                     nbOeuvre: p.listeOeuvres.length,
+                    isParcoursScenarise: isScenarise,
                   );
                 },
               ),

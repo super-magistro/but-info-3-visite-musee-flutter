@@ -6,6 +6,7 @@ import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/image_stockage.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/molecules/indicateur_nombre_oeuvre.dart';
+import 'package:visite_musee/presentation/widgets/organismes/info_parcours_scenarise.dart';
 
 class CarteParcours extends StatelessWidget {
   const CarteParcours({
@@ -13,6 +14,7 @@ class CarteParcours extends StatelessWidget {
     required this.nomParcours,
     required this.imageFond,
     required this.nbOeuvre,
+    required this.isParcoursScenarise,
     super.key,
   });
 
@@ -20,6 +22,7 @@ class CarteParcours extends StatelessWidget {
   final String nomParcours;
   final String imageFond;
   final int nbOeuvre;
+  final bool isParcoursScenarise;
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
@@ -49,14 +52,25 @@ class CarteParcours extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Flexible(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: <Widget>[
-                        IndicateurNombreOeuvre(
-                          nbOeuvre: nbOeuvre,
-                          afficherTexteOeuvres: false,
-                        ),
-                      ],
+                    child: SizedBox( // Remplacement de Container(width: 50.w)
+                      width: double.infinity, // Prend toute la largeur de la carte
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          if (isParcoursScenarise)
+                          Expanded(
+                            child: infoParcoursScenarise(
+                              note: 3,
+                              nbAvis: 67767,
+                            ),
+                          ),
+                          SizedBox(width: AppEspacements.petit),
+                          IndicateurNombreOeuvre(
+                            nbOeuvre: nbOeuvre,
+                            afficherTexteOeuvres: false,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   Texte(
