@@ -145,7 +145,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   }
 
   void passerALetapeSuivante() {
-    print("navigation - étape: $etape, alert active: $isAlerteActive");
     setState(() {
       if (etape == 1) {
         etape = 2;
@@ -161,7 +160,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     String texte = widget.infos?.descriptionCourte ?? "";
 
     if (etape == 2) {
-      image = "zarafa_outro_win.png";
+      image = "zarafa_introduction_enigme.png";
       texte = "Voici le deuxième calque.";
     }
 
@@ -170,6 +169,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
         nomImage: image,
         texteAlerte: texte,
         onTap: passerALetapeSuivante,
+        estCalqueIntroduction: etape == 2,
         body: BarreDuBasParcours(
           nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
           scanKey: scanKey,

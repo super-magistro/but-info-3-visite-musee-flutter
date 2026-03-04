@@ -52,8 +52,6 @@ class _LancementParcoursConversationState
   void initState() {
     super.initState();
 
-    print("infos: ${widget.infos?.titre}");
-
     conversation = ConversationCubit(
       theme: ConversationTheme.SOMBRE,
       elementsAAfficher: <ElementDeConversation>[
@@ -75,7 +73,6 @@ class _LancementParcoursConversationState
         ConversationElementBouton(
             "Oui, c'est parti !", AppCouleurs.principale, AppCouleurs.blanc,
             () async {
-            print("navigation - lancement du parcours, parcours scénarisé ? ${widget.isParcoursScenarise}");
           await Navigator.pushNamedAndRemoveUntil(
             context,
             '/page_oeuvre_conversation',
