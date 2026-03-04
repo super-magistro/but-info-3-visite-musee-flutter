@@ -94,7 +94,7 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                       child:
                       LancementParcoursConversation(
                         infos: widget.infos,
-                        description: widget.infos.descriptionLongue,
+                        description: (widget.isParcoursScenarise) ? widget.infos.descriptionCourte : widget.infos.descriptionLongue,
                         oeuvres: parcoursState.parcours.listeOeuvres,
                         isParcoursScenarise: widget.isParcoursScenarise,
                         setAlerteActive: () {

@@ -161,13 +161,14 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
     if (etape == 2) {
       image = "zarafa_introduction_enigme.png";
-      texte = "Voici le deuxième calque.";
+      texte = "Nouvelle énigme !";
     }
 
     return Calque(
         alerteActive: isAlerteActive,
         nomImage: image,
         texteAlerte: texte,
+        texteMission: etape == 2 ? widget.infos?.descriptionLongue : null,
         onTap: passerALetapeSuivante,
         estCalqueIntroduction: etape == 2,
         body: BarreDuBasParcours(
