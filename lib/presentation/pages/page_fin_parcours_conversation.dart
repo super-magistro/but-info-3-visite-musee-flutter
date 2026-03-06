@@ -40,6 +40,7 @@ class _PageFinParcoursConversationState
   bool isAlerteActive = false;
   late bool aGagneLocal;
   bool afficherBulleRecompense = false;
+  double _note = 0;
 
   @override
   void initState() {
@@ -157,6 +158,12 @@ class _PageFinParcoursConversationState
                             left: 20,
                             right: 20,
                             child: BarreActionsFinParcours(
+                              note: _note,
+                              onNoteChanged: (nouvelleNote) {
+                                setState(() {
+                                  _note = nouvelleNote;
+                                });
+                              },
                               onHomePressed: () {
                                 Navigator.pushNamedAndRemoveUntil(
                                     context, '/page_accueil', (route) => false);

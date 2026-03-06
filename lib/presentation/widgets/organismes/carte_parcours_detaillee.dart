@@ -45,7 +45,7 @@ class CarteParcoursDetaillee extends StatelessWidget {
             image: ImageStockage(infos.imagePath),
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(
-              Colors.black.withOpacity(0.6),
+              Colors.black.withValues(alpha: 0.6),
               BlendMode.darken,
             ),
           ),
@@ -91,7 +91,7 @@ class CarteParcoursDetaillee extends StatelessWidget {
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: AppEspacements.petit),
             child: infoParcoursScenarise(
-              note: 3,
+              note: 3.5,
               nbNotation: 67767,
             ),
           ),

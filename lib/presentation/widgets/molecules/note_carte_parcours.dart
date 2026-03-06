@@ -1,39 +1,54 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
-import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
 class noteCarteParcours extends StatelessWidget {
   const noteCarteParcours({
     required this.note,
     required this.nbNotation,
+    super.key,
   });
 
-  final int note;
+  final double note;
   final int nbNotation;
 
-  String get etoiles {
-    int noteAjustee = note.clamp(0, 5);
-
-    String pleines = '★' * noteAjustee;
-    String vides = '☆' * (5 - noteAjustee);
-
-    return '$pleines$vides';
-  }
-
   @override
-  Widget build(final BuildContext context) => Padding(
-    padding: EdgeInsets.only(
-      bottom: AppEspacements.tresPetit,
-    ),
-    child: Text(
-      "$etoiles ($nbNotation)",
-      style: AppPolices.corpsDeTexte,
-      maxLines: 2,
-      overflow: TextOverflow.ellipsis,
-    ),
-  );
+  Widget build(final BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: AppEspacements.tresPetit,
+      ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(5, (index) {
+              double valeurEtoile = index + 1.0;
+              IconData icon;
+              if (note >= valeurEtoile) {
+                icon = Icons.star;
+              } else if (note >= valeurEtoile - 0.5) {
+                icon = Icons.star_half;
+              } else {
+                icon = Icons.star_border;
+              }
+              return Icon(
+                icon,
+                color: Colors.white,
+                size: 16,
+              );
+            }),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            "($nbNotation)",
+            style: AppPolices.corpsDeTexte,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
 }

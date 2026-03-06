@@ -34,7 +34,7 @@ class CarteParcours extends StatelessWidget {
               image: ImageStockage(imageFond),
               fit: BoxFit.cover,
               colorFilter: ColorFilter.mode(
-                Colors.black.withOpacity(0.6),
+                Colors.black.withValues(alpha: 0.6),
                 BlendMode.darken,
               ),
             ),
@@ -60,7 +60,7 @@ class CarteParcours extends StatelessWidget {
                           if (isParcoursScenarise)
                           Expanded(
                             child: infoParcoursScenarise(
-                              note: 3,
+                              note: 2,
                               nbNotation: 67767,
                             ),
                           ),

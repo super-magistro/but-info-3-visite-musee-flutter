@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
-import 'package:visite_musee/presentation/styles/polices.dart';
-import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/molecules/note_carte_parcours.dart';
 
 class infoParcoursScenarise extends StatelessWidget {
@@ -13,7 +11,7 @@ class infoParcoursScenarise extends StatelessWidget {
     required this.nbNotation,
   });
 
-  final int note;
+  final double note;
   final int nbNotation;
 
   @override
