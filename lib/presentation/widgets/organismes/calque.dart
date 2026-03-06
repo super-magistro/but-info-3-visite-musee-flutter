@@ -63,26 +63,40 @@ class Calque extends StatelessWidget {
                 // --- 1. IMAGE DE LA GIRAFE (Tiers inférieur) ---
                 Positioned(
                   left: (estCalqueIntroduction && Device.screenType == ScreenType.tablet) ? null : 0,
+
                   right: Device.screenType == ScreenType.tablet ? 10 : 0,
+
                   bottom: -50 + 4 * currentAnimationValue,
-                  width: (estCalqueIntroduction && Device.screenType == ScreenType.tablet) ? tailleEcran.width / 2.5 : null,
+
+                  // La largeur contrainte n'est appliquée QUE sur tablette en phase d'introduction.
+                  width: (estCalqueIntroduction && Device.screenType == ScreenType.tablet)
+                      ? tailleEcran.width / 2.5
+                      : null,
+
                   height: estCalqueIntroduction ? tailleEcran.height / 2 : null,
+
                   child: Align(
-                    alignment: Device.screenType == ScreenType.tablet ? Alignment.bottomRight : Alignment.bottomCenter,
+                    alignment: (estCalqueIntroduction && Device.screenType == ScreenType.tablet)
+                        ? Alignment.bottomRight
+                        : Alignment.bottomCenter,
+
                     child: SizedBox(
-                      width: Device.screenType == ScreenType.tablet
+                      width: (estCalqueIntroduction && Device.screenType == ScreenType.tablet)
                           ? null
                           : (estCalqueIntroduction
                           ? (tailleEcran.width / 3) + 50
                           : tailleEcran.width),
+
                       child: estCalqueIntroduction
                           ? FittedBox(
                         fit: BoxFit.contain,
-                        alignment: Device.screenType == ScreenType.tablet ? Alignment.bottomRight : Alignment.bottomCenter,
+                        alignment: Device.screenType == ScreenType.tablet
+                            ? Alignment.bottomRight
+                            : Alignment.bottomCenter,
                         child: ClipRect(
                           child: Align(
                             alignment: Alignment.topCenter,
-                            heightFactor: 0.7,
+                            heightFactor: 0.7, // Garde le rognage que tu avais
                             child: Image.asset(
                               'assets/parcours_scenarises/calque_assets/$nomImage',
                             ),
@@ -90,9 +104,9 @@ class Calque extends StatelessWidget {
                         ),
                       )
                           : Image(
-                        alignment: Device.screenType == ScreenType.tablet ? Alignment.bottomRight : Alignment.bottomCenter,
+                        alignment: Alignment.bottomCenter,
                         image: AssetImage('assets/parcours_scenarises/calque_assets/$nomImage'),
-                        fit: Device.screenType == ScreenType.tablet ? BoxFit.contain : BoxFit.fitWidth,
+                        fit: BoxFit.fitWidth,
                       ),
                     ),
                   ),
@@ -107,7 +121,6 @@ class Calque extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // --- Titre du calque ---
                         Stack(
                           alignment: Alignment.center,
                           children: <Widget>[
