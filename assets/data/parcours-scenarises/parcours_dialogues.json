@@ -104,8 +104,9 @@
   "dialogues_par_oeuvre": {
     "1515": {
       "messages_introduction": [
-        "Bienvenue au 3ème étage ! Commençons par situer ce magnifique archipel.",
-        "Le Vanuatu est composé de 83 îles dans l'Océan Pacifique."
+        "Bienvenue au 3ème étage ! Nous avons ici une première opportunité d'en savoir plus sur celui qui a kidnappé Wilson!",
+        " Pour cela j'espère que tu as bien suivi les explications précédentes sur l'archiper du Vanuatu.",
+        "Dès que tu te sens prêt clique sur le bouton pour commencer le quiz!"
       ],
       "quiz": {
         "id": "q_1515",

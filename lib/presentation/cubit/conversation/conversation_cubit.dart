@@ -196,7 +196,7 @@ class ConversationCubit extends Cubit<ConversationState> {
     emit(state.copierAvec(quizAouvrir: quiz));
   }
 
-  void quizTraite({
+  void VerifReponsequiz({
     required Quiz quiz,
     required Reponse reponse,
   }) {

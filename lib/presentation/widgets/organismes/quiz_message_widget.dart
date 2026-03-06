@@ -3,11 +3,11 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/response.dart'; // Import de votre classe Reponse
 import 'package:visite_musee/presentation/widgets/atomes/titre.dart';
 // Importez vos composants Case et Grille créés précédemment
-import 'package:visite_musee/presentation/widgets/molecules/QuizGrille.dart';
+import 'package:visite_musee/presentation/widgets/molecules/quiz_grille.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
-import '../atomes/QuestionQuiz.dart';
+import '../atomes/question_quiz.dart';
 
 class QuizMessageWidget extends ElementDeConversationWidget {
   final List<Reponse> reponses;

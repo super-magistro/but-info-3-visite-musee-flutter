@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 
+import '../../../utils/text_formatter.dart';
+import '../../styles/couleurs.dart';
+
 class QuizCase extends StatelessWidget {
   final String titre;
   final Color couleur;
@@ -25,7 +28,7 @@ class QuizCase extends StatelessWidget {
         opacity: estActive ? 1.0 : 0.4, // ✅ Grise visuellement
         child: Container(
           margin: EdgeInsets.symmetric(vertical: 1.h),
-          padding: EdgeInsets.symmetric(vertical: 2.h),
+          padding: EdgeInsets.symmetric(vertical: 0.h),
           width: double.infinity,
           decoration: BoxDecoration(
             color: couleur,
@@ -46,13 +49,9 @@ class QuizCase extends StatelessWidget {
                 spacing: 8.0,
                 children: [
                   icone,
-                  Text(
+                  TextFormatter.formatterTexte(
                     titre,
-                    style: TextStyle(
-                      color: estActive ? Colors.white : Colors.white54,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18.sp,
-                    ),
+                    estActive ? AppCouleurs.blanc : Colors.white54,
                   ),
                   if (!estActive) Icon(Icons.cancel, color: Colors.white54),
                 ]),

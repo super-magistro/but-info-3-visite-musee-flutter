@@ -32,9 +32,12 @@ class QuestionQuiz extends StatelessWidget {
           ),
         ],
       ),
-      child: TextFormatter.formatterTexte(
-        question,
-        AppCouleurs.blanc,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: TextFormatter.formatterTexte(
+          question,
+          AppCouleurs.blanc,
+        ),
       ),
     );
   }

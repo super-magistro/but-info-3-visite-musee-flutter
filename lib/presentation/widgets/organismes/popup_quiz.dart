@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../../domain/models/response.dart';
 import '../../styles/couleurs.dart';
-import '../atomes/QuestionQuiz.dart';
+import '../atomes/question_quiz.dart';
 import '../atomes/titre.dart';
-import '../molecules/QuizGrille.dart';
+import '../molecules/quiz_grille.dart';
 
 class PopupQuiz extends StatelessWidget {
   final String titre;
@@ -64,8 +64,9 @@ class PopupQuiz extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          children: const [
-                            Icon(Icons.auto_awesome, color: Colors.pink),
+                          children: [
+                            Icon(Icons.auto_awesome,
+                                color: AppCouleurs.principale),
                             SizedBox(width: 8),
                           ],
                         ),
@@ -87,7 +88,7 @@ class PopupQuiz extends StatelessWidget {
                     question: question,
                   ),
 
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 8),
 
                   /// 🎯 Grille réponses
                   QuizGrille(

@@ -20,7 +20,6 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../domain/models/dialogue.dart';
-import '../../domain/models/response.dart';
 import '../cubit/conversation/conversation_state.dart';
 import '../cubit/indice/indice_state.dart';
 import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
@@ -59,8 +58,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
 
   bool _isInitialized = false; // 👈 Ajoute ceci en haut de ton State
 
-  bool _quizTermine = false;
-
   Future<void> _initialiserContenuQuiz() async {
     // 1. Sécurité indispensable pour éviter les doublons lors des reconstructions
     if (_isInitialized) return;
@@ -97,18 +94,17 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             );
           }
           // 5. On ajoute la question du quiz
-          nouveauxElements.add(
+          /*nouveauxElements.add(
             ConversationElementTexteMessage(
               scenario.quiz.question,
               temporisation: 500,
             ),
-          );
+          );*/
 
           // 6. On ajoute le widget de quiz interactif
-          //nouveauxElements.add(_buildQuizElement(scenario.quiz));
           nouveauxElements.add(ConversationElementBouton(
             "Commencer le quiz",
-            Colors.pink,
+            AppCouleurs.principale,
             Colors.white,
             () {
               conversationCubit.demanderOuvertureQuiz(scenario.quiz);
@@ -119,14 +115,15 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           // Cette méthode vide la conversation et lance la nouvelle séquence
           conversationCubit.ajouterElements(nouveauxElements);
         } else {
-          _terminerLeQuiz();
+          _allerALaSuite();
         }
       }
     } catch (e) {
-      if (mounted) _terminerLeQuiz();
+      if (mounted) _allerALaSuite();
     }
   }
 
+  // ça c'est la fonction mdr
   void _allerALaSuite() {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
@@ -138,22 +135,16 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     );
   }
 
+  //ça c pour mettre le bouton
   void _afficherBoutonContinuer() {
     if (mounted) {
-      conversationCubit.ajouterElement(
-        ConversationElementBouton(
-            "Appuie pour continuer", Colors.pink, Colors.white, _allerALaSuite),
-      );
-    }
-  }
-
-  void _terminerLeQuiz() {
-    // Logique pour passer à la suite du parcours via le ParcoursCubit
-    final state = context.read<ParcoursCubit>().state;
-    if (state is ParcoursEnCoursState) {
-      // Vous appelez ici votre navigation vers l'étape suivante
-      Navigator.pushNamedAndRemoveUntil(
-          context, '/page_oeuvre_conversation', (route) => false);
+      conversationCubit.ajouterElements([
+        ConversationElementTexteMessage("Tu as fini le quiz de cette étape!"),
+        ConversationElementTexteMessage(
+            "Tu peux maintenant continuer l'enquête et passer à l'oeuvre suivante."),
+        ConversationElementBouton("Appuie pour continuer",
+            AppCouleurs.principale, Colors.white, _allerALaSuite),
+      ]);
     }
   }
 
@@ -226,7 +217,8 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                                     if (state.quizAouvrir != null) {
                                       final quiz = state.quizAouvrir!;
 
-                                      final reponse = await showDialog<Reponse>(
+                                      final bool? QuizReussi =
+                                          await showDialog<bool>(
                                         context: context,
                                         barrierDismissible: false,
                                         builder: (_) => PopupQuiz(
@@ -236,19 +228,14 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                                         ),
                                       );
 
-                                      if (reponse != null) {
+                                      if (QuizReussi != null) {
                                         final cubit =
                                             context.read<ConversationCubit>();
 
-                                        cubit.quizTraite(
-                                          quiz: quiz,
-                                          reponse: reponse,
-                                        );
-
                                         // ✅ Supprime le bouton "Commencer le quiz"
-                                        cubit.supprimerDernierMessage();
+                                        cubit.nettoyerConversation();
 
-                                        // ✅ Ajoute bouton continuer
+                                        // tu fous ça dans le scaffold
                                         _afficherBoutonContinuer();
                                       }
                                     }
