@@ -7,8 +7,6 @@ import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
-import '../atomes/icone.dart';
-
 class Calque extends StatelessWidget {
   final bool alerteActive;
   final Widget body;
