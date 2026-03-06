@@ -21,6 +21,7 @@ import 'package:visite_musee/presentation/pages/page_oeuvre_conversation.dart';
 import 'package:visite_musee/presentation/pages/page_plan.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
+import 'package:visite_musee/presentation/pages/page_quiz_final.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
 
 import '../domain/models/musee.dart';
@@ -140,6 +141,16 @@ class AppRouter {
             // Utilisation du paramètre dynamique provenant de l'énigme
             aGagne: arguments.aGagne,
           ),
+          transitionDuration: Duration.zero,
+        );
+      case '/page_quiz_final':
+        return PageRouteBuilder<Widget>(
+          pageBuilder: (
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> secondaryAnimation,
+              ) =>
+          const PageQuizFinal(),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':
