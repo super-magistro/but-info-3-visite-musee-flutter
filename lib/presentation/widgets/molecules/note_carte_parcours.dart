@@ -24,11 +24,12 @@ class noteCarteParcours extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: List.generate(5, (index) {
+              double noteAAfficher =  ((note * 2).roundToDouble())/2;
               double valeurEtoile = index + 1.0;
               IconData icon;
-              if (note >= valeurEtoile) {
+              if (noteAAfficher >= valeurEtoile) {
                 icon = Icons.star;
-              } else if (note >= valeurEtoile - 0.5) {
+              } else if (noteAAfficher >= valeurEtoile - 0.5) {
                 icon = Icons.star_half;
               } else {
                 icon = Icons.star_border;
