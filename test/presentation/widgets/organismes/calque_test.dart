@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_svg/svg.dart';
@@ -10,11 +8,7 @@ import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    try {
-      dotenv.testLoad(fileInput: File('./.env').readAsStringSync());
-    } catch (_) {
-      dotenv.testLoad(fileInput: 'COULEUR_MUSEE="#D86018"');
-    }
+    dotenv.testLoad(fileInput: 'COULEUR_MUSEE="#D86018"');
   });
 
   Widget construireWidgetTestable({required Widget child}) {
