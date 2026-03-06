@@ -161,19 +161,19 @@ class AppPolices {
   );
 
   static final TextStyle EventZarafa = GoogleFonts.poppins(
-    fontSize: 22.sp,
+    fontSize: Device.screenType == ScreenType.tablet ? 22.sp : 19.sp,
     fontWeight: FontWeight.w500,
     decoration: TextDecoration.none,
     color: AppCouleurs.principale,
   );
 
   static final TextStyle EventZarafaStroke = GoogleFonts.poppins(
-    fontSize: 22.sp,
+    fontSize: Device.screenType == ScreenType.tablet ? 22.sp : 19.sp,
     fontWeight: FontWeight.w500,
     decoration: TextDecoration.none,
     foreground: Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
+      ..strokeWidth = Device.screenType == ScreenType.tablet ? 4 : 3
       ..color = AppCouleurs.blanc,
   );
 }
