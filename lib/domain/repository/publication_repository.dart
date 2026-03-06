@@ -20,7 +20,6 @@ class PublicationRepository {
     //     .loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
     final String jsonString =
         await File('${path}/publication.json').readAsString();
-    print("json string: $jsonString");
     final String jsonScenariseString = await rootBundle
         .loadString('assets/data/parcours-scenarises/parcours-scenarises.json');
 
