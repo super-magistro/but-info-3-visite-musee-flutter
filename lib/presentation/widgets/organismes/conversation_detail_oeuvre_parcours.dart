@@ -14,6 +14,9 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/vars.da
 import 'package:visite_musee/routes/app_router.dart';
 import 'package:visite_musee/utils/anecdotes_messages_builder.dart';
 
+import '../../../domain/models/parcours_scenarise.dart';
+import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+
 class ConversationDetailOeuvreParcours extends StatelessWidget {
   ConversationDetailOeuvreParcours({
     required this.oeuvre,
@@ -77,10 +80,48 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
           ..supprimerDernierMessage()
           ..attendreProchainMessage();
       },
+      // passerOeuvre: () async => {
+      // BlocProvider.of<ParcoursCubit>(
+      //     context)
+      //     .allerOeuvreSuivante(),
+      //     await Navigator
+      //         .pushNamedAndRemoveUntil(
+      //     context,
+      //     '/page_oeuvre_conversation',
+      //     (final Route<dynamic> route) =>
+      //     false,
+      //     ),
+      //     },
+      passerOeuvre: () async {
+        context
+            .read<ParcoursCubit>()
+            .allerOeuvreSuivante();
+        // Navigator.of(context).pushNamed(
+        //   '/page_oeuvre_conversation',
+        //   arguments: PageDetailParcoursArguments(
+        //       context.read<ParcoursCubit>().state.parcours as InfosCarteParcours,
+        //       false,
+        //       context.read<ParcoursCubit>().state.parcours!.isScenarise
+        //   ),
+        // );
+        await Navigator
+            .pushNamed(
+          context,
+          '/page_oeuvre_conversation',
+          arguments: PageDetailParcoursArguments(
+            context.read<ParcoursCubit>().state.parcours!.isScenarise
+                ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
+                : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
+            false,
+            context.read<ParcoursCubit>().state.parcours!.isScenarise,
+          ),
+        );
+
+      }
     );
 
     conversationCubit = ConversationCubit(
-        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(),
+        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(parcours.isScenarise),
         theme: ConversationTheme.SOMBRE,
         avatarParDefaut: musee?.urlAvatar ?? '');
 

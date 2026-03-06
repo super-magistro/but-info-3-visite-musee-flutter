@@ -8,7 +8,6 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
-import 'package:visite_musee/presentation/utils/tutoriel.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
@@ -47,9 +46,16 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   void initState() {
     super.initState();
 
-    if (widget.isParcoursScenarise) {
+    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise
+      = context.read<ParcoursCubit>().getOeuvreActuelle()?.id == context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
+    print("oeuvreActuelleEstPremiereOeuvreParcoursScenarise: $oeuvreActuelleEstPremiereOeuvreParcoursScenarise");
+
+    if (widget.isParcoursScenarise && oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
       isAlerteActive = true;
       etape = 1;
+    } else {
+      isAlerteActive = false;
+      etape = 3;
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -156,6 +162,8 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) {
+    print("PAGE OEUVRE CONVERSATION");
+
     String image = "zarafa_introduction_enquête.png";
     String texte = widget.infos?.descriptionCourte ?? "";
 

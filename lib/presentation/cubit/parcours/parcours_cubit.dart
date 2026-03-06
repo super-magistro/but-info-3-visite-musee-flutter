@@ -30,6 +30,15 @@ class ParcoursCubit extends Cubit<ParcoursState> {
       required this.parcoursScenarisesRepository})
       : super(const ParcoursInitial());
 
+  bool? parcoursActuelEstScenarise() {
+    if (state is! ParcoursEnCoursState) {
+      return null;
+    } else {
+      final ParcoursEnCoursState parcoursEnCoursState = state as ParcoursEnCoursState;
+      return parcoursEnCoursState.parcours.isScenarise;
+    }
+  }
+
   void lancerParcours(
       final String idParcours, final Musee musee, bool isScenarise) {
     // On déclare la variable avec le type de l'interface

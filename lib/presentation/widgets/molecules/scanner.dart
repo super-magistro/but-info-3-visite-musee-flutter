@@ -85,18 +85,23 @@ class Scanner extends StatelessWidget {
                             ),
                           ),
                           if (parcoursState.parcours?.idUnique != null)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                bottom: 2.h,
-                              ),
-                              child: BoutonActionConversation(
-                                texte: "Passer",
-                                onTap: () => context.read<BoolCubit>().toggle(),
-                                messageFontSize:
-                                Device.screenType == ScreenType.tablet
-                                    ? 3.w
-                                    : 4.w,
-                              )),
+                            SizedBox(
+                              width: 100.w,
+                              height: 3.h,
+                            ),
+                            BoutonActionConversation(
+                              texte: "Impossible de scanner",
+                              onTap: () => {
+                                Navigator.pushNamed(
+                                  context,
+                                  '/page_info_oeuvre_dans_parcours',
+                                ),
+                              },
+                              messageFontSize:
+                              Device.screenType == ScreenType.tablet
+                                  ? 3.w
+                                  : 4.w,
+                            )
                         ],
                       ),
                     ),

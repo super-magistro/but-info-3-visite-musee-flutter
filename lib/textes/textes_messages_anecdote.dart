@@ -25,6 +25,7 @@ class TextesMessagesAnecdote {
 
   static String messageProchaineAnecdote = 'Oui, super !';
   static String messagePasProchaineAnecdote = "Non, c'est bon !";
+  static String messagePasserOeuvre = "Passer l'oeuvre";
   static String messagePasAnecdote =
       "Oups 😅, j'ai un trou de mémoire, je n'ai pas d'anecdote à te raconter pour le moment.";
 
@@ -58,6 +59,8 @@ class TextesMessagesAnecdote {
 
   static String obtenirMessagePasProchaineAnecdote() =>
       messagePasProchaineAnecdote;
+
+  static String obtenirMessagePasserOeuvre() => messagePasserOeuvre;
 
   static String obtenirMessagePasAnecdote() => messagePasAnecdote;
 }

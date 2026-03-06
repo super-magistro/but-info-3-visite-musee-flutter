@@ -25,6 +25,7 @@ class AnecdoteMessagesBuilder {
   final void Function() naviguerVersFinDeParcours;
   final void Function() continuerParcours;
   final void Function() continuerConversationAction;
+  final void Function() passerOeuvre;
 
   AnecdoteMessagesBuilder({
     required ParcoursState this.parcoursState,
@@ -35,9 +36,12 @@ class AnecdoteMessagesBuilder {
     required void Function() this.naviguerVersFinDeParcours,
     required void Function() this.continuerParcours,
     required void Function() this.continuerConversationAction,
+    required void Function() this.passerOeuvre,
   });
 
-  List<ElementDeConversation> genererMessagesAnecdote() {
+  List<ElementDeConversation> genererMessagesAnecdote(
+      final bool estParcoursScenarise,
+  ) {
     final List<ElementDeConversation> listeMessagesAnecdotes =
         <ElementDeConversation>[];
     List<Anecdotes> listeAnecdotes = <Anecdotes>[];
@@ -55,7 +59,7 @@ class AnecdoteMessagesBuilder {
         )
         ..add(
           ConversationElementMultiBouton(
-            _boutonPourParcoursBuilder(true),
+            _boutonPourParcoursBuilder(true, estParcoursScenarise),
             uneSeulActivation: !estDerniereOeuvre,
           ),
         );
@@ -73,7 +77,7 @@ class AnecdoteMessagesBuilder {
         )
         ..add(
           ConversationElementMultiBouton(
-            _boutonPourParcoursBuilder(false),
+            _boutonPourParcoursBuilder(false, estParcoursScenarise),
             uneSeulActivation: !estDerniereOeuvre,
           ),
         );
@@ -139,7 +143,7 @@ class AnecdoteMessagesBuilder {
           )
           ..add(
             ConversationElementMultiBouton(
-              _boutonPourParcoursBuilder(true),
+              _boutonPourParcoursBuilder(true, estParcoursScenarise),
               uneSeulActivation: !estDerniereOeuvre,
             ),
           );
@@ -153,7 +157,7 @@ class AnecdoteMessagesBuilder {
           )
           ..add(
             ConversationElementMultiBouton(
-              _boutonPourParcoursBuilder(false),
+              _boutonPourParcoursBuilder(false, estParcoursScenarise),
               uneSeulActivation: !estDerniereOeuvre,
             ),
           );
@@ -164,6 +168,7 @@ class AnecdoteMessagesBuilder {
 
   List<BoutonPourConversation> _boutonPourParcoursBuilder(
     final bool estDerniereAnecdote,
+    final bool estParcoursScenarise,
   ) {
     final List<BoutonPourConversation> listeBoutons =
         <BoutonPourConversation>[];
@@ -209,7 +214,14 @@ class AnecdoteMessagesBuilder {
     } else {
       listeBoutons
         ..add(
-          BoutonPourConversation(
+          estParcoursScenarise ?
+            BoutonPourConversation(
+              TextesMessagesAnecdote.obtenirMessagePasserOeuvre(),
+              passerOeuvre,
+              AppCouleurs.gris,
+              AppCouleurs.blanc,
+            )
+          : BoutonPourConversation(
             TextesMessagesAnecdote.obtenirMessagePasProchaineAnecdote(),
             continuerParcours,
             AppCouleurs.gris,
