@@ -80,30 +80,10 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
           ..supprimerDernierMessage()
           ..attendreProchainMessage();
       },
-      // passerOeuvre: () async => {
-      // BlocProvider.of<ParcoursCubit>(
-      //     context)
-      //     .allerOeuvreSuivante(),
-      //     await Navigator
-      //         .pushNamedAndRemoveUntil(
-      //     context,
-      //     '/page_oeuvre_conversation',
-      //     (final Route<dynamic> route) =>
-      //     false,
-      //     ),
-      //     },
       passerOeuvre: () async {
         context
             .read<ParcoursCubit>()
             .allerOeuvreSuivante();
-        // Navigator.of(context).pushNamed(
-        //   '/page_oeuvre_conversation',
-        //   arguments: PageDetailParcoursArguments(
-        //       context.read<ParcoursCubit>().state.parcours as InfosCarteParcours,
-        //       false,
-        //       context.read<ParcoursCubit>().state.parcours!.isScenarise
-        //   ),
-        // );
         await Navigator
             .pushNamed(
           context,
@@ -116,7 +96,6 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
             context.read<ParcoursCubit>().state.parcours!.isScenarise,
           ),
         );
-
       }
     );
 
