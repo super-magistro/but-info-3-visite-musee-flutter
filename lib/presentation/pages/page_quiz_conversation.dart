@@ -50,7 +50,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
 
   @override
   void initState() {
-    print("PAGE QUIZ");
     super.initState();
     // 1. Initialisation du Cubit
     conversationCubit = ConversationCubit(
