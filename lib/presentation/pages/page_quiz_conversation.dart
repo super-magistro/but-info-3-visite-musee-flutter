@@ -21,6 +21,10 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../domain/models/dialogue.dart';
+import '../../domain/models/parcours.dart';
+import '../../domain/models/parcours_scenarise.dart';
+import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../../routes/app_router.dart';
 import '../cubit/indice/indice_state.dart';
 import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
@@ -208,14 +212,36 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     );
   }
 
-  void _allerALaSuite() {
+  Future<void> _allerALaSuite() async {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
     parcoursCubit.allerOeuvreSuivante();
-    Navigator.pushNamedAndRemoveUntil(
+    parcoursCubit.reinitialiserAucuneAnecdoteLue();
+    await Navigator
+        .pushNamed(
       context,
       '/page_oeuvre_conversation',
-          (route) => false,
+      arguments: PageDetailParcoursArguments(
+        context
+            .read<ParcoursCubit>()
+            .state
+            .parcours!
+            .isScenarise
+            ? InfosCarteParcours.fromScenarise(context
+            .read<ParcoursCubit>()
+            .state
+            .parcours! as ParcoursScenarise)
+            : InfosCarteParcours.fromParcours(context
+            .read<ParcoursCubit>()
+            .state
+            .parcours! as Parcours),
+        false,
+        context
+            .read<ParcoursCubit>()
+            .state
+            .parcours!
+            .isScenarise,
+      ),
     );
   }
 

@@ -36,19 +36,16 @@ void main() {
       ));
 
       expect(find.text('Contenu du corps'), findsOneWidget);
-      
-      // On vérifie qu'IgnorePointer n'ignore pas les interactions
+
       final ignorePointerFinder = find.byType(IgnorePointer);
       final IgnorePointer ignorePointer = tester.widget(ignorePointerFinder.first);
       expect(ignorePointer.ignoring, isFalse);
 
-      // L'image ne devrait pas être affichée (currentAnimationValue == 0)
       expect(find.byType(Image), findsNothing);
     });
 
     testWidgets('Calque actif : le corps est flouté et ignorePointer est true', (WidgetTester tester) async {
 
-      // Plus besoin de rajouter ResponsiveSizer ici, construireWidgetTestable le fait !
       await tester.pumpWidget(
         construireWidgetTestable(
           child: Calque(
@@ -61,10 +58,8 @@ void main() {
         ),
       );
 
-      // On attend la fin de l'animation d'ouverture
       await tester.pumpAndSettle();
 
-      // On cherche l'IgnorePointer spécifiquement dans le Calque
       final ignorePointerFinder = find.descendant(
           of: find.byType(Calque),
           matching: find.byType(IgnorePointer)
@@ -73,7 +68,6 @@ void main() {
       final IgnorePointer ignorePointer = tester.widget(ignorePointerFinder);
       expect(ignorePointer.ignoring, isTrue);
 
-      // L'image de la girafe doit être présente
       expect(find.byType(Image), findsWidgets);
     });
 
@@ -91,14 +85,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Devrait trouver le texte de l'alerte (il y en a 2 pour l'effet de stroke)
       expect(find.text('Attention événement'), findsWidgets);
-      // Pas de bulle SVG en mode classique
       expect(find.byType(SvgPicture), findsNothing);
     });
 
     testWidgets('Mode introduction (estCalqueIntroduction) : affiche la bulle et la mission', (WidgetTester tester) async {
-      // On force un type d'écran téléphone pour le test
       Device.screenType = ScreenType.mobile;
 
       await tester.pumpWidget(construireWidgetTestable(
@@ -136,7 +127,6 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // On tape sur le calque (le GestureDetector est à la racine de Calque)
       await tester.tap(find.byType(Calque));
       expect(tapped, isTrue);
     });

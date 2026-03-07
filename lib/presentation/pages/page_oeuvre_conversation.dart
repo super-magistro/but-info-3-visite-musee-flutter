@@ -8,7 +8,6 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
-import 'package:visite_musee/presentation/utils/tutoriel.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
@@ -41,15 +40,22 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
   bool isAlerteActive = false;
-  int etape = 1; // 1 = Calque 1, 2 = Calque 2, 3 = Fini
+  int etape = 1; // 1 = Calque big Zarafa, 2 = Calque onboarding, 3 = Plus de calque
 
   @override
   void initState() {
     super.initState();
 
-    if (widget.isParcoursScenarise) {
+    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise
+      = context.read<ParcoursCubit>().getOeuvreActuelle()?.id == context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
+
+    // Il n'y a que la première oeuvre d'un parcours scénarisé qui déclenche les calques
+    if (widget.isParcoursScenarise && oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
       isAlerteActive = true;
       etape = 1;
+    } else {
+      isAlerteActive = false;
+      etape = 3;
     }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -108,23 +114,8 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
         });
       }
     });
-
-    /* launches the tutoriel when everything is built  */
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   if (premiereOeuvrePasse == false && !appCubit.state.tutoAuProgrammeFini) {
-    //     Future.delayed(const Duration(milliseconds: 300), () {
-    //       Tutoriel.show(context: context, listeTarget: {
-    //         exitKey: "Appuyez ici pour quitter le parcours",
-    //         scanKey: "Amusez vous à scanner les QR codes que vous trouverez",
-    //       });
-    //       appCubit.utilisateurAFiniTutoAuProgramme();
-    //     });
-    //   }
-    // });
   }
 
-  /* We get the clues */
-  /* là y on prend l'id du parcours pour plus tard mais pour l'instant on s'en fiche*/
   Future<void> _chargerIndices() async {
     try {
       final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
@@ -156,6 +147,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) {
+
     String image = "zarafa_introduction_enquête.png";
     String texte = widget.infos?.descriptionCourte ?? "";
 
