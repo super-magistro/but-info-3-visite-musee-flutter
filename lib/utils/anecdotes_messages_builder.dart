@@ -218,10 +218,7 @@ class AnecdoteMessagesBuilder {
           ),
         );
       } else {
-        // Logique dynamique : on exécute la fonction checkALuAuMoinsUneAnecdote()
-        // au moment de construire le bouton.
         final bool aLu = checkALuAuMoinsUneAnecdote();
-        print("aLuAuMoinsUneAnecdote: $aLu");
 
         listeBoutons.add(
           estParcoursScenarise
@@ -229,8 +226,8 @@ class AnecdoteMessagesBuilder {
               ? BoutonPourConversation(
             TextesMessagesAnecdote.obtenirMessageFaireLeQuiz(),
             faireQuiz,
-            AppCouleurs.gris,
             AppCouleurs.principale,
+            AppCouleurs.blanc,
           )
               : BoutonPourConversation(
             TextesMessagesAnecdote.obtenirMessagePasserOeuvre(),
@@ -240,14 +237,12 @@ class AnecdoteMessagesBuilder {
           )
               : BoutonPourConversation(
             TextesMessagesAnecdote.obtenirMessagePasProchaineAnecdote(),
-            continuerParcours,
+            passerOeuvre,
             AppCouleurs.gris,
             AppCouleurs.blanc,
           ),
         );
       }
-
-      // Le bouton "Anecdote Suivante" qui déclenchera le changement d'état
       listeBoutons.add(
         BoutonPourConversation(
           TextesMessagesAnecdote.obtenirMessageProchaineAnecdote(),

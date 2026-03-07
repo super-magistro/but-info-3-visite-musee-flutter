@@ -51,7 +51,6 @@ class ParcoursCubit extends Cubit<ParcoursState> {
 
     final stateEnCours = state as ParcoursEnCoursState;
 
-    // On n'émet un nouvel état que si la valeur change pour éviter des rebuilds inutiles
     if (!stateEnCours.aLuAuMoinsUneAnecdote) {
       emit(stateEnCours.copierAvec(auMoinsUneAnecdote: true));
     }

@@ -79,7 +79,6 @@ class ConversationDetailOeuvreScan extends StatelessWidget {
               context,
               '/page_quiz_conversation',
               arguments: PageQuizConversationArguments(
-                // On suppose que le musée est accessible via votre injection de dépendance
                 getIt<PublicationCubit>().musee!,
               ),
             );

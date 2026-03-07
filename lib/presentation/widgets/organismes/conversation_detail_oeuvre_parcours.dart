@@ -58,13 +58,11 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
       estDerniereOeuvre: estDerniereOeuvre,
       estDansParcours: true,
       naviguerVersFinDeParcours: () async {
-        print(
-            "conversation detail oeuvre parcours - parcours suggéré : ${parcoursSuggere}");
         await Navigator.pushNamed(
           context,
           '/page_fin_parcours_conversation',
           arguments: PageFinParcoursConversationArguments(
-            parcours: parcours, // Utilise l'interface
+            parcours: parcours,
             parcoursSuggere: parcoursSuggere,
             aGagne: true,
           ),
@@ -103,7 +101,6 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
             context,
             '/page_quiz_conversation',
             arguments: PageQuizConversationArguments(
-              // On suppose que le musée est accessible via votre injection de dépendance
               getIt<PublicationCubit>().musee!,
             ),
           );
