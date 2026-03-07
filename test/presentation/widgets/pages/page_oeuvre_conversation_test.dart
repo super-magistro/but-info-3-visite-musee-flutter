@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/repository/indice_repository.dart';
 import 'package:visite_musee/domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
@@ -20,6 +19,10 @@ import 'package:visite_musee/presentation/pages/page_oeuvre_conversation.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
+
+import '../../../builders/oeuvre_builder.dart';
+import '../../../builders/oeuvre_parcours_builder.dart';
+import '../../../builders/parcours_builder.dart';
 
 class MockParcoursCubit extends Mock implements ParcoursCubit {}
 class MockIndiceCubit extends Mock implements IndiceCubit {}
@@ -71,16 +74,30 @@ void main() {
     mockIndiceCubit = MockIndiceCubit();
     mockAppCubit = MockAppCubit();
 
-    final fakeParcours = Parcours(
+    final fakeParcours = ParcoursBuilder().build(
       id: '1',
       titre: 'Parcours Test',
-      oeuvres: [],
-      duree: '',
-      description: 'Description test',
-      descriptionCourte: 'Description courte test',
-      image: vraieImagePourLeTest,
-      idParcoursSuggere: '',
+      oeuvreParcours: [
+        OeuvreParcoursBuilder().build(
+          oeuvreId: '1',
+          position: 0,
+          oeuvre: OeuvreBuilder().build(id: '1', nom: 'Oeuvre 1'),
+        ),
+        OeuvreParcoursBuilder().build(
+          oeuvreId: '2',
+          position: 1,
+          oeuvre: OeuvreBuilder().build(id: '2', nom: 'Oeuvre 2'),
+        ),
+      ],
     );
+
+    final etatInitial = ParcoursEnCoursState(fakeParcours, 0, [], {});
+
+    when(() => mockParcoursCubit.state).thenReturn(etatInitial);
+    when(() => mockParcoursCubit.stream).thenAnswer((_) => Stream.value(etatInitial));
+
+    when(() => mockParcoursCubit.getOeuvreActuelle()).thenReturn(fakeParcours.listeOeuvres[0].oeuvre);
+    when(() => mockParcoursCubit.getConversation()).thenReturn([]);
 
     when(() => mockAppCubit.state).thenReturn(AppState(tutoAuProgrammeFini: true));
     when(() => mockAppCubit.stream).thenAnswer((_) => Stream.value(AppState(tutoAuProgrammeFini: true)));
@@ -92,10 +109,6 @@ void main() {
     );
     when(() => mockAppCubit.getTutoAuProgrammeConversation(any(), any()))
         .thenReturn(Conversation(conversationCubit: emptyConversationCubit, scrollable: false,));
-
-    when(() => mockParcoursCubit.state).thenReturn(ParcoursEnCoursState(fakeParcours, 0, [], {}));
-    when(() => mockParcoursCubit.getConversation()).thenReturn([]);
-    when(() => mockParcoursCubit.stream).thenAnswer((_) => const Stream.empty());
 
     when(() => mockIndiceCubit.state).thenReturn(IndiceState(estInitialise: true, listeIndices: {}, nbIndices: 0, dernierIndiceDecouvert: null));
     when(() => mockIndiceCubit.stream).thenAnswer((_) => const Stream.empty());
