@@ -24,6 +24,7 @@ class ParcoursEnCoursState extends ParcoursState {
     this.oeuvresVues, {
     this.faireClignoterBoutonScan = false,
     this.scanDejaActive = false,
+    this.auMoinsUneAnecdote = false,
   });
 
   ParcoursEnCoursState copierAvec({
@@ -33,6 +34,7 @@ class ParcoursEnCoursState extends ParcoursState {
     final Map<int, bool>? oeuvresVues,
     final bool? faireClignoterBoutonScan,
     final bool? scanDejaActive,
+    final bool? auMoinsUneAnecdote,
   }) =>
       ParcoursEnCoursState(
         parcours ?? this.parcours,
@@ -42,6 +44,7 @@ class ParcoursEnCoursState extends ParcoursState {
         faireClignoterBoutonScan:
             faireClignoterBoutonScan ?? this.faireClignoterBoutonScan,
         scanDejaActive: scanDejaActive ?? this.scanDejaActive,
+        auMoinsUneAnecdote: auMoinsUneAnecdote ?? this.auMoinsUneAnecdote,
       );
 
   @override
@@ -53,6 +56,9 @@ class ParcoursEnCoursState extends ParcoursState {
   final Map<int, bool> oeuvresVues;
   final bool faireClignoterBoutonScan;
   final bool scanDejaActive;
+  final bool auMoinsUneAnecdote;
+
+  bool get aLuAuMoinsUneAnecdote => auMoinsUneAnecdote;
 
   int nombreOeuvresVues() {
     int count = 0;
