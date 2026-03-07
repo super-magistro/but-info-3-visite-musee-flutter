@@ -39,6 +39,13 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     }
   }
 
+  void reinitialiserAucuneAnecdoteLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    emit(stateEnCours.copierAvec(auMoinsUneAnecdote: false));
+  }
+
   void marquerAnecdoteCommeLue() {
     if (state is! ParcoursEnCoursState) return;
 

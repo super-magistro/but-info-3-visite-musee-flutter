@@ -217,6 +217,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
     parcoursCubit.allerOeuvreSuivante();
+    parcoursCubit.reinitialiserAucuneAnecdoteLue();
     await Navigator
         .pushNamed(
       context,
