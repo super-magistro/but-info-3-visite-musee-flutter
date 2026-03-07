@@ -39,6 +39,24 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     }
   }
 
+  void marquerAnecdoteCommeLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+
+    // On n'émet un nouvel état que si la valeur change pour éviter des rebuilds inutiles
+    if (!stateEnCours.aLuAuMoinsUneAnecdote) {
+      emit(stateEnCours.copierAvec(auMoinsUneAnecdote: true));
+    }
+  }
+
+  bool aLuAuMoinsUneAnecdote() {
+    if (state is! ParcoursEnCoursState) return false;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    return stateEnCours.aLuAuMoinsUneAnecdote;
+  }
+
   void lancerParcours(
       final String idParcours, final Musee musee, bool isScenarise) {
     // On déclare la variable avec le type de l'interface

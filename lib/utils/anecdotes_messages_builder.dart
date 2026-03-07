@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:visite_musee/domain/models/anecdotes.dart';
 import 'package:visite_musee/domain/models/message.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
@@ -26,25 +25,35 @@ class AnecdoteMessagesBuilder {
   final void Function() continuerParcours;
   final void Function() continuerConversationAction;
   final void Function() passerOeuvre;
+  final void Function() onAnecdoteLue;
+  final void Function() faireQuiz;
 
   AnecdoteMessagesBuilder({
-    required ParcoursState this.parcoursState,
-    required OeuvreParcours? this.oeuvreParcours,
-    required Oeuvre this.oeuvre,
-    required bool this.estDerniereOeuvre,
-    required bool this.estDansParcours,
-    required void Function() this.naviguerVersFinDeParcours,
-    required void Function() this.continuerParcours,
-    required void Function() this.continuerConversationAction,
-    required void Function() this.passerOeuvre,
+    required this.parcoursState,
+    required this.oeuvreParcours,
+    required this.oeuvre,
+    required this.estDerniereOeuvre,
+    required this.estDansParcours,
+    required this.naviguerVersFinDeParcours,
+    required this.continuerParcours,
+    required this.continuerConversationAction,
+    required this.passerOeuvre,
+    required this.onAnecdoteLue,
+    required this.faireQuiz,
   });
 
   List<ElementDeConversation> genererMessagesAnecdote(
       final bool estParcoursScenarise,
-  ) {
-    final List<ElementDeConversation> listeMessagesAnecdotes =
-        <ElementDeConversation>[];
+      final bool Function() checkALuAuMoinsUneAnecdote, // Changé en fonction
+      ) {
+    void clicSurProchaineAnecdote() {
+      onAnecdoteLue();
+      continuerConversationAction();
+    }
+
+    final List<ElementDeConversation> listeMessagesAnecdotes = <ElementDeConversation>[];
     List<Anecdotes> listeAnecdotes = <Anecdotes>[];
+
     if (oeuvreParcours?.personnalisation.anecdotes != null &&
         oeuvreParcours!.personnalisation.anecdotes!.isNotEmpty) {
       listeAnecdotes = oeuvreParcours!.personnalisation.anecdotes!;
@@ -52,36 +61,41 @@ class AnecdoteMessagesBuilder {
       listeAnecdotes = oeuvre.anecdotesHorsParcours;
     } else {
       listeMessagesAnecdotes
-        ..add(
-          ConversationElementTexteMessage(
-            TextesMessagesAnecdote.obtenirMessagePasAnecdote(),
-          ),
-        )
+        ..add(ConversationElementTexteMessage(TextesMessagesAnecdote.obtenirMessagePasAnecdote()))
         ..add(
           ConversationElementMultiBouton(
-            _boutonPourParcoursBuilder(true, estParcoursScenarise),
+            _boutonPourParcoursBuilder(
+              true,
+              estParcoursScenarise,
+              checkALuAuMoinsUneAnecdote,
+              clicSurProchaineAnecdote,
+            ),
             uneSeulActivation: !estDerniereOeuvre,
           ),
         );
     }
+
     if (listeAnecdotes.isNotEmpty) {
       listeMessagesAnecdotes
         ..add(
           ConversationElementTexteMessage(
-            TextesMessagesAnecdote.obtenirMessageIntroAnecdote(
-              parcoursState,
-              oeuvre,
-            ),
+            TextesMessagesAnecdote.obtenirMessageIntroAnecdote(parcoursState, oeuvre),
             temporisation: 0,
           ),
         )
         ..add(
           ConversationElementMultiBouton(
-            _boutonPourParcoursBuilder(false, estParcoursScenarise),
+            _boutonPourParcoursBuilder(
+              false,
+              estParcoursScenarise,
+              checkALuAuMoinsUneAnecdote,
+              clicSurProchaineAnecdote,
+            ),
             uneSeulActivation: !estDerniereOeuvre,
           ),
         );
     }
+
     for (final Anecdotes anecdote in listeAnecdotes) {
       for (final Message message in anecdote.messages) {
         if (message.texte != null) {
@@ -101,13 +115,8 @@ class AnecdoteMessagesBuilder {
               legende: message.legendeImage,
             ),
           );
-          if (message.imageDescription != null &&
-              message.imageDescription!.isNotEmpty) {
-            listeMessagesAnecdotes.add(
-              ConversationElementTexteMessage(
-                message.imageDescription!,
-              ),
-            );
+          if (message.imageDescription != null && message.imageDescription!.isNotEmpty) {
+            listeMessagesAnecdotes.add(ConversationElementTexteMessage(message.imageDescription!));
           }
         } else if (message.audioAnecdote != null) {
           listeMessagesAnecdotes
@@ -125,14 +134,9 @@ class AnecdoteMessagesBuilder {
                 couleur: AppCouleurs.principale,
               ),
             );
-        } else {
-          if (kDebugMode) {
-            listeMessagesAnecdotes.add(
-              const ConversationElementTexteMessage('Erreur de contenu'),
-            );
-          }
         }
       }
+
       if (listeAnecdotes.last == anecdote) {
         listeMessagesAnecdotes
           ..add(
@@ -143,7 +147,12 @@ class AnecdoteMessagesBuilder {
           )
           ..add(
             ConversationElementMultiBouton(
-              _boutonPourParcoursBuilder(true, estParcoursScenarise),
+              _boutonPourParcoursBuilder(
+                true,
+                estParcoursScenarise,
+                checkALuAuMoinsUneAnecdote,
+                clicSurProchaineAnecdote,
+              ),
               uneSeulActivation: !estDerniereOeuvre,
             ),
           );
@@ -157,7 +166,12 @@ class AnecdoteMessagesBuilder {
           )
           ..add(
             ConversationElementMultiBouton(
-              _boutonPourParcoursBuilder(false, estParcoursScenarise),
+              _boutonPourParcoursBuilder(
+                false,
+                estParcoursScenarise,
+                checkALuAuMoinsUneAnecdote,
+                clicSurProchaineAnecdote,
+              ),
               uneSeulActivation: !estDerniereOeuvre,
             ),
           );
@@ -167,11 +181,13 @@ class AnecdoteMessagesBuilder {
   }
 
   List<BoutonPourConversation> _boutonPourParcoursBuilder(
-    final bool estDerniereAnecdote,
-    final bool estParcoursScenarise,
-  ) {
-    final List<BoutonPourConversation> listeBoutons =
-        <BoutonPourConversation>[];
+      final bool estDerniereAnecdote,
+      final bool estParcoursScenarise,
+      final bool Function() checkALuAuMoinsUneAnecdote,
+      final void Function() actionBoutonSuivant,
+      ) {
+    final List<BoutonPourConversation> listeBoutons = <BoutonPourConversation>[];
+
     if (estDerniereAnecdote && estDerniereOeuvre) {
       listeBoutons.add(
         BoutonPourConversation(
@@ -184,58 +200,62 @@ class AnecdoteMessagesBuilder {
     } else if (estDerniereAnecdote) {
       listeBoutons.add(
         BoutonPourConversation(
-          TextesMessagesParcours.obtenirMessagesFinOeuvre(
-            parcoursState,
-            estDansParcours: estDansParcours,
-          ),
+          TextesMessagesParcours.obtenirMessagesFinOeuvre(parcoursState, estDansParcours: estDansParcours),
           continuerParcours,
           AppCouleurs.principale,
           AppCouleurs.blanc,
         ),
       );
-    } else if (estDerniereOeuvre) {
-      listeBoutons
-        ..add(
+    } else {
+      // Pour les cas où on propose une prochaine anecdote
+      if (estDerniereOeuvre) {
+        listeBoutons.add(
           BoutonPourConversation(
             TextesMessagesParcours.obtenirMessageFinParcours(),
             naviguerVersFinDeParcours,
             AppCouleurs.gris,
             AppCouleurs.blanc,
           ),
-        )
-        ..add(
-          BoutonPourConversation(
-            TextesMessagesAnecdote.obtenirMessageProchaineAnecdote(),
-            continuerConversationAction,
-            AppCouleurs.principale,
-            AppCouleurs.blanc,
-          ),
         );
-    } else {
-      listeBoutons
-        ..add(
-          estParcoursScenarise ?
-            BoutonPourConversation(
-              TextesMessagesAnecdote.obtenirMessagePasserOeuvre(),
-              passerOeuvre,
-              AppCouleurs.gris,
-              AppCouleurs.blanc,
-            )
-          : BoutonPourConversation(
+      } else {
+        // Logique dynamique : on exécute la fonction checkALuAuMoinsUneAnecdote()
+        // au moment de construire le bouton.
+        final bool aLu = checkALuAuMoinsUneAnecdote();
+        print("aLuAuMoinsUneAnecdote: $aLu");
+
+        listeBoutons.add(
+          estParcoursScenarise
+              ? aLu
+              ? BoutonPourConversation(
+            TextesMessagesAnecdote.obtenirMessageFaireLeQuiz(),
+            faireQuiz,
+            AppCouleurs.gris,
+            AppCouleurs.principale,
+          )
+              : BoutonPourConversation(
+            TextesMessagesAnecdote.obtenirMessagePasserOeuvre(),
+            passerOeuvre,
+            AppCouleurs.gris,
+            AppCouleurs.blanc,
+          )
+              : BoutonPourConversation(
             TextesMessagesAnecdote.obtenirMessagePasProchaineAnecdote(),
             continuerParcours,
             AppCouleurs.gris,
             AppCouleurs.blanc,
           ),
-        )
-        ..add(
-          BoutonPourConversation(
-            TextesMessagesAnecdote.obtenirMessageProchaineAnecdote(),
-            continuerConversationAction,
-            AppCouleurs.principale,
-            AppCouleurs.blanc,
-          ),
         );
+      }
+
+      // Le bouton "Anecdote Suivante" qui déclenchera le changement d'état
+      listeBoutons.add(
+        BoutonPourConversation(
+          TextesMessagesAnecdote.obtenirMessageProchaineAnecdote(),
+          actionBoutonSuivant,
+          AppCouleurs.principale,
+          AppCouleurs.blanc,
+        ),
+      );
     }
     return listeBoutons;
   }

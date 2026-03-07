@@ -96,17 +96,47 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
             context.read<ParcoursCubit>().state.parcours!.isScenarise,
           ),
         );
+      },
+      faireQuiz: () async {
+        if (context.read<ParcoursCubit>().state.parcours!.isScenarise) {
+          await Navigator.pushNamed(
+            context,
+            '/page_quiz_conversation',
+            arguments: PageQuizConversationArguments(
+              // On suppose que le musée est accessible via votre injection de dépendance
+              getIt<PublicationCubit>().musee!,
+            ),
+          );
+        }
+      },
+      onAnecdoteLue: () {
+        context.read<ParcoursCubit>().marquerAnecdoteCommeLue();
       }
     );
 
     conversationCubit = ConversationCubit(
-        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(parcours.isScenarise),
+        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(parcours.isScenarise, () {
+          return context.read<ParcoursCubit>().aLuAuMoinsUneAnecdote();
+        }),
         theme: ConversationTheme.SOMBRE,
         avatarParDefaut: musee?.urlAvatar ?? '');
 
-    return Conversation(
-      conversationCubit: conversationCubit,
-      scrollable: false,
+    // Changer le bouton de "Passer l'oeuvre" à "Faire le quiz" si au moins une anecdote a été lue
+    return BlocListener<ParcoursCubit, ParcoursState>(
+      listener: (context, state) {
+        final parcoursCubit = context.read<ParcoursCubit>();
+        final bool aLu = parcoursCubit.aLuAuMoinsUneAnecdote();
+        conversationCubit.mettreAJourMessages(
+          anecdoteMessagesBuilder.genererMessagesAnecdote(
+            parcours.isScenarise,
+                () => aLu,
+          ),
+        );
+      },
+      child: Conversation(
+        conversationCubit: conversationCubit,
+        scrollable: false,
+      ),
     );
   }
 }
