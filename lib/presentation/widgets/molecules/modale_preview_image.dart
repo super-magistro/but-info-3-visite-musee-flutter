@@ -11,11 +11,12 @@ class ModalePreviewImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Le GestureDetector global : si on clique n'importe où, ça ferme
+    final bool estUnAsset = cheminImage.startsWith('assets/');
+
     return GestureDetector(
       onTap: () => Navigator.of(context).pop(),
       child: Scaffold(
-        backgroundColor: Colors.transparent, // Laisse voir le fond sombre de la modale
+        backgroundColor: Colors.transparent,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -27,17 +28,23 @@ class ModalePreviewImage extends StatelessWidget {
                   panEnabled: true,
                   minScale: 1.0,
                   maxScale: 5.0,
-                  child: Image.file(
+                  child: estUnAsset
+                      ? Image.asset(
+                    cheminImage,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.white, size: 50),
+                  )
+                      : Image.file(
                     File(cheminImage),
-                    fit: BoxFit.contain, // Garde les proportions de l'image
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Icon(Icons.broken_image, color: Colors.white, size: 50),
                   ),
                 ),
               ),
             ),
 
-            // Cette croix ferme la modale aussi pour être sur que l'utilisateur comprenne qu'il peut fermer la modal
             Positioned(
-              top: MediaQuery.of(context).padding.top, // Evite l'encoche du téléphone
+              top: MediaQuery.of(context).padding.top,
               right: 10,
               child: Container(
                 decoration: const BoxDecoration(

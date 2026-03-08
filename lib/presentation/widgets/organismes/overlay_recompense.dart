@@ -2,6 +2,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
+import 'package:visite_musee/presentation/widgets/molecules/modale_preview_image.dart';
 
 class OverlayRecompense extends StatefulWidget {
   final Widget child;
@@ -50,6 +51,17 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
     } else {
       widget.onFermer();
     }
+  }
+
+  void _ouvrirImagePleinEcran() {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false, // Important pour la transparence
+        pageBuilder: (_, __, ___) => ModalePreviewImage(
+          cheminImage: 'assets/data/images/${widget.cheminIndice}',
+        ),
+      ),
+    );
   }
 
   @override
@@ -147,7 +159,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: _opaciteFondNoir),
+            color: Colors.black.withValues(alpha: _opaciteFondNoir), // Correction compatibilité
             blurRadius: 80,
             spreadRadius: 10,
           ),
@@ -159,10 +171,14 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
           return ScaleTransition(scale: animation, child: child);
         },
         child: _estOuvert
-            ? Image.asset(
-          'assets/data/images/${widget.cheminIndice}',
-          key: const ValueKey('indice'),
-          fit: BoxFit.contain,
+            ? GestureDetector(
+          // AU CLIC SUR L'INDICE -> OUVERTURE MODALE
+          onTap: _ouvrirImagePleinEcran,
+          child: Image.asset(
+            'assets/data/images/${widget.cheminIndice}',
+            key: const ValueKey('indice'),
+            fit: BoxFit.contain,
+          ),
         )
             : Image.asset(
           'assets/parcours_scenarises/calque_assets/gift.gif',
