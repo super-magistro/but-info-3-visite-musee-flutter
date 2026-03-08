@@ -1,8 +1,16 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
+import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
+import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
+import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
+import 'package:visite_musee/utils/page_de_base.dart';
 
 class PageQuizFinal extends StatefulWidget {
   const PageQuizFinal({super.key});
@@ -12,52 +20,67 @@ class PageQuizFinal extends StatefulWidget {
 }
 
 class _PageQuizFinalState extends State<PageQuizFinal> {
+  // Données de l'énigme chargées depuis le JSON
+  Map<String, dynamic>? _configEnigme;
+  bool _isLoading = true;
+
   int? _indexSelectionne;
   final List<int> _indexEchecs = [];
-
-  // États pour la gestion des tentatives et du Calque
   int nbErreurs = 0;
   bool isAlerteActive = false;
   bool aGagneLocal = false;
 
-  final List<String> _optionsImages = [
-    'assets/images/quiz/option_1.png',
-    'assets/images/quiz/option_2.png',
-    'assets/images/quiz/option_3.png',
-    'assets/images/quiz/option_4.png',
-  ];
+  @override
+  void initState() {
+    super.initState();
+    _loadEnigmeData();
+  }
 
-  final int _indexCorrect = 2;
+  // Charge le JSON exactement comme dans FinParcoursConversation
+  Future<void> _loadEnigmeData() async {
+    try {
+      final state = context.read<ParcoursCubit>().state;
+      if (state is ParcoursEnCoursState) {
+        final String? idParcours = state.parcours.idUnique.toString();
+
+        final String response = await DefaultAssetBundle.of(context).loadString(
+            'assets/data/parcours-scenarises/parcours_dialogues.json');
+        final data = await json.decode(response);
+
+        final String enigmeKey = "enigme_finale_parcours_$idParcours";
+
+        setState(() {
+          _configEnigme = data[enigmeKey] ?? data['enigme_finale'];
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      debugPrint("Erreur chargement JSON Quiz: $e");
+      setState(() => _isLoading = false);
+    }
+  }
 
   void _validerReponse() {
-    if (_indexSelectionne == null) return;
+    if (_indexSelectionne == null || _configEnigme == null) return;
 
-    if (_indexSelectionne == _indexCorrect) {
-      // VICTOIRE : On affiche le calque immédiatement
+    // Récupération de l'ID du suspect sélectionné
+    final selectedSuspectId = _configEnigme!['suspects'][_indexSelectionne!]['id'];
+    final correctId = _configEnigme!['correctSuspectId'];
+
+    if (selectedSuspectId == correctId) {
       setState(() {
         aGagneLocal = true;
         isAlerteActive = true;
       });
     } else {
-      // ERREUR
       setState(() {
         nbErreurs++;
         _indexEchecs.add(_indexSelectionne!);
-        _indexSelectionne = null; // Reset de la sélection
+        _indexSelectionne = null;
 
-        // On ne déclenche le calque de défaite qu'au bout de 3 erreurs
-        if (nbErreurs >= 3) {
+        if (nbErreurs >= (_configEnigme!['maxErrors'] ?? 3)) {
           aGagneLocal = false;
           isAlerteActive = true;
-        } else {
-          // Petit feedback visuel rapide sans bloquer l'écran
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text("Raté ! Il te reste ${3 - nbErreurs} tentative(s)"),
-              duration: const Duration(seconds: 1),
-              backgroundColor: Colors.orange,
-            ),
-          );
         }
       });
     }
@@ -73,182 +96,158 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   @override
   Widget build(BuildContext context) {
-    final String imageZarafa = aGagneLocal
-        ? 'zarafa_outro_win.png'
-        : 'zarafa_outro_lose.png';
+    return BlocBuilder<ParcoursCubit, ParcoursState>(
+      builder: (context, state) {
+        if (state is! ParcoursEnCoursState || _isLoading) {
+          return const Scaffold(backgroundColor: Colors.black, body: Center(child: CircularProgressIndicator()));
+        }
 
-    final String texteZarafa = aGagneLocal
-        ? 'Bravo !\nEnquête résolue avec succès !'
-        : 'Oh non !\nTu as épuisé toutes tes chances...';
+        final parcours = state.parcours;
+        final suspects = _configEnigme!['suspects'] as List;
 
-    return Calque(
-      alerteActive: isAlerteActive,
-      nomImage: imageZarafa,
-      texteAlerte: texteZarafa,
-      onTap: _quitterQuiz, // Quitte dans les deux cas (victoire ou 3 erreurs)
-      body: Scaffold(
-        backgroundColor: AppCouleurs.noir,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        return Calque(
+          alerteActive: isAlerteActive,
+          nomImage: aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png',
+          texteAlerte: aGagneLocal ? 'Bravo !\nEnquête résolue !' : 'Oh non !\nTu as échoué...',
+          onTap: _quitterQuiz,
+          body: PageDeBase(
+            sansMarge: true,
+            sansMenu: true,
+            children: <Widget>[
+              ImageParcoursDetaillee(
+                nomParcours: parcours.titre,
+                image: parcours.imageParcours,
+                nombreOeuvre: parcours.listeOeuvres.length,
+                duree: parcours.dureeParcours,
+              ),
               Padding(
-                padding: EdgeInsets.all(AppEspacements.normal),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                padding: EdgeInsets.only(top: AppEspacements.petit, left: AppEspacements.normal),
+                child: BoutonRetour(onTap: () => Navigator.pop(context)),
+              ),
+              Positioned(
+                bottom: 0,
+                child: Column(
                   children: [
-                    BoutonRetour(onTap: () => Navigator.pop(context)),
-                    // Affichage des coeurs ou du texte des tentatives
-                    _buildTentativesCounter(),
+                    TitreDetailParcours(
+                      titre: parcours.titre,
+                      nbOeuvre: parcours.listeOeuvres.length,
+                    ),
+                    Container(
+                      height: MediaQuery.of(context).size.height * 0.66,
+                      width: MediaQuery.of(context).size.width,
+                      decoration: const BoxDecoration(
+                        color: AppCouleurs.noir,
+                        borderRadius: BorderRadius.only(topLeft: Radius.circular(30), topRight: Radius.circular(30)),
+                      ),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 20),
+                          _buildHeaderQuiz(_configEnigme!['introMessages']?.first ?? "Qui est le coupable ?"),
+                          Expanded(
+                            child: GridView.builder(
+                              padding: const EdgeInsets.all(20),
+                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2, crossAxisSpacing: 15, mainAxisSpacing: 15, childAspectRatio: 1.1,
+                              ),
+                              itemCount: suspects.length,
+                              itemBuilder: (context, index) {
+                                final suspect = suspects[index];
+                                return _buildCarteOption(
+                                    suspect['imagePath'],
+                                    index,
+                                    _indexSelectionne == index,
+                                    _indexEchecs.contains(index)
+                                );
+                              },
+                            ),
+                          ),
+                          _buildBarreAction(),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-              _buildZoneQuestion(),
-              const SizedBox(height: 20),
-              Expanded(
-                child: GridView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                    childAspectRatio: 1.1,
-                  ),
-                  itemCount: _optionsImages.length,
-                  itemBuilder: (context, index) {
-                    final bool estSelectionne = _indexSelectionne == index;
-                    final bool estEnEchec = _indexEchecs.contains(index);
-                    return _buildCarteImage(index, estSelectionne, estEnEchec);
-                  },
-                ),
-              ),
-              _buildBarreAction(),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
-  // Widget pour afficher visuellement le nombre de vies restantes
-  Widget _buildTentativesCounter() {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: List.generate(3, (index) {
-          return Icon(
-            index < (3 - nbErreurs) ? Icons.favorite : Icons.favorite_border,
-            color: AppCouleurs.principale,
-            size: 20,
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildZoneQuestion() {
+  Widget _buildHeaderQuiz(String question) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Conteneur pour couper l'image de la girafe
           SizedBox(
-            height: 80, // Hauteur réduite pour couper l'image
-            width: 80,
-            child: ClipRect( // On s'assure que rien ne dépasse du cadre
+            height: 70, width: 70,
+            child: ClipRect(
               child: OverflowBox(
-                maxHeight: 150, // On laisse l'image originale être plus grande
-                alignment: Alignment.topCenter, // On cale le haut (la tête) en haut du cadre
-                child: Image.asset(
-                  'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
-                  fit: BoxFit.contain,
-                ),
+                maxHeight: 120, alignment: Alignment.topCenter,
+                child: Image.asset('assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png'),
               ),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Color(0xFF2C2C2C),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
-                ),
-              ),
-              child: const Text(
-                "Alors, quel objet a été utilisé pour ouvrir la vitrine ?",
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500
-                ),
-              ),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(color: const Color(0xFF2C2C2C), borderRadius: BorderRadius.circular(15)),
+              child: Text(question, style: const TextStyle(color: Colors.white, fontSize: 13)),
             ),
           ),
+          const SizedBox(width: 10),
+          _buildTentativesCounter(),
         ],
       ),
     );
   }
 
-  Widget _buildCarteImage(int index, bool estSelectionne, bool estEnEchec) {
+  Widget _buildTentativesCounter() {
+    int max = _configEnigme?['maxErrors'] ?? 3;
+    return Column(
+      children: List.generate(max, (index) => Icon(
+        index < (max - nbErreurs) ? Icons.favorite : Icons.favorite_border,
+        color: AppCouleurs.principale, size: 18,
+      )),
+    );
+  }
+
+  Widget _buildCarteOption(String path, int index, bool estSelectionne, bool estEnEchec) {
     return GestureDetector(
       onTap: estEnEchec ? null : () => setState(() => _indexSelectionne = index),
       child: Stack(
         children: [
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
+          Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: estSelectionne ? AppCouleurs.principale : Colors.transparent,
-                width: 4,
-              ),
+              border: Border.all(color: estSelectionne ? AppCouleurs.principale : Colors.transparent, width: 4),
             ),
-            child: Opacity(
-              opacity: estEnEchec ? 0.3 : 1.0,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: Image.asset(_optionsImages[index], fit: BoxFit.cover),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Opacity(
+                opacity: estEnEchec ? 0.3 : 1.0,
+                child: Image.asset(path, fit: BoxFit.cover, width: double.infinity, height: double.infinity),
               ),
             ),
           ),
           if (estEnEchec)
-            Center(
-              child: Image.asset(
-                'assets/icons/icon_close.png',
-                width: 70, height: 70, color: Colors.white,
-              ),
-            ),
+            Center(child: Image.asset('assets/icons/icon_close.png', width: 60, height: 60, color: Colors.white)),
         ],
       ),
     );
   }
 
   Widget _buildBarreAction() {
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
       child: SizedBox(
-        width: double.infinity,
-        height: 60,
+        width: double.infinity, height: 55,
         child: ElevatedButton(
           onPressed: _indexSelectionne != null ? _validerReponse : null,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppCouleurs.principale,
-            disabledBackgroundColor: Colors.white10,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-          ),
-          child: Text(
-            _indexSelectionne != null ? "VÉRIFIER LA RÉPONSE" : "CHOISIS UNE IMAGE",
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-          ),
+          style: ElevatedButton.styleFrom(backgroundColor: AppCouleurs.principale, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
+          child: const Text("VÉRIFIER", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ),
       ),
     );

@@ -55,17 +55,34 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
       estDerniereOeuvre: estDerniereOeuvre,
       estDansParcours: true,
       naviguerVersFinDeParcours: () async {
-        print(
-            "conversation detail oeuvre parcours - parcours suggéré : ${parcoursSuggere}");
-        await Navigator.pushNamed(
+        print("Navigation vers le Quiz Final - parcours suggéré : $parcoursSuggere");
+
+        // 1. On lance le Quiz et on attend le résultat (aGagne)
+        // Note: On utilise pushNamed sans arguments si ta page Quiz utilise le BlocBuilder
+        // ou on passe les arguments si nécessaire.
+        final bool? resultatQuiz = await Navigator.pushNamed(
           context,
-          '/page_fin_parcours_conversation',
+          '/page_quiz_final',
           arguments: PageFinParcoursConversationArguments(
-            parcours: parcours, // Utilise l'interface
+            parcours: parcours,
             parcoursSuggere: parcoursSuggere,
-            aGagne: true,
+            aGagne: true, // Valeur par défaut, sera écrasée par le résultat du quiz
           ),
-        );
+        ) as bool?;
+
+        // 2. Une fois le quiz terminé, on redirige vers la conversation de fin
+        // avec le VRAI résultat (victoire ou défaite après 3 erreurs)
+        if (context.mounted && resultatQuiz != null) {
+          Navigator.pushReplacementNamed(
+            context,
+            '/page_fin_parcours_conversation',
+            arguments: PageFinParcoursConversationArguments(
+              parcours: parcours,
+              parcoursSuggere: parcoursSuggere,
+              aGagne: resultatQuiz, // On passe le score réel ici
+            ),
+          );
+        }
       },
       continuerParcours: () async {
         await context
