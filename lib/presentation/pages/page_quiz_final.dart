@@ -13,6 +13,9 @@ import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/routes/app_router.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
+import '../../domain/models/indice.dart';
+import '../cubit/indice/indice_cubit.dart';
+
 class PageQuizFinal extends StatefulWidget {
   const PageQuizFinal({super.key});
 
@@ -21,7 +24,6 @@ class PageQuizFinal extends StatefulWidget {
 }
 
 class _PageQuizFinalState extends State<PageQuizFinal> {
-  // Données de l'énigme chargées depuis le JSON
   Map<String, dynamic>? _configEnigme;
   bool _isLoading = true;
 
@@ -37,17 +39,13 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     _loadEnigmeData();
   }
 
-  // Charge le JSON exactement comme dans FinParcoursConversation
   Future<void> _loadEnigmeData() async {
     try {
       final state = context.read<ParcoursCubit>().state;
       if (state is ParcoursEnCoursState) {
         final String? idParcours = state.parcours.idUnique.toString();
-
-        final String response = await DefaultAssetBundle.of(context).loadString(
-            'assets/data/parcours-scenarises/parcours_dialogues.json');
+        final String response = await DefaultAssetBundle.of(context).loadString('assets/data/parcours-scenarises/parcours_dialogues.json');
         final data = await json.decode(response);
-
         final String enigmeKey = "enigme_finale_parcours_$idParcours";
 
         setState(() {
@@ -64,7 +62,6 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   void _validerReponse() {
     if (_indexSelectionne == null || _configEnigme == null) return;
 
-    // Récupération de l'ID du suspect sélectionné
     final selectedSuspectId = _configEnigme!['suspects'][_indexSelectionne!]['id'];
     final correctId = _configEnigme!['correctSuspectId'];
 
@@ -89,22 +86,9 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   void _quitterQuiz() async {
     setState(() => isAlerteActive = false);
-
-    // On attend un tout petit peu pour laisser l'animation du calque se finir
     await Future.delayed(const Duration(milliseconds: 300));
-
     if (mounted) {
-      // Option A : Remplacer la page actuelle (recommandé pour une fin de parcours)
-      // Cela empêche l'utilisateur de revenir au quiz avec le bouton retour.
-      Navigator.pushReplacementNamed(
-        context,
-        '/page_fin_parcours_conversation', // Mets ici le nom de ta route cible
-        arguments: PageFinParcoursConversationArguments(
-          parcours: context.read<ParcoursCubit>().state.parcours!,
-          aGagne: aGagneLocal,
-          // Ajoute ici les autres arguments nécessaires (parcoursSuggere, etc.)
-        ),
-      );
+      Navigator.pop(context, aGagneLocal);
     }
   }
 
@@ -113,7 +97,10 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (context, state) {
         if (state is! ParcoursEnCoursState || _isLoading) {
-          return const Scaffold(backgroundColor: Colors.black, body: Center(child: CircularProgressIndicator()));
+          return const Scaffold(
+            backgroundColor: Color(0xFF1E1E1E),
+            body: Center(child: CircularProgressIndicator()),
+          );
         }
 
         final parcours = state.parcours;
@@ -124,107 +111,127 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           nomImage: aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png',
           texteAlerte: aGagneLocal ? 'Bravo !\nEnquête résolue !' : 'Oh non !\nTu as échoué...',
           onTap: _quitterQuiz,
-          body: PageDeBase(
-            sansMarge: true,
-            sansMenu: true,
-            children: <Widget>[
-              ImageParcoursDetaillee(
-                nomParcours: parcours.titre,
-                image: parcours.imageParcours,
-                nombreOeuvre: parcours.listeOeuvres.length,
-                duree: parcours.dureeParcours,
-              ),
-              Padding(
-                padding: EdgeInsets.only(top: AppEspacements.petit, left: AppEspacements.normal),
-                child: BoutonRetour(onTap: () => Navigator.pop(context)),
-              ),
-              Positioned(
-                bottom: 0,
-                child: Column(
-                  children: [
-                    TitreDetailParcours(
-                      titre: parcours.titre,
-                      nbOeuvre: parcours.listeOeuvres.length,
-                    ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.66,
-                      width: MediaQuery.of(context).size.width,
-                      decoration: const BoxDecoration(
-                        color: AppCouleurs.noir,
-                        borderRadius: BorderRadius.only(topLeft: Radius.circular(30), topRight: Radius.circular(30)),
-                      ),
-                      child: Column(
-                        children: [
-                          const SizedBox(height: 20),
-                          _buildHeaderQuiz(_configEnigme!['introMessages']?.first ?? "Qui est le coupable ?"),
-                          Expanded(
-                            child: GridView.builder(
-                              padding: const EdgeInsets.all(20),
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2, crossAxisSpacing: 15, mainAxisSpacing: 15, childAspectRatio: 1.1,
-                              ),
-                              itemCount: suspects.length,
-                              itemBuilder: (context, index) {
-                                final suspect = suspects[index];
-                                return _buildCarteOption(
-                                    suspect['imagePath'],
-                                    index,
-                                    _indexSelectionne == index,
-                                    _indexEchecs.contains(index)
-                                );
-                              },
-                            ),
+          body: Scaffold(
+            backgroundColor: const Color(0xFF1E1E1E), // Fond gris foncé de la capture
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. Header (Bouton Retour + Titre)
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      children: [
+                        Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
-                          _buildBarreAction(),
-                        ],
+                          child: IconButton(
+                            icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+                            onPressed: () => Navigator.pop(context),
+                            padding: const EdgeInsets.all(4),
+                            constraints: const BoxConstraints(),
+                          ),
+                        ),
+                        const SizedBox(width: 15),
+                        Text(
+                          parcours.titre,
+                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // 2. Zone Question (Zarafa + Bulle)
+                  _buildZoneQuestion(_configEnigme!['introMessages']?.first ?? "Qui est le coupable ?"),
+
+                  // 3. Texte Tentatives
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 20, bottom: 10),
+                      child: Text(
+                        "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
+                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+
+                  // 4. Grille des images
+                  Expanded(
+                    child: GridView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 15,
+                        mainAxisSpacing: 15,
+                        childAspectRatio: 1.1,
+                      ),
+                      itemCount: suspects.length,
+                      itemBuilder: (context, index) {
+                        final suspect = suspects[index];
+                        return _buildCarteOption(
+                          suspect['imagePath'],
+                          index,
+                          _indexSelectionne == index,
+                          _indexEchecs.contains(index),
+                        );
+                      },
+                    ),
+                  ),
+
+                  // 5. Boutons du bas
+                  _buildBarreAction(),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _buildHeaderQuiz(String question) {
+  Widget _buildZoneQuestion(String question) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            height: 70, width: 70,
-            child: ClipRect(
-              child: OverflowBox(
-                maxHeight: 120, alignment: Alignment.topCenter,
-                child: Image.asset('assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png'),
+          // Image Zarafa
+          Image.asset(
+            'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
+            height: 140, // Assez grand comme sur la maquette
+            fit: BoxFit.contain,
+          ),
+          const SizedBox(width: 10),
+          // Bulle de texte
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.only(top: 20),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF333333),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.search, color: AppCouleurs.principale, size: 14),
+                      const SizedBox(width: 5),
+                      const Text("À toi de jouer !", style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Text(question, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4)),
+                ],
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: const Color(0xFF2C2C2C), borderRadius: BorderRadius.circular(15)),
-              child: Text(question, style: const TextStyle(color: Colors.white, fontSize: 13)),
-            ),
-          ),
-          const SizedBox(width: 10),
-          _buildTentativesCounter(),
         ],
       ),
-    );
-  }
-
-  Widget _buildTentativesCounter() {
-    int max = _configEnigme?['maxErrors'] ?? 3;
-    return Column(
-      children: List.generate(max, (index) => Icon(
-        index < (max - nbErreurs) ? Icons.favorite : Icons.favorite_border,
-        color: AppCouleurs.principale, size: 18,
-      )),
     );
   }
 
@@ -235,19 +242,29 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
         children: [
           Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: estSelectionne ? AppCouleurs.principale : Colors.transparent, width: 4),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: Opacity(
-                opacity: estEnEchec ? 0.3 : 1.0,
-                child: Image.asset(path, fit: BoxFit.cover, width: double.infinity, height: double.infinity),
+              color: const Color(0xFF2C2C2C),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(
+                color: estSelectionne ? AppCouleurs.principale : Colors.transparent,
+                width: 4,
               ),
             ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: Image.asset(path, fit: BoxFit.cover, width: double.infinity, height: double.infinity),
+            ),
           ),
+          // Overlay assombri + Croix si erreur
           if (estEnEchec)
-            Center(child: Image.asset('assets/icons/icon_close.png', width: 60, height: 60, color: Colors.white)),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.6),
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Center(
+                child: Image.asset('assets/icons/icon_close.png', width: 60, height: 60, color: Colors.white),
+              ),
+            ),
         ],
       ),
     );
@@ -255,14 +272,131 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   Widget _buildBarreAction() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 30),
-      child: SizedBox(
-        width: double.infinity, height: 55,
-        child: ElevatedButton(
-          onPressed: _indexSelectionne != null ? _validerReponse : null,
-          style: ElevatedButton.styleFrom(backgroundColor: AppCouleurs.principale, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
-          child: const Text("VÉRIFIER", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        ),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+      child: Column(
+        children: [
+          // Bouton Vérifier
+          SizedBox(
+            width: double.infinity,
+            height: 55,
+            child: ElevatedButton(
+              onPressed: _indexSelectionne != null ? _validerReponse : null,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppCouleurs.principale,
+                disabledBackgroundColor: const Color(0xFF4A4A4A), // Gris foncé
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              ),
+              child: Text(
+                _indexSelectionne != null ? "Vérifier ma réponse !" : "Sélectionne une réponse !",
+                style: TextStyle(
+                  color: _indexSelectionne != null ? Colors.white : Colors.white54,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 15),
+          // Bouton Indices
+          SizedBox(
+            width: double.infinity,
+            height: 55,
+            child: ElevatedButton.icon(
+              onPressed: _afficherPopupIndices,
+              icon: Icon(Icons.search, color: AppCouleurs.principale),
+              label: const Text(
+                "Besoin d'aide ? Consulte tes indices !",
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF4A4A4A),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // --- POPUP DES INDICES EXACTEMENT COMME LA MAQUETTE ---
+  void _afficherPopupIndices() {
+    // Si tu utilises la Map: keys.toList()
+    // final List<Indice> indices = context.read<IndiceCubit>().state.listeIndices.keys.toList();
+    // Si c'est déjà une List :
+    final List<Indice> indicesDynamic = context.read<IndiceCubit>().state.listeIndices.keys.toList();
+    showDialog(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.8), // Fond semi-transparent
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: const Color(0xFF1E1E1E),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Align(
+                  alignment: Alignment.topRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5)),
+                      child: const Icon(Icons.close, color: Colors.white, size: 18),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                const Text(
+                  "Voici les indices que tu as pu débloquer au cours du parcours :",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 20),
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.5),
+                  child: indicesDynamic.isEmpty
+                      ? const Text("Aucun indice trouvé.", style: TextStyle(color: Colors.grey))
+                      : ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: indicesDynamic.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 15),
+                    itemBuilder: (context, index) {
+                      final item = indicesDynamic[index];
+                      return _buildElementIndicePopup(item);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildElementIndicePopup(dynamic indice) {
+    // Adaptation selon si c'est une image ou du texte
+    final bool isImage = indice.type == IndiceType.image;
+
+    return Container(
+      width: double.infinity,
+      padding: isImage ? EdgeInsets.zero : const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: isImage ? Colors.transparent : const Color(0xFF4A002A), // Fond légèrement bordeaux pour le texte
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppCouleurs.principale, width: 2), // Bordure rose
+      ),
+      child: isImage
+          ? ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Image.asset(indice.value, fit: BoxFit.cover),
+      )
+          : Text(
+        indice.value,
+        style: const TextStyle(color: Colors.white, fontSize: 13),
+        textAlign: TextAlign.center,
       ),
     );
   }
