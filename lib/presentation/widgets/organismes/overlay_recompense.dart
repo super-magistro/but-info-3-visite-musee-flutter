@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
@@ -91,7 +92,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
     final double screenWidth = size.width;
 
     // Calcul dynamique de la taille de l'imageue.
-    final double tailleImage = (screenWidth * 0.65).clamp(200.0, 400.0);
+    final double tailleImage = (screenWidth * 0.65).clamp(400.0, 800.0);
 
     return Positioned.fill(
       child: GestureDetector(
@@ -159,7 +160,6 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
           : "Nous t'offrons ce nouvel indice pour aiguiller ton enquête !",
       taille: AppPolices.paragrapheTexte.copyWith(
         color: Colors.white,
-        fontSize: 16,
         height: 1.4,
       ),
       alignement: TextAlign.center,
