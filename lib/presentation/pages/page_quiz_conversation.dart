@@ -59,7 +59,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     conversationCubit = ConversationCubit(
       elementsAAfficher: [],
       theme: ConversationTheme.SOMBRE,
-      avatarParDefaut: widget.musee.urlAvatar,
+      avatarParDefaut: widget.musee.urlAvatar ?? '',
     );
     _initialiserContenuQuiz();
   }
@@ -195,35 +195,38 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     );
   }
 
+  // 🔥 C'EST ICI LE MANQUANT QUI FAISAIT PLANTER
+  void _onFermetureOverlay() {
+    setState(() {
+      _afficherOverlay = false;
+      _interactionBloquee = false; // Important pour déverrouiller
+    });
+    _afficherBoutonContinuer();
+  }
+
   Future<void> _allerALaSuite() async {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
+
+    // Safety check
+    if (parcoursCubit.state.parcours == null) return;
+
     parcoursCubit.allerOeuvreSuivante();
     parcoursCubit.reinitialiserAucuneAnecdoteLue();
-    await Navigator
-        .pushNamed(
+
+    // Construction des arguments de navigation
+    final parcours = parcoursCubit.state.parcours!;
+    final infosCarte = parcours.isScenarise
+        ? InfosCarteParcours.fromScenarise(parcours as ParcoursScenarise)
+        : InfosCarteParcours.fromParcours(parcours as Parcours);
+
+    await Navigator.pushNamed(
       context,
       '/page_oeuvre_conversation',
       arguments: PageDetailParcoursArguments(
-        context
-            .read<ParcoursCubit>()
-            .state
-            .parcours!
-            .isScenarise
-            ? InfosCarteParcours.fromScenarise(context
-            .read<ParcoursCubit>()
-            .state
-            .parcours! as ParcoursScenarise)
-            : InfosCarteParcours.fromParcours(context
-            .read<ParcoursCubit>()
-            .state
-            .parcours! as Parcours),
+        infosCarte,
         false,
-        context
-            .read<ParcoursCubit>()
-            .state
-            .parcours!
-            .isScenarise,
+        parcours.isScenarise,
       ),
     );
   }
@@ -235,7 +238,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             "Appuie pour continuer",
             Colors.pink,
             Colors.white,
-            _allerALaSuite
+                () { _allerALaSuite(); } // Encapsulation correcte
         ),
       );
     }
@@ -246,26 +249,16 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     Navigator.pushNamedAndRemoveUntil(context, '/page_oeuvre_conversation', (route) => false);
   }
 
-  // Ancien code conservé au cas où, mais remplacé par _terminerLeQuizSansTransition
-  void _terminerLeQuiz() {
-    final state = context.read<ParcoursCubit>().state;
-    if (state is ParcoursEnCoursState) {
-      Navigator.pushNamedAndRemoveUntil(
-          context, '/page_oeuvre_conversation', (route) => false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (context, parcoursState) {
         if (parcoursState is! ParcoursEnCoursState) return const SizedBox.shrink();
 
-        // Utilisation de l'OverlayRecompense qui enveloppe le Scaffold
         return OverlayRecompense(
           estVisible: _afficherOverlay,
           cheminIndice: _cheminImageFinale,
-          onFermer: _onFermetureOverlay, // Appelé quand on ferme le cadeau
+          onFermer: _onFermetureOverlay, // Maintenant ça existe !
 
           child: Scaffold(
             backgroundColor: AppCouleurs.noir,
