@@ -11,11 +11,14 @@ class LogoParcours extends StatelessWidget {
   });
 
   @override
-  Widget build(final BuildContext context) => BlocBuilder<ParcoursCubit, ParcoursState>(
-      builder: (final BuildContext context, final ParcoursState parcoursState) => DecoratedBox(
+  Widget build(final BuildContext context) =>
+      BlocBuilder<ParcoursCubit, ParcoursState>(
+        builder:
+            (final BuildContext context, final ParcoursState parcoursState) =>
+                DecoratedBox(
           decoration: BoxDecoration(
             image: DecorationImage(
-              image: ImageStockage(parcoursState.parcours!.image),
+              image: ImageStockage(parcoursState.parcours!.imageParcours),
               fit: BoxFit.fill,
             ),
             borderRadius: BorderRadius.circular(40),
@@ -25,5 +28,5 @@ class LogoParcours extends StatelessWidget {
             height: Device.screenType == ScreenType.tablet ? 70 : 45,
           ),
         ),
-    );
+      );
 }

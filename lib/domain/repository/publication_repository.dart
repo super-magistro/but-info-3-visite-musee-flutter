@@ -1,10 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 
-// ignore_for_file: avoid_catches_without_on_clauses
+import '../../presentation/styles/variables.dart';
+
 class PublicationRepository {
   Future<String?> loadAsset(final String path) async {
     try {
@@ -15,7 +16,20 @@ class PublicationRepository {
   }
 
   Future<Musee> trouverPublication() async {
-    final String jsonString = await rootBundle.loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
-    return Musee.fromJSON(jsonDecode(jsonString) as Map<String, dynamic>);
+    // final String jsonString = await rootBundle
+    //     .loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
+    final String jsonString =
+        await File('${path}/publication.json').readAsString();
+    final String jsonScenariseString = await rootBundle
+        .loadString('assets/data/parcours-scenarises/parcours-scenarises.json');
+
+    final String jsonImagesString = await rootBundle
+        .loadString('assets/data/parcours-scenarises/images.json');
+
+    return Musee.fromJSON(
+      jsonDecode(jsonString) as Map<String, dynamic>,
+      jsonDecode(jsonScenariseString) as Map<String, dynamic>,
+      jsonDecode(jsonImagesString) as Map<String, dynamic>,
+    );
   }
 }

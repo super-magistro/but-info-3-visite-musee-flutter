@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/viewmodels/parcours_interface.dart';
 
 @immutable
 abstract class ParcoursState {
   const ParcoursState();
 
-  Parcours? get parcours => null;
+  ParcoursInterface? get parcours => null;
 
   int? get oeuvreActuelle => null;
 
@@ -24,26 +24,31 @@ class ParcoursEnCoursState extends ParcoursState {
     this.oeuvresVues, {
     this.faireClignoterBoutonScan = false,
     this.scanDejaActive = false,
+    this.auMoinsUneAnecdote = false,
   });
 
   ParcoursEnCoursState copierAvec({
-    final Parcours? parcours,
+    final ParcoursInterface? parcours,
     final int? oeuvreActuelle,
     final List<Widget>? listeMessages,
     final Map<int, bool>? oeuvresVues,
     final bool? faireClignoterBoutonScan,
     final bool? scanDejaActive,
-  }) => ParcoursEnCoursState(
-      parcours ?? this.parcours,
-      oeuvreActuelle ?? this.oeuvreActuelle,
-      listeMessages ?? this.listeMessages,
-      oeuvresVues ?? this.oeuvresVues,
-      faireClignoterBoutonScan: faireClignoterBoutonScan ?? this.faireClignoterBoutonScan,
-      scanDejaActive: scanDejaActive ?? this.scanDejaActive,
-    );
+    final bool? auMoinsUneAnecdote,
+  }) =>
+      ParcoursEnCoursState(
+        parcours ?? this.parcours,
+        oeuvreActuelle ?? this.oeuvreActuelle,
+        listeMessages ?? this.listeMessages,
+        oeuvresVues ?? this.oeuvresVues,
+        faireClignoterBoutonScan:
+            faireClignoterBoutonScan ?? this.faireClignoterBoutonScan,
+        scanDejaActive: scanDejaActive ?? this.scanDejaActive,
+        auMoinsUneAnecdote: auMoinsUneAnecdote ?? this.auMoinsUneAnecdote,
+      );
 
   @override
-  final Parcours parcours;
+  final ParcoursInterface parcours;
   @override
   final int oeuvreActuelle;
   final List<Widget> listeMessages;
@@ -51,6 +56,9 @@ class ParcoursEnCoursState extends ParcoursState {
   final Map<int, bool> oeuvresVues;
   final bool faireClignoterBoutonScan;
   final bool scanDejaActive;
+  final bool auMoinsUneAnecdote;
+
+  bool get aLuAuMoinsUneAnecdote => auMoinsUneAnecdote;
 
   int nombreOeuvresVues() {
     int count = 0;

@@ -5,24 +5,36 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_state.
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation_liste.dart';
 
 class Conversation extends StatelessWidget {
-  const Conversation({
+  Conversation({
     required this.conversationCubit,
     required this.scrollable,
     super.key,
+    this.onDeblocage,
+    this.interactionEnabled = true,
   });
 
   final bool scrollable;
-
   final ConversationCubit conversationCubit;
+  final VoidCallback? onDeblocage;
+  final bool interactionEnabled;
 
   @override
-  Widget build(final BuildContext context) => BlocProvider<ConversationCubit>(
-    create: (final BuildContext context) => conversationCubit,
-    child: BlocBuilder<ConversationCubit, ConversationState>(
-      builder:
-          (final BuildContext context, final ConversationState state) =>
-          GestureDetector(
-            onTap: conversationCubit.forcerProchainMessage,
+  Widget build(BuildContext context) {
+    return BlocProvider<ConversationCubit>(
+      create: (_) => conversationCubit,
+      child: BlocBuilder<ConversationCubit, ConversationState>(
+        builder: (context, state) {
+          return GestureDetector(
+            onTap: interactionEnabled
+                ? () {
+                    conversationCubit.forcerProchainMessage();
+                    if (!state.unElementEstEnCoursDAffichage &&
+                        state.elementsAAfficher.length ==
+                            state.nombreElementDejaVues) {
+                      onDeblocage?.call();
+                    }
+                  }
+                : null,
             child: ConversationListe(
               scrollable: scrollable,
               listeMessages: state.elementsVisibles,
@@ -30,7 +42,9 @@ class Conversation extends StatelessWidget {
               afficherAttente: state.afficherAttente,
               estUneListeImbriquee: state.estUneListeImbriquee,
             ),
-          ),
-    ),
-  );
+          );
+        },
+      ),
+    );
+  }
 }

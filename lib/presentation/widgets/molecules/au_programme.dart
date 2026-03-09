@@ -11,10 +11,14 @@ import 'package:visite_musee/presentation/widgets/molecules/grille_oeuvre_naviga
 class AuProgramme extends StatelessWidget {
   const AuProgramme({
     required this.togglePanel,
+    this.paddingTitre,
     super.key,
   });
 
   final void Function() togglePanel;
+
+  // Permet de décaler le titre (ex: EdgeInsets.only(left: 15.w))
+  final EdgeInsetsGeometry? paddingTitre;
 
   @override
   Widget build(final BuildContext context) {
@@ -23,12 +27,18 @@ class AuProgramme extends StatelessWidget {
       builder: (final BuildContext context, final ParcoursState parcoursState) {
         final int oeuvresVues =
             (parcoursState as ParcoursEnCoursState).nombreOeuvresVues();
-        final int oeuvresTotales = parcoursState.parcours.oeuvres.length;
+        final int oeuvresTotales = parcoursState.parcours.listeOeuvres.length;
         return Column(
           children: <Widget>[
-            Texte(
-              contenu: 'AU PROGRAMME',
-              taille: AppPolices.paragrapheTexte,
+            Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: paddingTitre ?? EdgeInsets.zero,
+                child: Texte(
+                  contenu: 'AU PROGRAMME',
+                  taille: AppPolices.paragrapheTexte,
+                ),
+              ),
             ),
             Container(
               padding: EdgeInsets.only(

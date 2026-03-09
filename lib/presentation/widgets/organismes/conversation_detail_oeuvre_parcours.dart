@@ -14,6 +14,9 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/vars.da
 import 'package:visite_musee/routes/app_router.dart';
 import 'package:visite_musee/utils/anecdotes_messages_builder.dart';
 
+import '../../../domain/models/parcours_scenarise.dart';
+import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+
 class ConversationDetailOeuvreParcours extends StatelessWidget {
   ConversationDetailOeuvreParcours({
     required this.oeuvre,
@@ -26,59 +29,48 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
 
   @override
   Widget build(final BuildContext context) {
-    final OeuvreParcours? oeuvreDansLeParcours;
-    late final Parcours? parcoursSuggere;
-    late final bool estDerniereOeuvre;
     final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
 
-    oeuvreDansLeParcours = parcoursState.parcours?.oeuvres
-        .map((final OeuvreParcours e) => e as OeuvreParcours?)
-        .firstWhere(
-          (final OeuvreParcours? oeuvreParcours) =>
-              oeuvreParcours?.oeuvre?.id == oeuvre.id,
-          orElse: () => null,
-        );
-    estDerniereOeuvre = parcoursState.parcours!.oeuvres.any(
-          (final OeuvreParcours oeuvreParcours) =>
-              oeuvreParcours.oeuvreId == oeuvre.id,
-        ) &&
-        oeuvre.id == parcoursState.parcours!.oeuvres.last.oeuvreId;
+    final parcours = parcoursState.parcours;
 
-    final String? idParcoursSuggere = BlocProvider.of<ParcoursCubit>(context)
-        .state
-        .parcours
-        ?.idParcoursSuggere;
+    if (parcours == null) return const SizedBox();
 
-    if (getIt<PublicationCubit>().musee != null) {
-      parcoursSuggere = (idParcoursSuggere != '')
-          ? ParcoursRepository().recupererOeuvresParcours(
-              idParcoursSuggere!,
-              getIt<PublicationCubit>().musee!,
-            )
-          : null;
+    final OeuvreParcours? oeuvreDansLeParcours = parcours.listeOeuvres
+        .where((e) => e.oeuvre?.id == oeuvre.id)
+        .firstOrNull;
+
+    final bool estDerniereOeuvre = parcours.listeOeuvres.isNotEmpty &&
+        parcours.listeOeuvres.last.oeuvreId == oeuvre.id;
+
+    Parcours? parcoursSuggere;
+    final String? idSuggere = parcours.idSuggere;
+    final musee = getIt<PublicationCubit>().musee;
+
+    if (musee != null && idSuggere != null && idSuggere.isNotEmpty) {
+      parcoursSuggere =
+          ParcoursRepository().recupererOeuvresParcours(idSuggere, musee);
     }
 
-    final AnecdoteMessagesBuilder anecdoteMessagesBuilder =
-        AnecdoteMessagesBuilder(
+    final anecdoteMessagesBuilder = AnecdoteMessagesBuilder(
       parcoursState: parcoursState,
       oeuvreParcours: oeuvreDansLeParcours,
       oeuvre: oeuvre,
       estDerniereOeuvre: estDerniereOeuvre,
       estDansParcours: true,
       naviguerVersFinDeParcours: () async {
-        final ParcoursState parcoursState = context.read<ParcoursCubit>().state;
-
         await Navigator.pushNamed(
           context,
           '/page_fin_parcours_conversation',
           arguments: PageFinParcoursConversationArguments(
-            parcoursState.parcours!,
-            parcoursSuggere,
+            parcours: parcours,
+            parcoursSuggere: parcoursSuggere,
+            aGagne: true,
           ),
         );
       },
       continuerParcours: () async {
-        await BlocProvider.of<ParcoursCubit>(context)
+        await context
+            .read<ParcoursCubit>()
             .continuerParcours(oeuvre.id, context);
       },
       continuerConversationAction: () {
@@ -86,17 +78,62 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
           ..supprimerDernierMessage()
           ..attendreProchainMessage();
       },
+      passerOeuvre: () async {
+        context
+            .read<ParcoursCubit>()
+            .allerOeuvreSuivante();
+        await Navigator
+            .pushNamed(
+          context,
+          '/page_oeuvre_conversation',
+          arguments: PageDetailParcoursArguments(
+            context.read<ParcoursCubit>().state.parcours!.isScenarise
+                ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
+                : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
+            false,
+            context.read<ParcoursCubit>().state.parcours!.isScenarise,
+          ),
+        );
+      },
+      faireQuiz: () async {
+        if (context.read<ParcoursCubit>().state.parcours!.isScenarise) {
+          await Navigator.pushNamed(
+            context,
+            '/page_quiz_conversation',
+            arguments: PageQuizConversationArguments(
+              getIt<PublicationCubit>().musee!,
+            ),
+          );
+        }
+      },
+      onAnecdoteLue: () {
+        context.read<ParcoursCubit>().marquerAnecdoteCommeLue();
+      }
     );
 
-    // TODO(bastien): Étrange de se servir de urlAvatar du musee pour l'avatar par défaut
     conversationCubit = ConversationCubit(
-        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(),
+        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(parcours.isScenarise, () {
+          return context.read<ParcoursCubit>().aLuAuMoinsUneAnecdote();
+        }),
         theme: ConversationTheme.SOMBRE,
-        avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '');
+        avatarParDefaut: musee?.urlAvatar ?? '');
 
-    return Conversation(
-      conversationCubit: conversationCubit,
-      scrollable: false,
+    // Changer le bouton de "Passer l'oeuvre" à "Faire le quiz" si au moins une anecdote a été lue
+    return BlocListener<ParcoursCubit, ParcoursState>(
+      listener: (context, state) {
+        final parcoursCubit = context.read<ParcoursCubit>();
+        final bool aLu = parcoursCubit.aLuAuMoinsUneAnecdote();
+        conversationCubit.mettreAJourMessages(
+          anecdoteMessagesBuilder.genererMessagesAnecdote(
+            parcours.isScenarise,
+                () => aLu,
+          ),
+        );
+      },
+      child: Conversation(
+        conversationCubit: conversationCubit,
+        scrollable: false,
+      ),
     );
   }
 }
