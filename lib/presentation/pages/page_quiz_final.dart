@@ -5,16 +5,13 @@ import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
-import 'package:visite_musee/presentation/styles/espacements.dart';
-import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
-import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
-import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/routes/app_router.dart';
-import 'package:visite_musee/utils/page_de_base.dart';
 
 import '../../domain/models/indice.dart';
 import '../cubit/indice/indice_cubit.dart';
+import '../cubit/indice/indice_state.dart';
+import 'package:visite_musee/presentation/widgets/organismes/overlay_recompense.dart';
 
 class PageQuizFinal extends StatefulWidget {
   const PageQuizFinal({super.key});
@@ -32,6 +29,13 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   int nbErreurs = 0;
   bool isAlerteActive = false;
   bool aGagneLocal = false;
+
+  // --- VARIABLES POUR L'OVERLAY ET LES INDICES ---
+  bool _showOverlayRecompense = false;
+  String _currentIndicePath = 'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png';
+
+  // NOUVEAU : Liste pour stocker les indices gagnés pendant CE quiz
+  final List<Indice> _indicesDecouvertsLocalement = [];
 
   @override
   void initState() {
@@ -66,19 +70,44 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     final correctId = _configEnigme!['correctSuspectId'];
 
     if (selectedSuspectId == correctId) {
+      // --- VICTOIRE ---
       setState(() {
         aGagneLocal = true;
         isAlerteActive = true;
       });
     } else {
+      // --- ERREUR ---
       setState(() {
         nbErreurs++;
         _indexEchecs.add(_indexSelectionne!);
         _indexSelectionne = null;
 
         if (nbErreurs >= (_configEnigme!['maxErrors'] ?? 3)) {
+          // ÉCHEC FINAL (Ex: 3ème erreur)
           aGagneLocal = false;
           isAlerteActive = true;
+        } else {
+          // AFFICHER L'INDICE CADEAU (1ère ou 2ème erreur)
+          final indicesList = _configEnigme!['indices'] as List?;
+
+          if (indicesList != null && indicesList.length >= nbErreurs) {
+            final indiceData = indicesList[nbErreurs - 1]; // Récupère l'indice correspondant à l'erreur
+
+            _currentIndicePath = indiceData['image'] ?? indiceData['value'] ?? _currentIndicePath;
+            _showOverlayRecompense = true; // Déclenche l'animation du cadeau
+
+            // --- AJOUT DE L'INDICE DANS NOTRE LISTE LOCALE ---
+            final nouvelIndice = Indice(
+              id: "indice_final_$nbErreurs",
+              type: IndiceType.image, // Adapte si c'est du texte
+              value: _currentIndicePath,
+            );
+
+            // On vérifie qu'on ne l'a pas déjà ajouté, puis on l'ajoute
+            if (!_indicesDecouvertsLocalement.any((i) => i.id == nouvelIndice.id)) {
+              _indicesDecouvertsLocalement.add(nouvelIndice);
+            }
+          }
         }
       });
     }
@@ -101,7 +130,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           arguments: PageFinParcoursConversationArguments(
             parcours: state.parcours,
             aGagne: aGagneLocal,
-            parcoursSuggere: null, // Mets ici ton parcours suggéré si tu l'as passé en argument au quiz
+            parcoursSuggere: null,
           ),
         );
       }
@@ -127,86 +156,91 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           nomImage: aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png',
           texteAlerte: aGagneLocal ? 'Bravo !\nEnquête résolue !' : 'Oh non !\nTu as échoué...',
           onTap: _quitterQuiz,
-          body: Scaffold(
-            backgroundColor: const Color(0xFF1E1E1E), // Fond gris foncé de la capture
-            body: SafeArea(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Header (Bouton Retour + Titre)
-                  // 1. Header (Bouton Retour + Titre)
-                  Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
+          // --- INTÉGRATION DE L'OVERLAY ICI ---
+          body: OverlayRecompense(
+            estVisible: _showOverlayRecompense,
+            cheminIndice: _currentIndicePath,
+            onFermer: () => setState(() => _showOverlayRecompense = false), // Ferme le cadeau au clic
+            child: Scaffold(
+              backgroundColor: const Color(0xFF1E1E1E),
+              body: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 1. Header (Bouton Retour + Titre)
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                            child: IconButton(
+                              icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
+                              onPressed: () {
+                                // Reviens en arrière jusqu'à la conversation sans casser le Cubit
+                                Navigator.popUntil(
+                                    context,
+                                    ModalRoute.withName('/page_oeuvre_conversation')
+                                );
+                              },
+                              padding: const EdgeInsets.all(4),
+                              constraints: const BoxConstraints(),
+                            ),
                           ),
-                          child: IconButton(
-                            icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
-                            onPressed: () {
-                              // Reviens en arrière jusqu'à trouver la page de conversation existante
-                              Navigator.popUntil(
-                                  context,
-                                  ModalRoute.withName('/page_oeuvre_conversation')
-                              );
-                            },
-                            padding: const EdgeInsets.all(4),
-                            constraints: const BoxConstraints(),
+                          const SizedBox(width: 15),
+                          Text(
+                            parcours.titre,
+                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                           ),
-                        ),
-                        const SizedBox(width: 15),
-                        Text(
-                          parcours.titre,
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // 2. Zone Question (Zarafa + Bulle)
-                  _buildZoneQuestion(_configEnigme!['introMessages']?.first ?? "Qui est le coupable ?"),
-
-                  // 3. Texte Tentatives
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 20, bottom: 10),
-                      child: Text(
-                        "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
-                        style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        ],
                       ),
                     ),
-                  ),
 
-                  // 4. Grille des images
-                  Expanded(
-                    child: GridView.builder(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 15,
-                        mainAxisSpacing: 15,
-                        childAspectRatio: 1.1,
+                    // 2. Zone Question (Zarafa + Bulle)
+                    _buildZoneQuestion(_configEnigme!['introMessages']?.first ?? "Qui est le coupable ?"),
+
+                    // 3. Texte Tentatives
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 20, bottom: 10),
+                        child: Text(
+                          "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
+                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                        ),
                       ),
-                      itemCount: suspects.length,
-                      itemBuilder: (context, index) {
-                        final suspect = suspects[index];
-                        return _buildCarteOption(
-                          suspect['imagePath'],
-                          index,
-                          _indexSelectionne == index,
-                          _indexEchecs.contains(index),
-                        );
-                      },
                     ),
-                  ),
 
-                  // 5. Boutons du bas
-                  _buildBarreAction(),
-                ],
+                    // 4. Grille des images
+                    Expanded(
+                      child: GridView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 15,
+                          mainAxisSpacing: 15,
+                          childAspectRatio: 1.1,
+                        ),
+                        itemCount: suspects.length,
+                        itemBuilder: (context, index) {
+                          final suspect = suspects[index];
+                          return _buildCarteOption(
+                            suspect['imagePath'],
+                            index,
+                            _indexSelectionne == index,
+                            _indexEchecs.contains(index),
+                          );
+                        },
+                      ),
+                    ),
+
+                    // 5. Boutons du bas
+                    _buildBarreAction(),
+                  ],
+                ),
               ),
             ),
           ),
@@ -224,7 +258,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           // Image Zarafa
           Image.asset(
             'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
-            height: 140, // Assez grand comme sur la maquette
+            height: 140,
             fit: BoxFit.contain,
           ),
           const SizedBox(width: 10),
@@ -342,79 +376,84 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     );
   }
 
+  // --- POPUP DES INDICES DEBLOQUES (AVEC BLOCBUILDER POUR METTRE A JOUR EN TEMPS REEL) ---
   void _afficherPopupIndices() {
-    // On récupère l'état entier des indices (la Map<Indice, bool>)
-    final mapIndices = context.read<IndiceCubit>().state.listeIndices;
-
-    // --- NOUVEAU : FILTRAGE DES INDICES DEVINES ---
-    // On ne garde dans la liste que les "clés" (les objets Indice) dont la "valeur" (le booléen) est "true"
-    final List<Indice> indicesDevines = mapIndices.entries
-        .where((entry) => entry.value == true)
-        .map((entry) => entry.key)
-        .toList();
-
     showDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.8), // Fond semi-transparent
       builder: (BuildContext context) {
-        return Dialog(
-          backgroundColor: const Color(0xFF1E1E1E),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5)),
-                      child: const Icon(Icons.close, color: Colors.white, size: 18),
+
+        return BlocBuilder<IndiceCubit, IndiceState>(
+          builder: (context, state) {
+
+            // 1. On récupère les indices trouvés tout au long du parcours via le Cubit
+            final List<Indice> indicesDevines = state.listeIndices.entries
+                .where((entry) => entry.value == true)
+                .map((entry) => entry.key)
+                .toList();
+
+            // 2. NOUVEAU : On y ajoute les indices découverts localement pendant ce quiz !
+            indicesDevines.addAll(_indicesDecouvertsLocalement);
+
+            return Dialog(
+              backgroundColor: const Color(0xFF1E1E1E),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Container(
+                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5)),
+                          child: const Icon(Icons.close, color: Colors.white, size: 18),
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      "Voici les indices que tu as pu débloquer au cours du parcours :",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 20),
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.5),
+                      child: indicesDevines.isEmpty
+                          ? const Text("Aucun indice trouvé pour le moment.", style: TextStyle(color: Colors.grey))
+                          : ListView.separated(
+                        shrinkWrap: true,
+                        itemCount: indicesDevines.length,
+                        separatorBuilder: (_, __) => const SizedBox(height: 15),
+                        itemBuilder: (context, index) {
+                          final item = indicesDevines[index];
+                          return _buildElementIndicePopup(item);
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 10),
-                const Text(
-                  "Voici les indices que tu as pu débloquer au cours du parcours :",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 20),
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.5),
-                  child: indicesDevines.isEmpty
-                      ? const Text("Aucun indice trouvé pour le moment.", style: TextStyle(color: Colors.grey))
-                      : ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: indicesDevines.length, // On utilise la nouvelle liste filtrée
-                    separatorBuilder: (_, __) => const SizedBox(height: 15),
-                    itemBuilder: (context, index) {
-                      final item = indicesDevines[index];
-                      return _buildElementIndicePopup(item);
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
   }
 
   Widget _buildElementIndicePopup(dynamic indice) {
-    // Adaptation selon si c'est une image ou du texte
     final bool isImage = indice.type == IndiceType.image;
 
     return Container(
       width: double.infinity,
       padding: isImage ? EdgeInsets.zero : const EdgeInsets.all(15),
       decoration: BoxDecoration(
-        color: isImage ? Colors.transparent : const Color(0xFF4A002A), // Fond légèrement bordeaux pour le texte
+        color: isImage ? Colors.transparent : const Color(0xFF4A002A),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppCouleurs.principale, width: 2), // Bordure rose
+        border: Border.all(color: AppCouleurs.principale, width: 2),
       ),
       child: isImage
           ? ClipRRect(
