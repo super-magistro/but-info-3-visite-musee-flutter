@@ -1,4 +1,3 @@
-
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/text_message.dart';
@@ -22,5 +21,6 @@ class ConversationElementTexteMessage extends ElementDeConversation {
       TextMessage(
         message: texte,
         theme: theme,
+        estUnELementBloquant: estUnELementBloquant,
       );
 }

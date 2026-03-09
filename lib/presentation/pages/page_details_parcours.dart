@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
@@ -11,36 +10,51 @@ import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
 import 'package:visite_musee/presentation/widgets/molecules/lancement_parcours_conversation.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
+import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
-class PageDetailsParcours extends StatelessWidget {
+import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../../routes/app_router.dart';
+
+class PageDetailsParcours extends StatefulWidget {
   const PageDetailsParcours({
-    required this.parcours,
+    required this.infos,
     this.estParcoursDuMoment = false,
+    required this.isParcoursScenarise,
     super.key,
   });
 
   final bool estParcoursDuMoment;
-
-  final Parcours parcours;
+  final InfosCarteParcours infos;
+  final bool isParcoursScenarise;
+  final bool isAlerteActive = false;
 
   @override
-  Widget build(final BuildContext context) =>
-      BlocBuilder<ParcoursCubit, ParcoursState>(
-        builder:
-            (final BuildContext context, final ParcoursState parcoursState) {
-          if (parcoursState is! ParcoursEnCoursState) {
-            return const SizedBox();
-          }
-          return PageDeBase(
+  State<PageDetailsParcours> createState() =>
+      _PageDetailsParcoursConversationState();
+}
+
+class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
+
+  @override
+  Widget build(final BuildContext context) {
+
+    return BlocBuilder<ParcoursCubit, ParcoursState>(
+      builder: (final BuildContext context, final ParcoursState parcoursState) {
+        if (parcoursState is! ParcoursEnCoursState) {
+          return const SizedBox();
+        }
+
+        // Le Calque englobe la PageDeBase
+        return PageDeBase(
             sansMarge: true,
             sansMenu: true,
             children: <Widget>[
               ImageParcoursDetaillee(
-                nomParcours: parcours.titre,
-                image: parcours.image,
-                nombreOeuvre: parcours.oeuvres.length,
-                duree: int.parse(parcours.duree),
+                nomParcours: widget.infos.titre,
+                image: widget.infos.imagePath,
+                nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+                duree: widget.infos.nombreEtapesOuOeuvres,
               ),
               Padding(
                 padding: EdgeInsets.only(
@@ -63,9 +77,9 @@ class PageDetailsParcours extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     TitreDetailParcours(
-                      estParcoursDuMoment: estParcoursDuMoment,
-                      titre: parcours.titre,
-                      nbOeuvre: parcours.oeuvres.length,
+                      estParcoursDuMoment: widget.estParcoursDuMoment,
+                      titre: widget.infos.titre,
+                      nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
                     ),
                     Container(
                       height: MediaQuery.of(context).size.height * 0.66,
@@ -77,16 +91,30 @@ class PageDetailsParcours extends StatelessWidget {
                           topRight: Radius.circular(30),
                         ),
                       ),
-                      child: LancementParcoursConversation(
-                        description: parcours.description,
-                        oeuvres: parcoursState.parcours.oeuvres,
+                      child:
+                      LancementParcoursConversation(
+                        infos: widget.infos,
+                        description: (widget.isParcoursScenarise) ? widget.infos.descriptionCourte : widget.infos.descriptionLongue,
+                        oeuvres: parcoursState.parcours.listeOeuvres,
+                        isParcoursScenarise: widget.isParcoursScenarise,
+                        setAlerteActive: () {
+                          Navigator.of(context).pushNamed(
+                            '/page_oeuvre_conversation',
+                            arguments: PageDetailParcoursArguments(
+                              widget.infos,
+                              widget.estParcoursDuMoment,
+                              widget.isParcoursScenarise,
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
                 ),
               ),
             ],
-          );
-        },
-      );
+        );
+      },
+    );
+  }
 }

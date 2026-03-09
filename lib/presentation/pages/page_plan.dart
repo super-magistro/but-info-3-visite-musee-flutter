@@ -53,6 +53,7 @@ class _PagePlanState extends State<PagePlan> {
   Map<String, List<Widget>> listeCartesOeuvresWidget = <String, List<Widget>>{};
 
   List<SpeedDialChild> creerSpeedDialChild(
+    // numéro abrégé enfant (?)
     final List<Decoupe> listeDecoupe,
     final BuildContext context,
   ) {
@@ -223,6 +224,8 @@ class _PagePlanState extends State<PagePlan> {
                         paireActuelle = state.paireActuelle;
                         niveauActuelle = state.paireActuelle.keys.first.niveau;
                       }
+                      // print(
+                      //     "* page_plan - build() / paireActuelle : $paireActuelle");
                       const Column(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[

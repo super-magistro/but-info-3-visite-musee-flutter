@@ -1,13 +1,13 @@
 import 'dart:math';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
 import 'package:visite_musee/domain/models/oeuvre_parcours.dart';
 import 'package:visite_musee/domain/models/oeuvre_personnalisee.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/repository/parcoursScenarises_repository.dart';
 import 'package:visite_musee/domain/repository/parcours_repository.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
@@ -16,19 +16,72 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 
+import '../../../domain/viewmodels/parcours_interface.dart';
+import '../../../main.dart';
+import '../../../routes/app_router.dart';
+import '../publicationCubit/publication_cubit.dart';
+
 class ParcoursCubit extends Cubit<ParcoursState> {
   final ParcoursRepository parcoursRepository;
+  final ParcoursScenarisesRepository parcoursScenarisesRepository;
 
-  ParcoursCubit({required this.parcoursRepository})
+  ParcoursCubit(
+      {required this.parcoursRepository,
+      required this.parcoursScenarisesRepository})
       : super(const ParcoursInitial());
 
-  void lancerParcours(final String idParcours, final Musee musee) {
-    final Parcours parcoursChoisi =
-        parcoursRepository.recupererOeuvresParcours(idParcours, musee)!;
+  bool? parcoursActuelEstScenarise() {
+    if (state is! ParcoursEnCoursState) {
+      return null;
+    } else {
+      final ParcoursEnCoursState parcoursEnCoursState = state as ParcoursEnCoursState;
+      return parcoursEnCoursState.parcours.isScenarise;
+    }
+  }
+
+  void reinitialiserAucuneAnecdoteLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    emit(stateEnCours.copierAvec(auMoinsUneAnecdote: false));
+  }
+
+  void marquerAnecdoteCommeLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+
+    if (!stateEnCours.aLuAuMoinsUneAnecdote) {
+      emit(stateEnCours.copierAvec(auMoinsUneAnecdote: true));
+    }
+  }
+
+  bool aLuAuMoinsUneAnecdote() {
+    if (state is! ParcoursEnCoursState) return false;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    return stateEnCours.aLuAuMoinsUneAnecdote;
+  }
+
+  void lancerParcours(
+      final String idParcours, final Musee musee, bool isScenarise) {
+    // On déclare la variable avec le type de l'interface
+    final ParcoursInterface? parcoursChoisi;
+
+    if (isScenarise) {
+      parcoursChoisi = parcoursScenarisesRepository
+          .recupererOeuvresParcoursScenarise(int.parse(idParcours), musee);
+    } else {
+      parcoursChoisi =
+          parcoursRepository.recupererOeuvresParcours(idParcours, musee);
+    }
+
+    if (parcoursChoisi == null) return;
+
     final Map<int, bool> oeuvresVues = <int, bool>{};
 
-    // Toute les oeuvres sont non visitées
-    for (final OeuvreParcours oeuvre in parcoursChoisi.oeuvres) {
+    // On utilise 'listeOeuvres' qui est commun aux deux via l'interface
+    for (final OeuvreParcours oeuvre in parcoursChoisi.listeOeuvres) {
       oeuvresVues[oeuvre.position] = false;
     }
 
@@ -48,8 +101,8 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     final ParcoursEnCoursState parcoursEnCoursState =
         state as ParcoursEnCoursState;
 
-    final int index = parcoursEnCoursState.parcours.oeuvres.indexOf(
-      parcoursEnCoursState.parcours.oeuvres.firstWhere(
+    final int index = parcoursEnCoursState.parcours.listeOeuvres.indexOf(
+      parcoursEnCoursState.parcours.listeOeuvres.firstWhere(
         (final OeuvreParcours oeuvreParcours) =>
             oeuvreParcours.oeuvreId == idOeuvre,
       ),
@@ -58,12 +111,22 @@ class ParcoursCubit extends Cubit<ParcoursState> {
     // On se positionne sur l'oeuvre actuelle afin de pouvoir continuer le parcours à partir de l'oeuvre suivante
     // Utile dans le cas où l'utilisateur saute une oeuvre grace a la grille dans le panneau "AU PROGRAMME"
     allerOeuvrePrecise(index);
-    allerOeuvreSuivante();
-    await Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/page_oeuvre_conversation',
-      (final Route<dynamic> route) => false,
-    );
+
+    // quizz après oeuvre
+    if (parcoursEnCoursState.parcours.isScenarise) {
+      await Navigator.pushNamed(
+        context,
+        '/page_quiz_conversation',
+        arguments: PageQuizConversationArguments(
+          // On suppose que le musée est accessible via votre injection de dépendance
+          getIt<PublicationCubit>().musee!,
+        ),
+      );
+    } else {
+      allerOeuvreSuivante();
+      Navigator.pushNamedAndRemoveUntil(
+          context, '/page_oeuvre_conversation', (route) => false);
+    }
   }
 
   void allerOeuvreSuivante() {
@@ -78,6 +141,16 @@ class ParcoursCubit extends Cubit<ParcoursState> {
         oeuvreActuelle: parcoursState.oeuvreActuelle + 1,
       ),
     );
+  }
+
+  Oeuvre? getOeuvreActuelle() {
+    if (state is! ParcoursEnCoursState) {
+      return null;
+    }
+
+    final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
+    return parcoursState
+        .parcours.listeOeuvres[parcoursState.oeuvreActuelle].oeuvre;
   }
 
   void allerOeuvrePrecise(final int position) {
@@ -159,11 +232,11 @@ class ParcoursCubit extends Cubit<ParcoursState> {
 
     final ParcoursEnCoursState parcoursState = state as ParcoursEnCoursState;
 
-    final Oeuvre? oeuvre =
-        parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle].oeuvre;
+    final Oeuvre? oeuvre = parcoursState
+        .parcours.listeOeuvres[parcoursState.oeuvreActuelle].oeuvre;
 
     final OeuvrePersonnalisee oeuvrePersonalisee = parcoursState
-        .parcours.oeuvres[parcoursState.oeuvreActuelle].personnalisation;
+        .parcours.listeOeuvres[parcoursState.oeuvreActuelle].personnalisation;
 
     if (oeuvre == null) {
       return <ElementDeConversation>[];
@@ -177,7 +250,7 @@ class ParcoursCubit extends Cubit<ParcoursState> {
         ),
       if (parcoursState.oeuvreActuelle == 0)
         ConversationElementTexteMessage(
-          'Pour commencer tu vas devoir trouver **${parcoursState.parcours.oeuvres[0].oeuvre!.nom}**',
+          'Pour commencer tu vas devoir trouver **${parcoursState.parcours.listeOeuvres[0].oeuvre!.nom}**',
         ),
       if (parcoursState.oeuvreActuelle != 0)
         _randomMessage(
@@ -189,16 +262,26 @@ class ParcoursCubit extends Cubit<ParcoursState> {
         auteur: oeuvre.imageDeBase.auteur,
         legende: oeuvre.imageDeBase.legende,
       ),
-      if (oeuvrePersonalisee.localisation != null)
+      ConversationElementTexteMessage(
+        "Trouve l'oeuvre dans le musée !",
+      ),
+      ConversationElementTexteMessage(
+        "Elle se trouve au **${oeuvre.salle!.decoupe!.nom}** dans la salle **${oeuvre.salle!.nom}**.",
+      ),
+      if (parcoursState.oeuvreActuelle == 0)
         ConversationElementTexteMessage(
-          oeuvrePersonalisee.localisation == ''
-              ? "Trouve l'oeuvre dans le musée !"
-              : oeuvrePersonalisee.localisation!,
-        )
-      else
-        const ConversationElementTexteMessage(
-          "Trouve l'oeuvre dans le musée !",
+          "Tu peux t'aider de la carte *:% pour mieux te repérer.",
         ),
+      if (oeuvrePersonalisee.localisation != null &&
+          oeuvrePersonalisee.localisation != '' &&
+          oeuvrePersonalisee.localisation!.length >
+              25) // Localisation info is too short to be considered useful
+        ConversationElementTexteMessage("${oeuvrePersonalisee.localisation}")
+      else if (oeuvre.localisation != null &&
+          oeuvre.localisation != '' &&
+          oeuvre.localisation!.length >
+              25) // Localisation info is too short to be considered useful
+        ConversationElementTexteMessage("${oeuvre.localisation}"),
       if (oeuvrePersonalisee.imageLocalisation != null)
         ConversationElementImageMessage(oeuvrePersonalisee.imageLocalisation!),
       const ConversationElementTexteMessage(

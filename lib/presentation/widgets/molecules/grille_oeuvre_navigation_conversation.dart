@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -11,6 +9,11 @@ import 'package:visite_musee/presentation/styles/decoration.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/styles/filtre.dart';
 import 'package:visite_musee/presentation/widgets/atomes/image_stockage.dart';
+
+import '../../../domain/models/parcours.dart';
+import '../../../domain/models/parcours_scenarise.dart';
+import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../../../routes/app_router.dart';
 
 class GrilleOeuvreNavigationConversation extends StatefulWidget {
   const GrilleOeuvreNavigationConversation({
@@ -27,7 +30,6 @@ class GrilleOeuvreNavigationConversation extends StatefulWidget {
 
 class _GrilleOeuvreNavigationConversationState
     extends State<GrilleOeuvreNavigationConversation> {
-
   @override
   Widget build(final BuildContext context) =>
       BlocBuilder<ParcoursCubit, ParcoursState>(
@@ -39,7 +41,7 @@ class _GrilleOeuvreNavigationConversationState
 
           return GridView.builder(
             padding: EdgeInsets.zero,
-            itemCount: parcoursState.parcours.oeuvres.length,
+            itemCount: parcoursState.parcours.listeOeuvres.length,
             shrinkWrap: true,
             gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
               crossAxisSpacing: 3.w,
@@ -58,16 +60,22 @@ class _GrilleOeuvreNavigationConversationState
                   if (index == parcoursState.oeuvreActuelle) {
                     widget.togglePanel();
                   } else {
-                    BlocProvider.of<AppCubit>(context).utilisateurAFiniTutoAuProgramme();
+                    BlocProvider.of<AppCubit>(context)
+                        .utilisateurAFiniTutoAuProgramme();
                     widget.togglePanel();
 
                     context.read<ParcoursCubit>().allerOeuvrePrecise(index);
 
-                    unawaited(
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        '/page_oeuvre_conversation',
-                        (final Route<dynamic> route) => false,
+                    await Navigator
+                        .pushNamed(
+                      context,
+                      '/page_oeuvre_conversation',
+                      arguments: PageDetailParcoursArguments(
+                        context.read<ParcoursCubit>().state.parcours!.isScenarise
+                            ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
+                            : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
+                        false,
+                        context.read<ParcoursCubit>().state.parcours!.isScenarise,
                       ),
                     );
                   }
@@ -98,7 +106,7 @@ class _GrilleOeuvreNavigationConversationState
                               ? AppFiltresSombre.fort
                               : null,
                           image: ImageStockage(
-                            parcoursState.parcours.oeuvres[index].oeuvre!
+                            parcoursState.parcours.listeOeuvres[index].oeuvre!
                                 .imagePrincipale.nom,
                           ),
                           fit: BoxFit.cover,

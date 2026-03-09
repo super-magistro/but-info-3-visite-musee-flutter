@@ -15,12 +15,20 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
-import '../utils/tutoriel.dart';
+import '../../domain/repository/indice_repository.dart';
+import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../cubit/indice/indice_cubit.dart';
+import '../widgets/organismes/calque.dart';
 
 class PageOeuvreConversation extends StatefulWidget {
   const PageOeuvreConversation({
     super.key,
+    this.infos,
+    this.isParcoursScenarise = false,
   });
+
+  final InfosCarteParcours? infos;
+  final bool isParcoursScenarise;
 
   @override
   State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
@@ -29,19 +37,39 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
-  /* keys for the tutoriel */
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
+  bool isAlerteActive = false;
+  int etape = 1; // 1 = Calque big Zarafa, 2 = Calque onboarding, 3 = Plus de calque
 
   @override
   void initState() {
     super.initState();
 
+    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise
+      = context.read<ParcoursCubit>().getOeuvreActuelle()?.id == context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
+
+    // Il n'y a que la première oeuvre d'un parcours scénarisé qui déclenche les calques
+    if (widget.isParcoursScenarise && oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
+      isAlerteActive = true;
+      etape = 1;
+    } else {
+      isAlerteActive = false;
+      etape = 3;
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final indiceCubit = context.read<IndiceCubit>();
+
+      if (!indiceCubit.state.estInitialise) {
+        await _chargerIndices();
+      }
+    });
+
     final ParcoursCubit parcoursCubit = BlocProvider.of<ParcoursCubit>(context);
     final AppCubit appCubit = BlocProvider.of<AppCubit>(context);
 
-    final bool premiereOeuvrePasse =
-        BlocProvider.of<ParcoursCubit>(context).state.oeuvreActuelle! >= 1;
+    final bool premiereOeuvrePasse = parcoursCubit.state.oeuvreActuelle! >= 1;
     final bool tutoAuProgrammeActif =
         premiereOeuvrePasse && !appCubit.state.tutoAuProgrammeFini;
 
@@ -86,30 +114,60 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
         });
       }
     });
+  }
 
-    /* launches the tutoriel when everything is built  */
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (premiereOeuvrePasse == false) {
-        Future.delayed(const Duration(milliseconds: 300), () {
-          Tutoriel.show(context: context, listeTarget: {
-            exitKey: "Appuyez ici pour quitter le parcours",
-            scanKey: "Amusez vous à scanner les QR codes que vous trouverez",
-          });
-        });
+  Future<void> _chargerIndices() async {
+    try {
+      final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
+
+      final indices =
+          await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);
+
+      context.read<IndiceCubit>().initialiserIndices(indices);
+    } catch (e, s) {
+      debugPrint('❌ Error initializing IndiceCubit: $e\n$s');
+    }
+  }
+
+  @override
+  void dispose() {
+    conversation.close();
+    super.dispose();
+  }
+
+  void passerALetapeSuivante() {
+    setState(() {
+      if (etape == 1) {
+        etape = 2;
+      } else {
+        isAlerteActive = false;
       }
     });
   }
 
   @override
-  void dispose() {
-    super.dispose();
-  }
+  Widget build(final BuildContext context) {
 
-  @override
-  Widget build(final BuildContext context) => BarreDuBasParcours(
-        scanKey: scanKey,
-        onPanelClose: onPanelClose,
-        body: Scaffold(
+    String image = "zarafa_introduction_enquête.png";
+    String texte = widget.infos?.descriptionCourte ?? "";
+
+    if (etape == 2) {
+      image = "zarafa_introduction_enigme.png";
+      texte = "Nouvelle énigme !";
+    }
+
+    return Calque(
+        alerteActive: isAlerteActive,
+        nomImage: image,
+        texteAlerte: texte,
+        texteMission: etape == 2 ? widget.infos?.descriptionLongue : null,
+        onTap: passerALetapeSuivante,
+        estCalqueIntroduction: etape == 2,
+        body: BarreDuBasParcours(
+          nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
+          scanKey: scanKey,
+          onPanelClose: onPanelClose,
+          body: Scaffold(
           appBar: PreferredSize(
             preferredSize: Size.fromHeight(
               (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
@@ -134,6 +192,7 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
               ],
             ),
           ),
-        ),
-      );
+      )),
+    );
+  }
 }

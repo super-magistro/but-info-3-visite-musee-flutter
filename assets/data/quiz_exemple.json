@@ -1,0 +1,27 @@
+{
+  "id": "q_wilson_001",
+  "titre": "L'énigme du cri strident",
+  "question": "Lequel de ces singes est connu pour être l'animal le plus bruyant du monde ?",
+  "reponses": [
+    {
+      "id": "rep_01",
+      "titre": "Le singe hurleur",
+      "bonne_reponse": true
+    },
+    {
+      "id": "rep_02",
+      "titre": "Le mandrill",
+      "bonne_reponse": false
+    },
+    {
+      "id": "rep_03",
+      "titre": "Le roi lion",
+      "bonne_reponse": false
+    },
+    {
+      "id": "rep_04",
+      "titre": "L'orang-outan",
+      "bonne_reponse": false
+    }
+  ]
+}

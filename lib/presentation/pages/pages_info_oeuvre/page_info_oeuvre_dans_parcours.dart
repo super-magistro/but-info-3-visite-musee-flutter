@@ -25,9 +25,10 @@ class _PageInfoOeuvreDansParcoursState
             (final BuildContext context, final ParcoursState parcoursState) {
           if (parcoursState is ParcoursEnCoursState) {
             final Oeuvre oeuvre = parcoursState
-                .parcours.oeuvres[parcoursState.oeuvreActuelle].oeuvre!;
+                .parcours.listeOeuvres[parcoursState.oeuvreActuelle].oeuvre!;
 
-            final int tailleParcours = parcoursState.parcours.oeuvres.length;
+            final int tailleParcours =
+                parcoursState.parcours.listeOeuvres.length;
 
             return PageDetailOeuvre(
               oeuvre: oeuvre,

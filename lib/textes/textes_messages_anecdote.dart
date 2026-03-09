@@ -25,6 +25,8 @@ class TextesMessagesAnecdote {
 
   static String messageProchaineAnecdote = 'Oui, super !';
   static String messagePasProchaineAnecdote = "Non, c'est bon !";
+  static String messagePasserOeuvre = "Passer l'oeuvre";
+  static String messageFaireLeQuiz = "Faire le quiz";
   static String messagePasAnecdote =
       "Oups 😅, j'ai un trou de mémoire, je n'ai pas d'anecdote à te raconter pour le moment.";
 
@@ -36,7 +38,7 @@ class TextesMessagesAnecdote {
     final Oeuvre oeuvre,
   ) =>
       parcoursState is ParcoursEnCoursState
-          ? parcoursState.parcours.oeuvres[parcoursState.oeuvreActuelle]
+          ? parcoursState.parcours.listeOeuvres[parcoursState.oeuvreActuelle]
                       .personnalisation.anecdotes!.length ==
                   1
               ? "J'ai une anecdote à te raconter, ça t'intéresse ?"
@@ -58,6 +60,10 @@ class TextesMessagesAnecdote {
 
   static String obtenirMessagePasProchaineAnecdote() =>
       messagePasProchaineAnecdote;
+
+  static String obtenirMessagePasserOeuvre() => messagePasserOeuvre;
+
+  static String obtenirMessageFaireLeQuiz() => messageFaireLeQuiz;
 
   static String obtenirMessagePasAnecdote() => messagePasAnecdote;
 }

@@ -36,7 +36,7 @@ class PageOeuvreLocalisation extends StatelessWidget {
                     image: ImageStockage(
                       parcoursState
                           .parcours
-                          .oeuvres[parcoursState.oeuvreActuelle]
+                          .listeOeuvres[parcoursState.oeuvreActuelle]
                           .oeuvre!
                           .imageLocalisation!,
                     ),
@@ -80,10 +80,10 @@ class PageOeuvreLocalisation extends StatelessWidget {
                             child: SingleChildScrollView(
                               child: InfosLocalisationOeuvre(
                                 nbOeuvresParcours: parcoursState
-                                    .parcours.oeuvres.length
+                                    .parcours.listeOeuvres.length
                                     .toString(),
                                 oeuvre: parcoursState.parcours
-                                    .oeuvres[parcoursState.oeuvreActuelle],
+                                    .listeOeuvres[parcoursState.oeuvreActuelle],
                                 indexOeuvreActuelle:
                                     (parcoursState.oeuvreActuelle + 1)
                                         .toString(),

@@ -9,9 +9,10 @@ import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/molecules/anecdotes_de_l_avatar.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_scan.dart';
 import 'package:visite_musee/presentation/widgets/organismes/conversation_detail_oeuvre_parcours.dart';
-import 'package:visite_musee/presentation/widgets/organismes/conversation_detail_oeuvre_scan.dart';
 import 'package:visite_musee/presentation/widgets/organismes/conversation_detail_oeuvre_visite_libre.dart';
 import 'package:visite_musee/presentation/widgets/organismes/en_quelques_mots.dart';
+
+import 'conversation_detail_oeuvre_scan.dart';
 
 class ContenuDetailOeuvre extends StatelessWidget {
   ContenuDetailOeuvre(

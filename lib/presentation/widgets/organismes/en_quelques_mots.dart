@@ -3,6 +3,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
 import 'package:visite_musee/domain/models/oeuvre_parcours.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/viewmodels/parcours_interface.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
@@ -12,17 +13,18 @@ class EnQuelquesMots extends StatelessWidget {
   EnQuelquesMots({required this.oeuvre, super.key, this.parcours});
 
   final Oeuvre oeuvre;
-  final Parcours? parcours;
+  final ParcoursInterface? parcours;
   late final String descriptionOeuvre;
 
   void loadDescriptionOeuvre() {
     if (parcours != null) {
-      final List<OeuvreParcours> oeuvreDansLeParcoursListe = parcours!.oeuvres
-          .where(
-            (final OeuvreParcours oeuvreParcours) =>
-                oeuvreParcours.oeuvreId == oeuvre.id,
-          )
-          .toList();
+      final List<OeuvreParcours> oeuvreDansLeParcoursListe =
+          parcours!.listeOeuvres
+              .where(
+                (final OeuvreParcours oeuvreParcours) =>
+                    oeuvreParcours.oeuvreId == oeuvre.id,
+              )
+              .toList();
 
       if (oeuvreDansLeParcoursListe.isEmpty) {
         descriptionOeuvre = oeuvre.description;
