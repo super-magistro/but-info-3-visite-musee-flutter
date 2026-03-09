@@ -24,7 +24,6 @@ import '../../domain/models/parcours.dart';
 import '../../domain/models/parcours_scenarise.dart';
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../../routes/app_router.dart';
-import '../cubit/indice/indice_state.dart';
 import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
 class PageQuizConversation extends StatefulWidget {
@@ -49,7 +48,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   bool _quizResolving = false;
   bool _interactionBloquee = false;
 
-  // --- VARIABLES POUR L'OVERLAY ---
   bool _afficherOverlay = false;
   String _cheminImageFinale = "";
 
@@ -59,7 +57,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     conversationCubit = ConversationCubit(
       elementsAAfficher: [],
       theme: ConversationTheme.SOMBRE,
-      avatarParDefaut: widget.musee.urlAvatar ?? '',
+      avatarParDefaut: widget.musee.urlAvatar,
     );
     _initialiserContenuQuiz();
   }
@@ -108,7 +106,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         if (_quizResolving) return;
         _quizResolving = true;
 
-        // On bloque les interactions au début de l'action
         setState(() => _interactionBloquee = true);
 
         conversationCubit.supprimerDernierMessage();
@@ -128,13 +125,11 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             ),
           );
 
-          // Affichage de la liste des indices dans le chat
           final stateIndice = context.read<IndiceCubit>().state;
           conversationCubit.ajouterElement(
               ConversationElementListeIndicesMessage(indices: stateIndice.listeIndices)
           );
 
-          // Récupération de l'image pour l'overlay
           String cheminIndice = "";
           if (stateIndice.dernierIndiceDecouvert != null) {
             cheminIndice = stateIndice.dernierIndiceDecouvert!.value;
@@ -147,7 +142,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             setState(() {
               _cheminImageFinale = cheminIndice;
               _afficherOverlay = true;
-              // Note : _interactionBloquee reste à true tant que l'overlay est ouvert
             });
           }
 
@@ -175,7 +169,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
               _afficherBoutonContinuer();
             }
           } else {
-            // Erreur simple, on recommence
             conversationCubit.ajouterElement(
               const ConversationElementTexteMessage(
                 "Ce n'est pas ça... Il te reste une chance !",
@@ -184,7 +177,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             );
             conversationCubit.ajouterElement(_buildQuizElement(quiz));
 
-            // On débloque pour le nouvel essai
             setState(() {
               _quizResolving = false;
               _interactionBloquee = false;
@@ -195,11 +187,10 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     );
   }
 
-  // 🔥 C'EST ICI LE MANQUANT QUI FAISAIT PLANTER
   void _onFermetureOverlay() {
     setState(() {
       _afficherOverlay = false;
-      _interactionBloquee = false; // Important pour déverrouiller
+      _interactionBloquee = false;
     });
     _afficherBoutonContinuer();
   }
@@ -208,13 +199,12 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
 
-    // Safety check
+
     if (parcoursCubit.state.parcours == null) return;
 
     parcoursCubit.allerOeuvreSuivante();
     parcoursCubit.reinitialiserAucuneAnecdoteLue();
 
-    // Construction des arguments de navigation
     final parcours = parcoursCubit.state.parcours!;
     final infosCarte = parcours.isScenarise
         ? InfosCarteParcours.fromScenarise(parcours as ParcoursScenarise)
@@ -258,7 +248,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
         return OverlayRecompense(
           estVisible: _afficherOverlay,
           cheminIndice: _cheminImageFinale,
-          onFermer: _onFermetureOverlay, // Maintenant ça existe !
+          onFermer: _onFermetureOverlay,
 
           child: Scaffold(
             backgroundColor: AppCouleurs.noir,
