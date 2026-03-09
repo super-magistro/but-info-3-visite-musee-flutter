@@ -20,6 +20,8 @@ flutter-tests:
     paths:
       - coverage/lcov.info
     expire_in: 1 hour
+  only:
+    - dev
 
 build-sonar:
   stage: build-sonar
@@ -41,6 +43,4 @@ build-sonar:
     - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}" -Dsonar.dart.lcov.reportPaths=coverage/lcov.info
   allow_failure: true
   rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-    - if: $CI_COMMIT_BRANCH == 'main'
-    - if: $CI_COMMIT_BRANCH == 'develop'
+    - if: $CI_COMMIT_BRANCH == 'dev'
