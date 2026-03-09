@@ -93,13 +93,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
               ConversationElementTexteMessage(msg, temporisation: 500),
             );
           }
-          // 5. On ajoute la question du quiz
-          /*nouveauxElements.add(
-            ConversationElementTexteMessage(
-              scenario.quiz.question,
-              temporisation: 500,
-            ),
-          );*/
 
           // 6. On ajoute le widget de quiz interactif
           nouveauxElements.add(ConversationElementBouton(
@@ -206,6 +199,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                                       ConversationElementListeIndicesMessage(
                                     indices: state.listeIndices,
                                   ));
+                                  _afficherBoutonContinuer();
                                 }
                               }),
                               BlocListener<ConversationCubit,
@@ -228,14 +222,20 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                                         ),
                                       );
 
-                                      if (QuizReussi != null) {
+                                      if (QuizReussi == true) {
+                                        final cubit =
+                                            context.read<ConversationCubit>();
+                                        cubit.nettoyerConversation();
+                                        context
+                                            .read<IndiceCubit>()
+                                            .IndiceVictory();
+                                      } else if (QuizReussi != null) {
                                         final cubit =
                                             context.read<ConversationCubit>();
 
-                                        // ✅ Supprime le bouton "Commencer le quiz"
+                                        //  Supprime le bouton "Commencer le quiz"
                                         cubit.nettoyerConversation();
 
-                                        // tu fous ça dans le scaffold
                                         _afficherBoutonContinuer();
                                       }
                                     }
