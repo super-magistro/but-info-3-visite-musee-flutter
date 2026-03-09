@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 class SelecteurNote extends StatelessWidget {
   final double note;
   final Function(double) onNoteChanged;
+  final double tailleEtoiles;
 
   const SelecteurNote({
     required this.note,
     required this.onNoteChanged,
+    this.tailleEtoiles = 32,
     super.key,
   });
 
@@ -28,11 +30,11 @@ class SelecteurNote extends StatelessWidget {
             icon = Icons.star_border;
           }
           return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 2.0),
+            padding: const EdgeInsets.symmetric(horizontal: 1.0),
             child: Icon(
               icon,
               color: Colors.white,
-              size: 36,
+              size: tailleEtoiles,
             ),
           );
         }),

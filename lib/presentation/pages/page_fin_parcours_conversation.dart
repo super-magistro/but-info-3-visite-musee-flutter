@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/repository/notation_repository.dart';
 import 'package:visite_musee/domain/viewmodels/parcours_interface.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/pages/camera_screen.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
+import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bulle_recompense.dart';
 import 'package:visite_musee/presentation/widgets/molecules/fin_parcours_conversation.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
+import 'package:visite_musee/presentation/widgets/molecules/selecteur_note.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
+import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
   const PageFinParcoursConversation({
@@ -41,11 +45,85 @@ class _PageFinParcoursConversationState
   late bool aGagneLocal;
   bool afficherBulleRecompense = false;
   double _note = 0;
+  bool _dejaNote = false;
 
   @override
   void initState() {
     super.initState();
     aGagneLocal = false;
+  }
+
+  void _showPopupNotation() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        double tempNote = _note > 0 ? _note : 2.5;
+        return StatefulBuilder(
+          builder: (context, setPopupState) {
+            return AlertDialog(
+              backgroundColor: AppCouleurs.noir,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              title: Texte(
+                contenu: "Noter le parcours",
+                taille: AppPolices.boutonTexte1,
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const SizedBox(height: 10),
+                  SelecteurNote(
+                    note: tempNote,
+                    tailleEtoiles: 40,
+                    onNoteChanged: (val) {
+                      setPopupState(() => tempNote = val);
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+              actionsAlignment: MainAxisAlignment.center,
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text("Annuler",
+                      style: TextStyle(color: Colors.grey[400])),
+                ),
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppCouleurs.principale,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                  ),
+                  onPressed: () {
+                    _validerNote(tempNote);
+                    Navigator.pop(context);
+                  },
+                  child: const Text("Valider",
+                      style: TextStyle(color: Colors.white)),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _validerNote(double noteChoisie) {
+    setState(() {
+      _note = noteChoisie;
+      _dejaNote = true;
+    });
+
+    NotationRepository().sauvegarderNote(
+      parcoursId: widget.parcours.idUnique.toString(),
+      note: noteChoisie,
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Merci pour votre note !')),
+    );
   }
 
   void _ouvrirCamera() {
@@ -158,16 +236,8 @@ class _PageFinParcoursConversationState
                             left: 20,
                             right: 20,
                             child: BarreActionsFinParcours(
-                              note: _note,
-                              onNoteChanged: (nouvelleNote) {
-                                setState(() {
-                                  _note = nouvelleNote;
-                                });
-                              },
-                              onHomePressed: () {
-                                Navigator.pushNamedAndRemoveUntil(
-                                    context, '/page_accueil', (route) => false);
-                              },
+                              isRated: _dejaNote,
+                              onNoterPressed: _showPopupNotation,
                               onCameraPressed: _ouvrirCamera,
                             ),
                           ),

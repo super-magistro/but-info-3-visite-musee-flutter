@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
-import 'package:visite_musee/presentation/widgets/molecules/selecteur_note.dart';
+import 'package:visite_musee/presentation/styles/polices.dart';
+import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
 class BarreActionsFinParcours extends StatelessWidget {
-  final VoidCallback onHomePressed;
   final VoidCallback onCameraPressed;
-  final double note;
-  final Function(double) onNoteChanged;
+  final VoidCallback onNoterPressed;
+  final bool isRated;
 
   const BarreActionsFinParcours({
-    required this.onHomePressed,
     required this.onCameraPressed,
-    required this.note,
-    required this.onNoteChanged,
+    required this.onNoterPressed,
+    this.isRated = false,
     super.key,
   });
 
@@ -20,24 +19,29 @@ class BarreActionsFinParcours extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        // ÉVALUATION (STARS)
-        Expanded(
-          child: Container(
-            height: 56,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: AppCouleurs.principale,
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Center(
-              child: SelecteurNote(
-                note: note,
-                onNoteChanged: onNoteChanged,
+        // BOUTON NOTER (disparaît si déjà noté)
+        if (!isRated)
+          Expanded(
+            child: SizedBox(
+              height: 56,
+              child: TextButton(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppCouleurs.principale,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+                onPressed: onNoterPressed,
+                child: Texte(
+                  contenu: "Noter le parcours",
+                  taille: AppPolices.boutonTexte1,
+                ),
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 16),
+        
+        if (!isRated) const SizedBox(width: 16),
+
         // BOUTON CAMÉRA
         SizedBox(
           height: 56,
