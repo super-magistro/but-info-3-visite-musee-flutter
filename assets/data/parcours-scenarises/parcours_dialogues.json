@@ -3,7 +3,7 @@
     "correctSuspectId": "orangutan",
     "maxErrors": 3,
     "introMessages": [
-      "Félicitations, tu as atteint la fin du parcours **{nomParcours}** !",
+      "Félicitations, tu as atteint la fin du parcours Panique au bal du  !",
       "Voici nos 4 suspects potentiels, selon toi qui a kidnappé mon meilleur ami Wilson ?"
     ],
     "victoryMessages": [

@@ -86,9 +86,25 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   void _quitterQuiz() async {
     setState(() => isAlerteActive = false);
+
+    // Petite pause pour laisser le calque disparaître en douceur
     await Future.delayed(const Duration(milliseconds: 300));
+
     if (mounted) {
-      Navigator.pop(context, aGagneLocal);
+      final state = context.read<ParcoursCubit>().state;
+
+      if (state is ParcoursEnCoursState) {
+        // Redirection vers la page de conversation de fin de parcours
+        Navigator.pushReplacementNamed(
+          context,
+          '/page_fin_parcours_conversation',
+          arguments: PageFinParcoursConversationArguments(
+            parcours: state.parcours,
+            aGagne: aGagneLocal,
+            parcoursSuggere: null, // Mets ici ton parcours suggéré si tu l'as passé en argument au quiz
+          ),
+        );
+      }
     }
   }
 
@@ -118,6 +134,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // 1. Header (Bouton Retour + Titre)
+                  // 1. Header (Bouton Retour + Titre)
                   Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: Row(
@@ -129,7 +146,13 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                           ),
                           child: IconButton(
                             icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
-                            onPressed: () => Navigator.pop(context),
+                            onPressed: () {
+                              // Reviens en arrière jusqu'à trouver la page de conversation existante
+                              Navigator.popUntil(
+                                  context,
+                                  ModalRoute.withName('/page_oeuvre_conversation')
+                              );
+                            },
                             padding: const EdgeInsets.all(4),
                             constraints: const BoxConstraints(),
                           ),
