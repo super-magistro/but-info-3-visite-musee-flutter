@@ -10,6 +10,7 @@ import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
+import 'package:visite_musee/routes/app_router.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
 class PageQuizFinal extends StatefulWidget {
@@ -88,9 +89,22 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   void _quitterQuiz() async {
     setState(() => isAlerteActive = false);
+
+    // On attend un tout petit peu pour laisser l'animation du calque se finir
     await Future.delayed(const Duration(milliseconds: 300));
+
     if (mounted) {
-      Navigator.pop(context, aGagneLocal);
+      // Option A : Remplacer la page actuelle (recommandé pour une fin de parcours)
+      // Cela empêche l'utilisateur de revenir au quiz avec le bouton retour.
+      Navigator.pushReplacementNamed(
+        context,
+        '/page_fin_parcours_conversation', // Mets ici le nom de ta route cible
+        arguments: PageFinParcoursConversationArguments(
+          parcours: context.read<ParcoursCubit>().state.parcours!,
+          aGagne: aGagneLocal,
+          // Ajoute ici les autres arguments nécessaires (parcoursSuggere, etc.)
+        ),
+      );
     }
   }
 
