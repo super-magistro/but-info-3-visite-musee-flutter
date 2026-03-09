@@ -342,12 +342,17 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     );
   }
 
-  // --- POPUP DES INDICES EXACTEMENT COMME LA MAQUETTE ---
   void _afficherPopupIndices() {
-    // Si tu utilises la Map: keys.toList()
-    // final List<Indice> indices = context.read<IndiceCubit>().state.listeIndices.keys.toList();
-    // Si c'est déjà une List :
-    final List<Indice> indicesDynamic = context.read<IndiceCubit>().state.listeIndices.keys.toList();
+    // On récupère l'état entier des indices (la Map<Indice, bool>)
+    final mapIndices = context.read<IndiceCubit>().state.listeIndices;
+
+    // --- NOUVEAU : FILTRAGE DES INDICES DEVINES ---
+    // On ne garde dans la liste que les "clés" (les objets Indice) dont la "valeur" (le booléen) est "true"
+    final List<Indice> indicesDevines = mapIndices.entries
+        .where((entry) => entry.value == true)
+        .map((entry) => entry.key)
+        .toList();
+
     showDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.8), // Fond semi-transparent
@@ -379,14 +384,14 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                 const SizedBox(height: 20),
                 ConstrainedBox(
                   constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.5),
-                  child: indicesDynamic.isEmpty
-                      ? const Text("Aucun indice trouvé.", style: TextStyle(color: Colors.grey))
+                  child: indicesDevines.isEmpty
+                      ? const Text("Aucun indice trouvé pour le moment.", style: TextStyle(color: Colors.grey))
                       : ListView.separated(
                     shrinkWrap: true,
-                    itemCount: indicesDynamic.length,
+                    itemCount: indicesDevines.length, // On utilise la nouvelle liste filtrée
                     separatorBuilder: (_, __) => const SizedBox(height: 15),
                     itemBuilder: (context, index) {
-                      final item = indicesDynamic[index];
+                      final item = indicesDevines[index];
                       return _buildElementIndicePopup(item);
                     },
                   ),

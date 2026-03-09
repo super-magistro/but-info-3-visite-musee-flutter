@@ -58,7 +58,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
       PageRouteBuilder(
         opaque: false, // Important pour la transparence
         pageBuilder: (_, __, ___) => ModalePreviewImage(
-          cheminImage: 'assets/data/images/${widget.cheminIndice}',
+          cheminImage: '${widget.cheminIndice}',
         ),
       ),
     );
@@ -175,7 +175,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
           // AU CLIC SUR L'INDICE -> OUVERTURE MODALE
           onTap: _ouvrirImagePleinEcran,
           child: Image.asset(
-            'assets/data/images/${widget.cheminIndice}',
+            '${widget.cheminIndice}',
             key: const ValueKey('indice'),
             fit: BoxFit.contain,
           ),
