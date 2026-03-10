@@ -160,7 +160,9 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           body: OverlayRecompense(
             estVisible: _showOverlayRecompense,
             cheminIndice: _currentIndicePath,
-            onFermer: () => setState(() => _showOverlayRecompense = false), // Ferme le cadeau au clic
+            // NOUVEAU : On ajoute le texte spécifique
+            messagePersonnalise: "Mauvaise réponse...\nRetente ta chance !",
+            onFermer: () => setState(() => _showOverlayRecompense = false),
             child: Scaffold(
               backgroundColor: const Color(0xFF1E1E1E),
               body: SafeArea(
