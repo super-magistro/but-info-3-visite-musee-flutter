@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
@@ -10,16 +11,12 @@ class OverlayRecompense extends StatefulWidget {
   final String cheminIndice;
   final VoidCallback onFermer;
 
-  // NOUVEAU PARAMÈTRE OPTIONNEL
-  final String? messagePersonnalise;
-
   const OverlayRecompense({
     super.key,
     required this.child,
     required this.estVisible,
     required this.cheminIndice,
     required this.onFermer,
-    this.messagePersonnalise, // Ajouté ici
   });
 
   @override
@@ -30,7 +27,6 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
   // --- CONSTANTES UI ---
   static const Duration _dureeAnimation = Duration(milliseconds: 500);
   static const double _flouMax = 10.0;
-  static const double _tailleImage = 280.0;
   static const double _opaciteFondNoir = 0.6;
 
   // --- ÉTAT ---
@@ -57,7 +53,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
       PageRouteBuilder(
         opaque: false,
         pageBuilder: (_, __, ___) => ModalePreviewImage(
-          cheminImage: '${widget.cheminIndice}',
+          cheminImage: 'assets/data/images/${widget.cheminIndice}',
         ),
       ),
     );
@@ -72,7 +68,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
         return Stack(
           children: [
             _buildArrierePlanFloute(sigma),
-            if (widget.estVisible) _buildOverlayContenu(),
+            if (widget.estVisible) _buildOverlayContenu(context), // On passe le context
           ],
         );
       },
@@ -89,25 +85,48 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
     );
   }
 
-  Widget _buildOverlayContenu() {
+  Widget _buildOverlayContenu(BuildContext context) {
+    // Récupération des dimensions de l'écran
+    final size = MediaQuery.of(context).size;
+    final double screenHeight = size.height;
+    final double screenWidth = size.width;
+
+    // Calcul dynamique de la taille de l'imageue.
+    final double tailleImage = (screenWidth * 0.65).clamp(400.0, 800.0);
+
     return Positioned.fill(
       child: GestureDetector(
         onTap: _gererInteraction,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          color: Colors.black.withOpacity(_opaciteFondNoir), // Remplacé withValues par withOpacity pour compatibilité standard
+          color: Colors.black.withValues(alpha: _opaciteFondNoir),
           padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildTitreAvecContour(),
-              const SizedBox(height: 24),
-              _buildSousTitreExplicatif(),
-              const SizedBox(height: 40),
-              _buildImageCentraleAvecHalo(),
-              const SizedBox(height: 50),
-              _buildInstructionBasDePage(),
-            ],
+
+          // Ajout du Center et SingleChildScrollView pour éviter l'overflow
+          child: Center(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildTitreAvecContour(),
+
+                  // Espacement dynamique
+                  SizedBox(height: screenHeight * 0.03),
+
+                  _buildSousTitreExplicatif(),
+
+                  SizedBox(height: screenHeight * 0.05),
+
+                  _buildImageCentraleAvecHalo(tailleImage), // On passe la taille calculée
+
+                  SizedBox(height: screenHeight * 0.06),
+
+                  _buildInstructionBasDePage(),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -115,13 +134,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
   }
 
   Widget _buildTitreAvecContour() {
-    // MODIFICATION ICI POUR UTILISER LE MESSAGE PERSONNALISÉ
-    String texte;
-    if (_estOuvert) {
-      texte = "Indice découvert !";
-    } else {
-      texte = widget.messagePersonnalise ?? "Nouvel indice !";
-    }
+    final String texte = _estOuvert ? "Indice découvert !" : "Nouvel indice !";
 
     return Stack(
       alignment: Alignment.center,
@@ -147,22 +160,21 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
           : "Nous t'offrons ce nouvel indice pour aiguiller ton enquête !",
       taille: AppPolices.paragrapheTexte.copyWith(
         color: Colors.white,
-        fontSize: 16,
         height: 1.4,
       ),
       alignement: TextAlign.center,
     );
   }
-
-  Widget _buildImageCentraleAvecHalo() {
+  
+  Widget _buildImageCentraleAvecHalo(double tailleImage) {
     return Container(
-      height: _tailleImage,
-      width: _tailleImage,
+      height: tailleImage,
+      width: tailleImage,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(_opaciteFondNoir),
+            color: Colors.black.withValues(alpha: _opaciteFondNoir),
             blurRadius: 80,
             spreadRadius: 10,
           ),
@@ -177,7 +189,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
             ? GestureDetector(
           onTap: _ouvrirImagePleinEcran,
           child: Image.asset(
-            '${widget.cheminIndice}',
+            'assets/data/images/${widget.cheminIndice}',
             key: const ValueKey('indice'),
             fit: BoxFit.contain,
           ),

@@ -151,7 +151,9 @@ class AppRouter {
             final Animation<double> animation,
             final Animation<double> secondaryAnimation,
           ) =>
-              const PageQuizFinal(),
+              PageQuizFinal(
+            musee: getIt<PublicationCubit>().musee!,
+          ),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':

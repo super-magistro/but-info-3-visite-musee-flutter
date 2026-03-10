@@ -58,7 +58,6 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
         estDerniereOeuvre: estDerniereOeuvre,
         estDansParcours: true,
         naviguerVersFinDeParcours: () async {
-
           // --- NOUVEAU : CONDITION SELON LE TYPE DE PARCOURS ---
           if (parcours.isScenarise) {
             // Parcours Scénarisé : On lance le quiz final
@@ -72,6 +71,7 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
               ),
             ) as bool?;
 
+            print("RESULTAT QUIZ : $resultatQuiz");
             if (context.mounted && resultatQuiz != null) {
               Navigator.pushReplacementNamed(
                 context,
@@ -91,7 +91,8 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
               arguments: PageFinParcoursConversationArguments(
                 parcours: parcours,
                 parcoursSuggere: parcoursSuggere,
-                aGagne: true, // Valeur par défaut car pas de notion de victoire/défaite ici
+                aGagne:
+                    true, // Valeur par défaut car pas de notion de victoire/défaite ici
               ),
             );
           }
@@ -107,17 +108,20 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
             ..attendreProchainMessage();
         },
         passerOeuvre: () async {
-          context
-              .read<ParcoursCubit>()
-              .allerOeuvreSuivante();
-          await Navigator
-              .pushNamed(
+          context.read<ParcoursCubit>().allerOeuvreSuivante();
+          await Navigator.pushNamed(
             context,
             '/page_oeuvre_conversation',
             arguments: PageDetailParcoursArguments(
               context.read<ParcoursCubit>().state.parcours!.isScenarise
-                  ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
-                  : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
+                  ? InfosCarteParcours.fromScenarise(context
+                      .read<ParcoursCubit>()
+                      .state
+                      .parcours! as ParcoursScenarise)
+                  : InfosCarteParcours.fromParcours(context
+                      .read<ParcoursCubit>()
+                      .state
+                      .parcours! as Parcours),
               false,
               context.read<ParcoursCubit>().state.parcours!.isScenarise,
             ),
@@ -136,11 +140,11 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
         },
         onAnecdoteLue: () {
           context.read<ParcoursCubit>().marquerAnecdoteCommeLue();
-        }
-    );
+        });
 
     conversationCubit = ConversationCubit(
-        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(parcours.isScenarise, () {
+        elementsAAfficher: anecdoteMessagesBuilder
+            .genererMessagesAnecdote(parcours.isScenarise, () {
           return context.read<ParcoursCubit>().aLuAuMoinsUneAnecdote();
         }),
         theme: ConversationTheme.SOMBRE,
@@ -153,7 +157,7 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
         conversationCubit.mettreAJourMessages(
           anecdoteMessagesBuilder.genererMessagesAnecdote(
             parcours.isScenarise,
-                () => aLu,
+            () => aLu,
           ),
         );
       },
