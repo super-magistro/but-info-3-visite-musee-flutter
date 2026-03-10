@@ -16,8 +16,6 @@ final class GalerieChargement extends GalerieState {
 }
 
 final class GalerieChargee extends GalerieState {
-  // Une Map où la clé est le nom de l'album (ex: "Camera")
-  // et la valeur est la liste des chemins d'images.
   final Map<String, List<String>> albums;
 
   const GalerieChargee({required this.albums});

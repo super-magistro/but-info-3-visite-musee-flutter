@@ -39,6 +39,7 @@ class PreloadDataService {
 
         print("API SUCCESS : Fichier sauvegardé localement");
         print("TAILLE : ${response.body.length} octets");
+        print(await _localPath + "/publication.json");
 
         final List<String> lines = response.body.split('\n');
         final int limit = lines.length > 10 ? 10 : lines.length;

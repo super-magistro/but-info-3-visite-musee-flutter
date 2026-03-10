@@ -26,15 +26,23 @@ class PageDetailsParcours extends StatefulWidget {
   final bool isParcoursScenarise;
 
   @override
-  State<PageDetailsParcours> createState() =>
-      _PageDetailsParcoursState();
+  State<PageDetailsParcours> createState() => _PageDetailsParcoursState();
 }
 
 class _PageDetailsParcoursState extends State<PageDetailsParcours> {
+  bool isAlerteActive = false;
+  late bool aGagneLocal;
+
+  @override
+  void initState() {
+    super.initState();
+
+    /* launch of the stopwatch */
+    BlocProvider.of<ParcoursCubit>(context).startTimer();
+  }
 
   @override
   Widget build(final BuildContext context) {
-
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (final BuildContext context, final ParcoursState parcoursState) {
         if (parcoursState is! ParcoursEnCoursState) {
@@ -46,7 +54,8 @@ class _PageDetailsParcoursState extends State<PageDetailsParcours> {
                 children: [
                   const CircularProgressIndicator(color: Colors.white),
                   const SizedBox(height: 20),
-                  Text("Chargement du parcours...", style: const TextStyle(color: Colors.white)),
+                  Text("Chargement du parcours...",
+                      style: const TextStyle(color: Colors.white)),
                 ],
               ),
             ),
@@ -54,71 +63,74 @@ class _PageDetailsParcoursState extends State<PageDetailsParcours> {
         }
 
         return PageDeBase(
-            sansMarge: true,
-            sansMenu: true,
-            children: <Widget>[
-              ImageParcoursDetaillee(
-                nomParcours: widget.infos.titre,
-                image: widget.infos.imagePath,
-                nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
-                duree: widget.infos.nombreEtapesOuOeuvres,
+          sansMarge: true,
+          sansMenu: true,
+          children: <Widget>[
+            ImageParcoursDetaillee(
+              nomParcours: widget.infos.titre,
+              image: widget.infos.imagePath,
+              nombreOeuvre: widget.infos.nombreEtapesOuOeuvres,
+              duree: widget.infos.nombreEtapesOuOeuvres,
+            ),
+            Padding(
+              padding: EdgeInsets.only(
+                top: AppEspacements.petit,
+                left: AppEspacements.normal,
               ),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: AppEspacements.petit,
-                  left: AppEspacements.normal,
+              child: SafeArea(
+                child: BoutonRetour(
+                  onTap: () async {
+                    /* je reset le timer si je pars pour pas mettre la d*/
+                    BlocProvider.of<ParcoursCubit>(context).resetTimer();
+                    context.read<ParcoursCubit>().reinitialiserParcours();
+                    Navigator.pop(context);
+                  },
                 ),
-                child: SafeArea(
-                  child: BoutonRetour(
-                    onTap: () async {
-                      context.read<ParcoursCubit>().reinitialiserParcours();
-                      Navigator.pop(context);
-                    },
+              ),
+            ),
+            Positioned(
+              bottom: 0,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  TitreDetailParcours(
+                    estParcoursDuMoment: widget.estParcoursDuMoment,
+                    titre: widget.infos.titre,
+                    nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
                   ),
-                ),
-              ),
-              Positioned(
-                bottom: 0,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    TitreDetailParcours(
-                      estParcoursDuMoment: widget.estParcoursDuMoment,
-                      titre: widget.infos.titre,
-                      nbOeuvre: widget.infos.nombreEtapesOuOeuvres,
-                    ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.66,
-                      width: MediaQuery.of(context).size.width,
-                      decoration: const BoxDecoration(
-                        color: AppCouleurs.noir,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(30),
-                          topRight: Radius.circular(30),
-                        ),
-                      ),
-                      child:
-                      LancementParcoursConversation(
-                        infos: widget.infos,
-                        description: (widget.isParcoursScenarise) ? widget.infos.descriptionCourte : widget.infos.descriptionLongue,
-                        oeuvres: parcoursState.parcours.listeOeuvres,
-                        isParcoursScenarise: widget.isParcoursScenarise,
-                        setAlerteActive: () {
-                          Navigator.of(context).pushNamed(
-                            '/page_oeuvre_conversation',
-                            arguments: PageDetailParcoursArguments(
-                              widget.infos,
-                              widget.estParcoursDuMoment,
-                              widget.isParcoursScenarise,
-                            ),
-                          );
-                        },
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.66,
+                    width: MediaQuery.of(context).size.width,
+                    decoration: const BoxDecoration(
+                      color: AppCouleurs.noir,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(30),
+                        topRight: Radius.circular(30),
                       ),
                     ),
-                  ],
-                ),
+                    child: LancementParcoursConversation(
+                      infos: widget.infos,
+                      description: (widget.isParcoursScenarise)
+                          ? widget.infos.descriptionCourte
+                          : widget.infos.descriptionLongue,
+                      oeuvres: parcoursState.parcours.listeOeuvres,
+                      isParcoursScenarise: widget.isParcoursScenarise,
+                      setAlerteActive: () {
+                        Navigator.of(context).pushNamed(
+                          '/page_oeuvre_conversation',
+                          arguments: PageDetailParcoursArguments(
+                            widget.infos,
+                            widget.estParcoursDuMoment,
+                            widget.isParcoursScenarise,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
+          ],
         );
       },
     );
