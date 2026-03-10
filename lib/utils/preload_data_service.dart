@@ -28,7 +28,7 @@ class PreloadDataService {
     try {
       final String slug = dotenv.env['SLUG_MUSEE'] ?? 'museum-de-la-rochelle';
       final url = Uri.parse(
-          'https://nsssssssss-sae5-y21.labs.iut-larochelle.fr/api/export/legacy?slug=$slug');
+          'https://ns-sae5-y21.labs.iut-larochelle.fr/api/export/legacy?slug=$slug');
 
       final response = await http.get(url).timeout(
             const Duration(seconds: 10),

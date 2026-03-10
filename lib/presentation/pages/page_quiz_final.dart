@@ -1,7 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/parcours_scenarise.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
@@ -45,22 +49,70 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   @override
   void initState() {
     super.initState();
-    _loadEnigmeData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadEnigmeData();
+    });
   }
 
   Future<void> _loadEnigmeData() async {
     try {
       final state = context.read<ParcoursCubit>().state;
       if (state is ParcoursEnCoursState) {
-        final String? idParcours = state.parcours.idUnique.toString();
-        // final String response = await DefaultAssetBundle.of(context).loadString(
-        //     'assets/data/parcours-scenarises/parcours_dialogues.json');
-        final data = state.
+        final String idParcours = state.parcours.idUnique.toString();
 
-        final String enigmeKey = "enigme_finale_parcours_$idParcours";
+        String jsonString = "";
+
+        // 1. On cherche d'abord le fichier téléchargé (publication.json) en local
+        try {
+          final directory = await getApplicationDocumentsDirectory();
+          final file = File('${directory.path}/publication.json');
+
+          if (await file.exists()) {
+            jsonString = await file.readAsString();
+          }
+        } catch (e) {
+          debugPrint("⚠️ Impossible de lire le fichier local : $e");
+        }
+
+        // 2. Si le fichier local n'existe pas ou est vide, on prend l'asset natif
+        if (jsonString.isEmpty) {
+          final slug = dotenv.env["SLUG_MUSEE"] ?? "default";
+          jsonString = await rootBundle.loadString('assets/data/$slug.json');
+        }
+
+        // 3. On décode le JSON en Map
+        final data = json.decode(jsonString);
+
+        Map<String, dynamic>? enigmeTrouvee;
+
+        // 🚨 FIX : On suit l'arborescence exacte de ton JSON : contenu -> Fr -> parcours / parcoursScenarise
+        final contenuFr = data['contenu']?['Fr'];
+
+        if (contenuFr != null) {
+          // A. On cherche d'abord dans les parcours classiques
+          final listParcours = contenuFr['parcours'] as List<dynamic>? ?? [];
+          for (var p in listParcours) {
+            if (p['id'].toString() == idParcours || p['idUnique'].toString() == idParcours) {
+              enigmeTrouvee = p['questions']?['enigme_finale'];
+              break;
+            }
+          }
+
+          // B. Si on ne l'a pas trouvé, on cherche dans les parcours scénarisés
+          if (enigmeTrouvee == null) {
+            // Note : dans ton JSON c'est "parcoursScenarise" (sans S à la fin)
+            final listScenarises = contenuFr['parcoursScenarise'] as List<dynamic>? ?? [];
+            for (var p in listScenarises) {
+              if (p['id'].toString() == idParcours || p['idUnique'].toString() == idParcours) {
+                enigmeTrouvee = p['questions']?['enigme_finale'];
+                break;
+              }
+            }
+          }
+        }
 
         setState(() {
-          _configEnigme = data[enigmeKey] ?? data['enigme_finale'];
+          _configEnigme = enigmeTrouvee;
           _isLoading = false;
         });
       }
@@ -134,20 +186,9 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     await Future.delayed(const Duration(milliseconds: 300));
 
     if (mounted) {
-      final state = context.read<ParcoursCubit>().state;
-
-      if (state is ParcoursEnCoursState) {
-        // Redirection vers la page de conversation de fin de parcours
-        Navigator.pushReplacementNamed(
-          context,
-          '/page_fin_parcours_conversation',
-          arguments: PageFinParcoursConversationArguments(
-            parcours: state.parcours,
-            aGagne: aGagneLocal,
-            parcoursSuggere: null,
-          ),
-        );
-      }
+      // 🚨 FIX : On "pop" la page en renvoyant le résultat
+      // ConversationDetailOeuvreParcours va réceptionner ça et rediriger vers la fin
+      Navigator.pop(context, aGagneLocal);
     }
   }
 
@@ -159,6 +200,30 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           return const Scaffold(
             backgroundColor: Color(0xFF1E1E1E),
             body: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        // 🚨 SÉCURITÉ ANTI-CRASH SI L'ÉNIGME EST INTROUVABLE
+        if (_configEnigme == null) {
+          return Scaffold(
+            backgroundColor: const Color(0xFF1E1E1E),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Impossible de charger l'énigme de fin.",
+                    style: TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppCouleurs.principale),
+                    child: const Text("Retour", style: TextStyle(color: Colors.white)),
+                  )
+                ],
+              ),
+            ),
           );
         }
 
@@ -177,6 +242,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           body: OverlayRecompense(
             estVisible: _showOverlayRecompense,
             cheminIndice: _currentIndicePath,
+            messagePersonnalise: "Mauvaise réponse...\nRetente ta chance !",
             onFermer: () => setState(() => _showOverlayRecompense = false),
             child: Scaffold(
               backgroundColor: const Color(0xFF1E1E1E),

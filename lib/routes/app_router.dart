@@ -147,13 +147,11 @@ class AppRouter {
       case '/page_quiz_final':
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-            final BuildContext context,
-            final Animation<double> animation,
-            final Animation<double> secondaryAnimation,
-          ) =>
-              PageQuizFinal(
-            musee: getIt<PublicationCubit>().musee!,
-          ),
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> secondaryAnimation,
+              ) =>
+          const PageQuizFinal(),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':
