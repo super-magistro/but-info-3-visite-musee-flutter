@@ -77,7 +77,7 @@ class _MenuBasState extends State<MenuBas> {
                       fonctionnel: true,
                     ),
                     BoutonMenu(
-                      chemin: '/plan',
+                      chemin: '/page_quiz_final',
                       image: 'assets/icons/icon_map.png',
                       taille: tailleBoutonMenu,
                       texte: 'Carte',
