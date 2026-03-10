@@ -44,24 +44,14 @@ class ListeIndices extends ElementDeConversationWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              /* Nouvel Indice */
-              TextMessage(message: "Voici ton nouvel indice"),
-              _buildIndice(
-                MapEntry(nouvelIndice!, true),
+              TextMessage(
+                message:
+                    "Tu n'as découvert d'indice cette fois ci, mais tout n'est pas joué!",
               ),
-
-              /* affichage des anciens indices*/
-              if (anciensIndices.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                TextMessage(
-                  message: "Voici les indices déjà découverts :",
-                ),
-                _buildOldIndices(anciensIndices, layout),
-              ],
               if (anciensIndices.length != state.nbIndices)
                 TextMessage(
                   message:
-                      "Il te reste $restants indice${restants > 1 ? 's' : ''} à trouver!",
+                      "Il te reste encore $restants indice${restants > 1 ? 's' : ''} à trouver!",
                 ),
               Container(
                 margin: EdgeInsets.only(left: 2.w, top: 1.h, bottom: 1.h),

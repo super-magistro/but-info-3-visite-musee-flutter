@@ -123,12 +123,13 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     }
   }
 
-  void _onFermetureOverlay() {
+  Future<void> _onFermetureOverlay() async {
     setState(() {
       _afficherOverlay = false;
       _interactionBloquee = false;
     });
-    _afficherBoutonContinuer();
+    await Future.delayed(const Duration(milliseconds: 300));
+    await _allerALaSuite();
   }
 
   Future<void> _allerALaSuite() async {
@@ -159,9 +160,8 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   void _afficherBoutonContinuer() {
     if (mounted) {
       conversationCubit.ajouterElements([
-        ConversationElementTexteMessage("Tu as fini le quiz de cette étape!"),
         ConversationElementTexteMessage(
-            "Tu peux maintenant continuer l'enquête et passer à l'oeuvre suivante."),
+            "Donnes tout pout décourvir un indice à l'étape suivante!!"),
         ConversationElementBouton("Appuie pour continuer",
             AppCouleurs.principale, Colors.white, _allerALaSuite),
       ]);
@@ -190,11 +190,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             cheminIndice: _cheminImageFinale,
             onFermer: _onFermetureOverlay,
             child: Scaffold(
-                // ✅ On utilise la couleur de fond de ton thème (sombre)
                 backgroundColor: AppCouleurs.noir,
                 body: SafeArea(
                   child: Column(children: [
-                    // 1. HEADER (L'en-tête arrondi avec le titre et le bouton quitter)
                     Padding(
                       padding: EdgeInsets.all(AppEspacements.normal),
                       child: Container(
@@ -219,8 +217,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                         ),
                       ),
                     ),
-
-                    // 2. CORPS DE LA CONVERSATION QUIZ
                     Expanded(
                       child: _isLoading
                           ? const Center(
@@ -268,16 +264,47 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                                             final cubit = context
                                                 .read<ConversationCubit>();
                                             cubit.nettoyerConversation();
-                                            context
+
+                                            final stateIndice = context
                                                 .read<IndiceCubit>()
-                                                .IndiceVictory();
+                                                .state;
+
+                                            String cheminIndice = "";
+                                            if (stateIndice
+                                                    .dernierIndiceDecouvert !=
+                                                null) {
+                                              cheminIndice = stateIndice
+                                                  .dernierIndiceDecouvert!
+                                                  .value;
+                                            } else if (stateIndice
+                                                .listeIndices.isNotEmpty) {
+                                              cheminIndice = stateIndice
+                                                  .listeIndices.keys.last.value;
+                                            }
+
+                                            // 3️⃣ Affiche l'overlay
+                                            if (mounted) {
+                                              setState(() {
+                                                _cheminImageFinale =
+                                                    cheminIndice;
+                                                _afficherOverlay = true;
+                                              });
+                                            }
                                           } else if (QuizReussi != null) {
                                             final cubit = context
                                                 .read<ConversationCubit>();
-
-                                            //  Supprime le bouton "Commencer le quiz"
+                                            /* Supprime le bouton "Commencer le quiz"*/
                                             cubit.nettoyerConversation();
 
+                                            final stateIndice = context
+                                                .read<IndiceCubit>()
+                                                .state;
+                                            cubit.ajouterElement(
+                                              ConversationElementListeIndicesMessage(
+                                                indices:
+                                                    stateIndice.listeIndices,
+                                              ),
+                                            );
                                             _afficherBoutonContinuer();
                                           }
                                         }
@@ -285,8 +312,8 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                                 ],
                                 child: Conversation(
                                   conversationCubit: conversationCubit,
-                                  scrollable:
-                                      true, // Pour pouvoir scroller si le quiz est long
+                                  scrollable: true,
+                                  /* Pour pouvoir scroller si le quiz est long*/
                                   interactionEnabled: !_interactionBloquee,
                                 ),
                               ),

@@ -135,7 +135,7 @@ class _QuizGrilleState extends State<QuizGrille> {
                       ),
                       SizedBox(height: 5),
                       Text(
-                        "Tu peux revenir au parcours.",
+                        "Tu peux obtenir un indice.",
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -173,9 +173,11 @@ class _QuizGrilleState extends State<QuizGrille> {
                           ? verifierReponse
                           : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: (quizReussi || nbTentatives >= 2)
+                    backgroundColor: (quizReussi)
                         ? Colors.green
-                        : AppCouleurs.principale,
+                        : nbTentatives >= 2
+                            ? Colors.red[800]
+                            : AppCouleurs.principale,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 40,
                       vertical: 12,
@@ -185,9 +187,11 @@ class _QuizGrilleState extends State<QuizGrille> {
                     ),
                   ),
                   child: Text(
-                    (quizReussi || nbTentatives >= 2)
-                        ? "Revenir au parcours"
-                        : "Valider",
+                    (quizReussi)
+                        ? "Obtenir ton indice"
+                        : (nbTentatives >= 2)
+                            ? "Passer à la suite"
+                            : "Valider",
                     style: AppPolices.petitTexte.copyWith(
                       color: AppCouleurs.blanc,
                       fontWeight: FontWeight.bold,
