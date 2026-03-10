@@ -1,6 +1,4 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
@@ -10,7 +8,6 @@ import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detaillee.dart';
 import 'package:visite_musee/presentation/widgets/molecules/lancement_parcours_conversation.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
-import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
@@ -27,14 +24,13 @@ class PageDetailsParcours extends StatefulWidget {
   final bool estParcoursDuMoment;
   final InfosCarteParcours infos;
   final bool isParcoursScenarise;
-  final bool isAlerteActive = false;
 
   @override
   State<PageDetailsParcours> createState() =>
-      _PageDetailsParcoursConversationState();
+      _PageDetailsParcoursState();
 }
 
-class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
+class _PageDetailsParcoursState extends State<PageDetailsParcours> {
 
   @override
   Widget build(final BuildContext context) {
@@ -42,10 +38,21 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (final BuildContext context, final ParcoursState parcoursState) {
         if (parcoursState is! ParcoursEnCoursState) {
-          return const SizedBox();
+          return Scaffold(
+            backgroundColor: AppCouleurs.noir,
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(color: Colors.white),
+                  const SizedBox(height: 20),
+                  Text("Chargement du parcours...", style: const TextStyle(color: Colors.white)),
+                ],
+              ),
+            ),
+          );
         }
 
-        // Le Calque englobe la PageDeBase
         return PageDeBase(
             sansMarge: true,
             sansMenu: true,
@@ -64,9 +71,8 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                 child: SafeArea(
                   child: BoutonRetour(
                     onTap: () async {
-                      BlocProvider.of<ParcoursCubit>(context)
-                          .reinitialiserParcours();
-                      await Navigator.popAndPushNamed(context, '/page_accueil');
+                      context.read<ParcoursCubit>().reinitialiserParcours();
+                      Navigator.pop(context);
                     },
                   ),
                 ),

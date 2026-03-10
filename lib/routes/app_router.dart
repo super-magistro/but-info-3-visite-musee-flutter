@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/domain/models/decoupe.dart';
+import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/repository/decoupe_repository.dart';
+import 'package:visite_musee/domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import 'package:visite_musee/domain/viewmodels/parcours_interface.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/decoupeCubit/decoupe_cubit.dart';
@@ -16,18 +18,16 @@ import 'package:visite_musee/presentation/pages/page_credits.dart';
 import 'package:visite_musee/presentation/pages/page_details_parcours.dart';
 import 'package:visite_musee/presentation/pages/page_fin_parcours_conversation.dart';
 import 'package:visite_musee/presentation/pages/page_galerie.dart';
+import 'package:visite_musee/presentation/pages/page_lancement.dart';
 import 'package:visite_musee/presentation/pages/page_liste_oeuvres.dart';
 import 'package:visite_musee/presentation/pages/page_oeuvre_conversation.dart';
 import 'package:visite_musee/presentation/pages/page_plan.dart';
+import 'package:visite_musee/presentation/pages/page_quiz_conversation.dart';
+import 'package:visite_musee/presentation/pages/page_quiz_final.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
-import 'package:visite_musee/presentation/pages/page_quiz_final.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
 
-import '../domain/models/musee.dart';
-import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
-import '../presentation/pages/page_lancement.dart';
-import '../presentation/pages/page_quiz_conversation.dart';
 import '../utils/file_system.dart';
 import '../utils/gallery_service.dart';
 
@@ -37,10 +37,11 @@ class AppRouter {
       case '/page_lancement':
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-              final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,
-              ) => const PageLancement(),
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
+              const PageLancement(),
           transitionDuration: Duration.zero,
         );
       case '/page_accueil':
@@ -87,17 +88,17 @@ class AppRouter {
 
       case '/page_oeuvre_conversation':
         final PageDetailParcoursArguments argument =
-        routeSettings.arguments! as PageDetailParcoursArguments;
+            routeSettings.arguments! as PageDetailParcoursArguments;
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-              final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> seccondaryAnimation,
-              ) =>
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> seccondaryAnimation,
+          ) =>
               PageOeuvreConversation(
-                infos: argument.infos,
-                isParcoursScenarise: argument.isParcoursScenarise ?? false,
-              ),
+            infos: argument.infos,
+            isParcoursScenarise: argument.isParcoursScenarise,
+          ),
           transitionDuration: Duration.zero,
         );
 
@@ -146,11 +147,11 @@ class AppRouter {
       case '/page_quiz_final':
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-              final BuildContext context,
-              final Animation<double> animation,
-              final Animation<double> secondaryAnimation,
-              ) =>
-          const PageQuizFinal(),
+            final BuildContext context,
+            final Animation<double> animation,
+            final Animation<double> secondaryAnimation,
+          ) =>
+              const PageQuizFinal(),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':

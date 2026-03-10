@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
+import 'package:visite_musee/presentation/cubit/indice/indice_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/atomes/vertical_space.dart';
@@ -10,7 +11,6 @@ import 'package:visite_musee/presentation/widgets/organismes/bandeau_explication
 import 'package:visite_musee/presentation/widgets/organismes/bienvenue_musee.dart';
 import 'package:visite_musee/presentation/widgets/organismes/grille_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/menu_bas.dart';
-import 'package:visite_musee/presentation/cubit/indice/indice_cubit.dart';
 
 class PageAccueil extends StatefulWidget {
   const PageAccueil({
@@ -42,54 +42,54 @@ class _PageAccueilState extends State<PageAccueil> {
 
   @override
   Widget build(final BuildContext context) => Scaffold(
-    backgroundColor: AppCouleurs.noir,
-    endDrawer: const MenuLateral(),
-    body: SafeArea(
-      child: Stack(
-        children: <Widget>[
-          Padding(
-            padding: EdgeInsets.only(
-              bottom: 2.h,
-            ),
-            child: SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppEspacements.espacementLateralPage,
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      BienvenueMusee(
-                        musee: widget.musee,
+        backgroundColor: AppCouleurs.noir,
+        endDrawer: const MenuLateral(),
+        body: SafeArea(
+          child: Stack(
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: 2.h,
+                ),
+                child: SafeArea(
+                  bottom: false,
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppEspacements.espacementLateralPage,
                       ),
-                      const VerticalSpace(),
-                      BandeauExplicationVisiteLibre(
-                        imageVisiteLibre: widget.musee.imageVisiteLibre,
+                      child: Column(
+                        children: <Widget>[
+                          BienvenueMusee(
+                            musee: widget.musee,
+                          ),
+                          const VerticalSpace(),
+                          BandeauExplicationVisiteLibre(
+                            imageVisiteLibre: widget.musee.imageVisiteLibre,
+                          ),
+                          const VerticalSpace(),
+                          GrilleParcours(
+                            parcours: widget.musee.contenuFr.parcours,
+                            parcoursMoment:
+                                widget.musee.contenuFr.parcoursMoment,
+                            musee: widget.musee,
+                            parcoursScenarises:
+                                widget.musee.contenuFr.parcoursScenarise,
+                          ),
+                          SizedBox(
+                            height: MenuBas.height,
+                          ),
+                        ],
                       ),
-                      const VerticalSpace(),
-                      GrilleParcours(
-                        parcours: widget.musee.contenuFr.parcours,
-                        parcoursMoment:
-                        widget.musee.contenuFr.parcoursMoment,
-                        musee: widget.musee,
-                        parcoursScenarises: widget
-                            .musee.contenuScenarise?.parcoursScenarises,
-                      ),
-                      SizedBox(
-                        height: MenuBas.height,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
+              const MenuBas(
+                indexOngletActif: OngletsApp.accueil,
+              ),
+            ],
           ),
-          const MenuBas(
-            indexOngletActif: OngletsApp.accueil,
-          ),
-        ],
-      ),
-    ),
-  );
+        ),
+      );
 }

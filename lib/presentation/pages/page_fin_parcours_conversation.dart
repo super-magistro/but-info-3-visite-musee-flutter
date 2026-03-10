@@ -37,14 +37,14 @@ class PageFinParcoursConversation extends StatefulWidget {
 
 class _PageFinParcoursConversationState
     extends State<PageFinParcoursConversation> {
+  bool isAlerteActive = false;
   late bool aGagneLocal;
   bool afficherBulleRecompense = false;
 
   @override
   void initState() {
     super.initState();
-    // On initialise directement avec le résultat passé en paramètre de la page
-    aGagneLocal = widget.aGagne;
+    aGagneLocal = false;
   }
 
   void _ouvrirCamera() {
@@ -74,6 +74,13 @@ class _PageFinParcoursConversationState
 
   @override
   Widget build(final BuildContext context) {
+    final String imageZarafa =
+    aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png';
+
+    final String texteZarafa = aGagneLocal
+        ? 'Bravo !\nEnquête résolue avec succès !'
+        : 'Oh non !\nPeut-être la prochaine fois...';
+
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (final BuildContext context, final ParcoursState parcoursState) {
         if (parcoursState is! ParcoursEnCoursState) {

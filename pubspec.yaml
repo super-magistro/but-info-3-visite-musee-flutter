@@ -98,7 +98,6 @@ flutter:
     - assets/icons/
     - assets/data/museum-de-la-rochelle.json
     - assets/data/musee-hebre-rochefort.json
-    - assets/data/quiz_exemple.json
     - assets/fonts/Poppins/
     - assets/images_temporaires/
     - assets/identite_musee/
@@ -107,8 +106,6 @@ flutter:
     - assets/fonts/
     - assets/utils/
     - assets/logos/
-    - assets/data/parcours-scenarises/
-    - assets/data/indice_exemple.json
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware.

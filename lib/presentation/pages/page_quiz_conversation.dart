@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
@@ -20,13 +17,13 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
-import '../../domain/models/dialogue.dart';
 import '../../domain/models/parcours.dart';
 import '../../domain/models/parcours_scenarise.dart';
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../../routes/app_router.dart';
 import '../cubit/conversation/conversation_state.dart';
 import '../cubit/indice/indice_state.dart';
+import '../cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
 class PageQuizConversation extends StatefulWidget {
@@ -47,8 +44,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   bool _interactionBloquee = false;
   bool _isInitialized = false;
 
-  final GlobalKey exitKey = GlobalKey();
-
   bool _afficherOverlay = false;
   String _cheminImageFinale = "";
 
@@ -60,7 +55,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
       theme: ConversationTheme.SOMBRE,
       avatarParDefaut: widget.musee.urlAvatar ?? '',
     );
-
     _initialiserContenuQuiz();
   }
 
@@ -77,19 +71,16 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _isInitialized = true;
 
     try {
-      final String contenu = await rootBundle.loadString(
-          'assets/data/parcours-scenarises/parcours_dialogues.json');
-      final Map<String, dynamic> data = json.decode(contenu);
       final stateParcours = context.read<ParcoursCubit>().state;
+      final questionsParcours = context.read<ParcoursScenariseCubit>().state;
 
       if (stateParcours is ParcoursEnCoursState) {
         final String idOeuvre = stateParcours
             .parcours.listeOeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
             .toString();
-        final scenarioData = data['dialogues_par_oeuvre'][idOeuvre];
-
-        if (scenarioData != null) {
-          final scenario = ScenarioDialogue.fromJson(scenarioData);
+        final scenario =
+            questionsParcours.contenuParcours?.dialoguesParOeuvre[idOeuvre];
+        if (scenario != null) {
           if (mounted) setState(() => _isLoading = false);
 
           if (mounted) {
@@ -150,7 +141,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     if (mounted) {
       conversationCubit.ajouterElements([
         ConversationElementTexteMessage(
-            "Donnes tout pout décourvir un indice à l'étape suivante!!"),
+            "Donnes tout pout découvrir un indice à l'étape suivante!!"),
         ConversationElementBouton("Appuie pour continuer",
             AppCouleurs.principale, Colors.white, _allerALaSuite),
       ]);
@@ -158,22 +149,17 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   }
 
   void _terminerLeQuizSansTransition() {
-    final parcoursCubit = context.read<ParcoursCubit>();
-    parcoursCubit.allerOeuvreSuivante();
+    context.read<ParcoursCubit>().allerOeuvreSuivante();
     Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/page_oeuvre_conversation',
-      (route) => false,
-    );
+        context, '/page_oeuvre_conversation', (route) => false);
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (context, parcoursState) {
-        if (parcoursState is! ParcoursEnCoursState) {
+        if (parcoursState is! ParcoursEnCoursState)
           return const SizedBox.shrink();
-        }
 
         return OverlayRecompense(
             estVisible: _afficherOverlay,

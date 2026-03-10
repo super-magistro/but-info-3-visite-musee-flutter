@@ -17,10 +17,24 @@ class PublicationCubit extends Cubit<PublicationState> {
   Future<void> publicationTrouvee() async {
     try {
       emit(PublicationChargement());
-      musee = await repository.trouverPublication()
-        ..hydrater();
-      emit(PublicationChargee(musee!));
-    } on Exception {
+
+      musee = await repository.trouverPublication();
+
+      if (musee != null) {
+        musee!.hydrater();
+        emit(PublicationChargee(musee!));
+      } else {
+        // Cas où le repository renvoie null sans faire d'exception
+        print("🛑 ERREUR : Le repository a renvoyé un musée null");
+        emit(
+            PublicationErreurInternet()); // Ou un autre état d'erreur si tu en as un
+      }
+    } catch (e, stacktrace) {
+      // On capture TOUTES les erreurs (Exception et Error) et on les affiche !
+      print("🚨 CRASH DANS PUBLICATION CUBIT :");
+      print("Erreur : $e");
+      print("Stacktrace : $stacktrace");
+
       emit(PublicationErreurInternet());
     }
   }

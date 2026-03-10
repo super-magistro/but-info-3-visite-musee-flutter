@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:visite_musee/domain/repository/indice_repository.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 import 'package:visite_musee/presentation/cubit/app/app_state.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
@@ -123,10 +123,8 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   Future<void> _chargerIndices() async {
     try {
-      final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
-
       final indicesParcours =
-          await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);
+          context.read<ParcoursScenariseCubit>().state.contenuParcours?.indices;
 
       context.read<IndiceCubit>().initialiserIndices(indicesParcours!);
     } catch (e, s) {
