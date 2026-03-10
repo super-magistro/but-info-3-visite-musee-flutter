@@ -5,8 +5,6 @@ import 'package:visite_musee/domain/models/contenu_langue.dart';
 import 'package:visite_musee/domain/models/decoupe.dart';
 import 'package:visite_musee/domain/models/salle.dart';
 
-import 'contenu_scenarise.dart';
-
 class Musee extends Equatable {
   const Musee({
     required this.nom,
@@ -20,7 +18,6 @@ class Musee extends Equatable {
     required this.versionPublication,
     required this.urlAvatar,
     required this.nomAvatar,
-    this.contenuScenarise,
   });
 
   factory Musee.fromJSON(
@@ -51,12 +48,6 @@ class Musee extends Equatable {
         creditsPhoto: json['metadonnees']['creditsPhotographiques'] as String,
         urlAvatar: (json['metadonnees']['urlAvatar'] ?? '').split('/').last,
         nomAvatar: json['metadonnees']['nomAvatar'] as String,
-        contenuScenarise: jsonScenarise != null
-            ? ContenuScenarise.fromJSON(
-                jsonScenarise,
-                jsonScenariseImage ?? {},
-              )
-            : null,
       );
     } on Exception catch (_) {
       throw Exception('Impossible de créer un objet Musee à partir du JSON');
@@ -74,7 +65,6 @@ class Musee extends Equatable {
   final String creditsPhoto;
   final String urlAvatar;
   final String nomAvatar;
-  final ContenuScenarise? contenuScenarise;
 
   @override
   List<Object?> get props => <Object?>[
@@ -89,16 +79,11 @@ class Musee extends Equatable {
         creditsPhoto,
         urlAvatar,
         nomAvatar,
-        contenuScenarise,
       ];
 
   void hydrater() {
     final mapDecoupes = {for (var d in decoupes) d.id.toString(): d};
     final mapSalles = {for (var s in salles) s.id.toString(): s};
-    // Map de toutes les oeuvres pour les retrouver facilement par ID
-    final mapOeuvresReference = {
-      for (var o in contenuFr.oeuvres) o.id.toString(): o
-    };
 
     // 1. Lier Salles -> Découpes
     for (var salle in salles) {
@@ -109,24 +94,6 @@ class Musee extends Equatable {
     for (var oeuvre in contenuFr.oeuvres) {
       if (oeuvre.salleId != null) {
         oeuvre.salle = mapSalles[oeuvre.salleId.toString()];
-      }
-    }
-
-    // 3. Lier les Oeuvres des PARCOURS SCÉNARISÉS
-    if (contenuScenarise != null) {
-      for (var parcours in contenuScenarise!.parcoursScenarises) {
-        for (var oeuvreParcours in parcours.oe) {
-          // On récupère l'oeuvre complète depuis la liste de référence du musée
-          final oeuvreComplete =
-              mapOeuvresReference[oeuvreParcours.oeuvreId.toString()];
-
-          if (oeuvreComplete != null) {
-            // On injecte l'oeuvre hydratée dans le parcours
-            oeuvreParcours.oeuvre = oeuvreComplete;
-            // Et on s'assure que la salle est bien là aussi
-            oeuvreParcours.salle = oeuvreComplete.salle;
-          }
-        }
       }
     }
   }

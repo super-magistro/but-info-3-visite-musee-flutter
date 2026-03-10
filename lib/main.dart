@@ -7,7 +7,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:provider/single_child_widget.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visite_musee/domain/repository/actualite_repository.dart';
@@ -32,18 +31,13 @@ import 'package:visite_musee/utils/file_system_interface.dart';
 import 'package:visite_musee/utils/local_storage_interface.dart';
 import 'package:visite_musee/utils/preload_data_service.dart';
 import 'package:visite_musee/utils/shared_preference_manager.dart';
-
-import 'domain/repository/indice_repository.dart';
 import 'domain/repository/parcoursScenarises_repository.dart';
 
 final GetIt getIt = GetIt.instance;
 
 Future<void> setUpRepositoryCubit() async {
   getIt
-    //afac
     ..registerSingleton<ParcoursRepository>(ParcoursRepository())
-    ..registerSingleton<IndiceRepository>(IndiceRepository())
-    //fin afac
     ..registerSingleton<PublicationRepository>(PublicationRepository())
     ..registerSingleton<OeuvreRepository>(OeuvreRepository())
     ..registerSingleton<PublicationCubit>(
@@ -80,7 +74,6 @@ Future<void> main() async {
     overlays: <SystemUiOverlay>[],
   );
 
-  // necessarily loads data from assets to internal app files (important for map, for example)
   final Directory baseDir = await getApplicationDocumentsDirectory();
   path = baseDir.path;
   final preloadService = PreloadDataService(
@@ -89,37 +82,33 @@ Future<void> main() async {
 
   await setUpRepositoryCubit();
 
-  runApp(
-    MultiBlocProvider(
-      providers: <SingleChildWidget>[
-        BlocProvider<AppCubit>(
-          create: (final BuildContext context) => AppCubit(),
-        ),
+  runApp(VisiteMuseeApp());
+}
+
+class VisiteMuseeApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    // On crée le ScenariseCubit en premier car le ParcoursCubit en a besoin
+    final scenariseCubit = ParcoursScenariseCubit();
+
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<AppCubit>(create: (_) => AppCubit()),
+        BlocProvider<ParcoursScenariseCubit>.value(value: scenariseCubit),
         BlocProvider<ParcoursCubit>(
-          create: (final BuildContext context) => ParcoursCubit(
+          create: (_) => ParcoursCubit(
             parcoursRepository: ParcoursRepository(),
             parcoursScenarisesRepository: ParcoursScenarisesRepository(),
+            parcoursScenariseCubit: scenariseCubit, // Injection réussie
           ),
         ),
-        // pas sure de ce que je fais
-        BlocProvider<IndiceCubit>(
-          create: (final BuildContext context) => IndiceCubit(),
-        ),
-        BlocProvider<ActualiteCubit>(
-          create: (final BuildContext context) => ActualiteCubit(
-            ActualiteRepository(),
-          ),
-        ),
-        BlocProvider<AudioAnecdoteCubit>(
-          create: (final BuildContext context) => AudioAnecdoteCubit(),
-        ),
-        BlocProvider<ParcoursScenariseCubit>(
-          create: (final BuildContext context) => ParcoursScenariseCubit(),
-        ),
+        BlocProvider<IndiceCubit>(create: (_) => IndiceCubit()),
+        BlocProvider<ActualiteCubit>(create: (_) => ActualiteCubit(ActualiteRepository())),
+        BlocProvider<AudioAnecdoteCubit>(create: (_) => AudioAnecdoteCubit()),
       ],
       child: VisiteMusee(),
-    ),
-  );
+    );
+  }
 }
 
 class VisiteMusee extends StatelessWidget {
@@ -146,5 +135,4 @@ class VisiteMusee extends StatelessWidget {
               ),
         ),
   );
-
 }
