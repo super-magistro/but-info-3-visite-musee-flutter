@@ -86,7 +86,7 @@ class QuizGrilleState extends State<QuizGrille> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           child: Column(
-            mainAxisSize: MainAxisSize.max,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Column(
                 key: TutorielCibles.reponses,
@@ -151,14 +151,30 @@ class QuizGrilleState extends State<QuizGrille> {
                 child: ElevatedButton(
                   onPressed: (selectedIndex != null || quizReussi || nbTentatives >= 2) ? verifierReponse : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: (quizReussi || nbTentatives >= 2) ? Colors.green : AppCouleurs.principale,
-                    padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(45)),
+                    backgroundColor: (quizReussi)
+                        ? Colors.green
+                        : nbTentatives >= 2
+                            ? Colors.red[800]
+                            : AppCouleurs.principale,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 40,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(45),
+                    ),
                   ),
                   key: TutorielCibles.valider,
                   child: Text(
-                    (quizReussi || nbTentatives >= 2) ? "Revenir au parcours" : "Valider",
-                    style: AppPolices.petitTexte.copyWith(color: AppCouleurs.blanc, fontWeight: FontWeight.bold),
+                    (quizReussi)
+                        ? "Obtenir ton indice"
+                        : (nbTentatives >= 2)
+                            ? "Passer à la suite"
+                            : "Valider",
+                    style: AppPolices.petitTexte.copyWith(
+                      color: AppCouleurs.blanc,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               )

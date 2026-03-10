@@ -16,10 +16,19 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../domain/repository/indice_repository.dart';
+import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../cubit/indice/indice_cubit.dart';
+import '../widgets/organismes/calque.dart';
 
 class PageOeuvreConversation extends StatefulWidget {
-  const PageOeuvreConversation({super.key});
+  const PageOeuvreConversation({
+    super.key,
+    this.infos,
+    this.isParcoursScenarise = false,
+  });
+
+  final InfosCarteParcours? infos;
+  final bool isParcoursScenarise;
 
   @override
   State<PageOeuvreConversation> createState() => _PageOeuvreConversationState();
@@ -32,6 +41,18 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   @override
   void initState() {
     super.initState();
+
+    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise
+      = context.read<ParcoursCubit>().getOeuvreActuelle()?.id == context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
+
+    // Il n'y a que la première oeuvre d'un parcours scénarisé qui déclenche les calques
+    if (widget.isParcoursScenarise && oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
+      isAlerteActive = true;
+      etape = 1;
+    } else {
+      isAlerteActive = false;
+      etape = 3;
+    }
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final indiceCubit = context.read<IndiceCubit>();
@@ -91,8 +112,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     });
   }
 
-  /* We get the clues */
-  /* là y on prend l'id du parcours pour plus tard mais pour l'instant on s'en fiche*/
   Future<void> _chargerIndices() async {
     try {
       final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
@@ -110,6 +129,16 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   void dispose() {
     conversation.close();
     super.dispose();
+  }
+
+  void passerALetapeSuivante() {
+    setState(() {
+      if (etape == 1) {
+        etape = 2;
+      } else {
+        isAlerteActive = false;
+      }
+    });
   }
 
   @override
@@ -135,15 +164,10 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
                 padding: EdgeInsets.only(
                   bottom: 40.sp,
                 ),
-                child: Conversation(
-                  conversationCubit: conversation,
-                  scrollable: true,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+      )),
     );
   }
 }

@@ -93,10 +93,10 @@ class _PopupQuizState extends State<PopupQuiz> {
       /* on limite la hauteur de la pop up à 80% de l'écran */
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: screenHeight * 0.8,
-          /* pour la largeur sur tablette */
-          maxWidth: 500,
-        ),
+            maxHeight: screenHeight * 0.8,
+            /* pour la largeur sur tablette */
+            //maxWidth: 500,
+            maxWidth: MediaQuery.of(context).size.width * 0.8),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -106,17 +106,21 @@ class _PopupQuizState extends State<PopupQuiz> {
               Row(
                 key: TutorielCibles.titre,
                 mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   /*sprite the zarafa en mini */
                   SizedBox(
                     width: 80,
-                    child: ClipRect(
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        heightFactor: 0.5,
-                        child: Image.asset(
-                          'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
-                          fit: BoxFit.cover,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 1.0),
+                      child: ClipRect(
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          heightFactor: 0.5,
+                          child: Image.asset(
+                            'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                     ),
@@ -139,7 +143,8 @@ class _PopupQuizState extends State<PopupQuiz> {
                 ],
               ),
 
-              Expanded(
+              /* contenu potentiellement scrollable */
+              Flexible(
                   child: SingleChildScrollView(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -28,6 +28,10 @@ class ConversationCubit extends Cubit<ConversationState> {
   ConversationTheme theme;
   bool estUneListeImbriquee;
 
+  void mettreAJourMessages(List<ElementDeConversation> nouveauxMessages) {
+    emit(state.copierAvec(elementsAAfficher: nouveauxMessages));
+  }
+
   void attendreProchainMessage() {
     if (state.elementsAAfficher.isNotEmpty &&
         state.nombreElementDejaVues < state.elementsAAfficher.length) {
@@ -215,5 +219,12 @@ class ConversationCubit extends Cubit<ConversationState> {
         ),
       );
     }
+  }
+
+  void mettreAJourElements(List<ElementDeConversation> nouveauxMessages) {
+    // On met à jour la source de données du Cubit
+    // Cela permet au bouton de changer de "Passer l'œuvre" à "Faire le Quiz"
+    // tout en restant sur le même écran de conversation.
+    emit(state.copierAvec(elementsAAfficher: nouveauxMessages));
   }
 }
