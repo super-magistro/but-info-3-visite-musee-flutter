@@ -9,6 +9,7 @@ import 'package:visite_musee/presentation/pages/camera_screen.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
+import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bouton_retour.dart';
 import 'package:visite_musee/presentation/widgets/molecules/bulle_recompense.dart';
 import 'package:visite_musee/presentation/widgets/molecules/fin_parcours_conversation.dart';
@@ -18,7 +19,6 @@ import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcour
 import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
-import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
   const PageFinParcoursConversation({
@@ -111,6 +111,8 @@ class _PageFinParcoursConversationState
   }
 
   void _validerNote(double noteChoisie) {
+    final int temps = BlocProvider.of<ParcoursCubit>(context).stopTimer();
+
     setState(() {
       _note = noteChoisie;
       _dejaNote = true;
@@ -119,6 +121,7 @@ class _PageFinParcoursConversationState
     NotationRepository().sauvegarderNote(
       parcoursId: widget.parcours.idUnique.toString(),
       note: noteChoisie,
+      temps: temps.toDouble(),
     );
 
     ScaffoldMessenger.of(context).showSnackBar(

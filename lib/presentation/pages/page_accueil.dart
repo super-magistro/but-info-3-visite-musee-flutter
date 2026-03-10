@@ -24,6 +24,7 @@ class PageAccueil extends StatefulWidget {
 
 class _PageAccueilState extends State<PageAccueil> {
   bool boutonScanClignote = false;
+  final stopwatchParcours = Stopwatch();
 
   @override
   void initState() {

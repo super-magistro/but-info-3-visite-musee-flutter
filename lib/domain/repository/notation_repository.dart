@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
@@ -18,36 +19,42 @@ class NotationRepository {
 
   static const String _cleStockageNotes = 'notes_en_attente';
 
-  String _construireUrl(String parcoursId) => 
+  String _construireUrl(String parcoursId) =>
       'https://ns-sae5-y21.labs.iut-larochelle.fr/api/parcours/$parcoursId/noter';
 
   Future<void> sauvegarderNote({
     required String parcoursId,
     required double note,
+    required double temps,
     String? commentaire,
   }) async {
-    bool envoye = await _envoyerNote(parcoursId, note);
+    bool envoye = await _envoyerNote(parcoursId, note, temps);
 
     if (!envoye) {
-      debugPrint("Échec de l'envoi direct, stockage local de la note pour le parcours $parcoursId.");
+      debugPrint(
+          "Échec de l'envoi direct, stockage local de la note pour le parcours $parcoursId.");
       await _stockerLocalement(parcoursId, note);
     }
   }
 
-  Future<bool> _envoyerNote(String parcoursId, double note) async {
+  Future<bool> _envoyerNote(
+      String parcoursId, double note, double temps) async {
     try {
       final connectivity = await Connectivity().checkConnectivity();
       if (connectivity.contains(ConnectivityResult.none)) return false;
 
       final url = _construireUrl(parcoursId);
-      
-      final response = await http.post(
-        Uri.parse(url),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'note': note,
-        }),
-      ).timeout(const Duration(seconds: 5));
+
+      final response = await http
+          .post(
+            Uri.parse(url),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({
+              'note': note,
+              'temps': temps,
+            }),
+          )
+          .timeout(const Duration(seconds: 5));
 
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
@@ -69,24 +76,26 @@ class NotationRepository {
 
     if (notesEnAttente.isEmpty) return;
 
-    debugPrint("Tentative de synchronisation de ${notesEnAttente.length} notes");
-    
+    debugPrint(
+        "Tentative de synchronisation de ${notesEnAttente.length} notes");
+
     List<String> notesRestantes = [];
 
     for (String noteStr in notesEnAttente) {
       final noteData = jsonDecode(noteStr);
       final String parcoursId = noteData['parcours_id'].toString();
       final double note = noteData['note'].toDouble();
-      
-      bool succes = await _envoyerNote(parcoursId, note);
-      
+      final double temps = noteData['temps'].toDouble();
+
+      bool succes = await _envoyerNote(parcoursId, note, temps);
+
       if (!succes) {
         notesRestantes.add(noteStr);
       }
     }
 
     await prefs.setStringList(_cleStockageNotes, notesRestantes);
-    
+
     if (notesRestantes.isEmpty) {
       debugPrint("Toutes les notes ont été synchronisées.");
     }

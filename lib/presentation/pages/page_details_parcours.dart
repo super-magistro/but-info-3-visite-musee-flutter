@@ -40,6 +40,9 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
   @override
   void initState() {
     super.initState();
+
+    /* launch of the stopwatch */
+    BlocProvider.of<ParcoursCubit>(context).startTimer();
   }
 
   @override
@@ -79,6 +82,8 @@ class _PageDetailsParcoursConversationState extends State<PageDetailsParcours> {
                     child: SafeArea(
                       child: BoutonRetour(
                         onTap: () async {
+                          /* je reset le timer si je pars pour pas mettre la d*/
+                          BlocProvider.of<ParcoursCubit>(context).resetTimer();
                           BlocProvider.of<ParcoursCubit>(context)
                               .reinitialiserParcours();
                           await Navigator.popAndPushNamed(

@@ -24,12 +24,29 @@ import '../publicationCubit/publication_cubit.dart';
 class ParcoursCubit extends Cubit<ParcoursState> {
   final ParcoursRepository parcoursRepository;
   final ParcoursScenarisesRepository parcoursScenarisesRepository;
+  final Stopwatch stopwatch = Stopwatch();
 
   ParcoursCubit(
       {required this.parcoursRepository,
       required this.parcoursScenarisesRepository})
       : super(const ParcoursInitial());
 
+  /* here i am gonna put things or the timer let's see if it works*/
+  void startTimer() {
+    stopwatch.reset();
+    stopwatch.start();
+  }
+
+  int stopTimer() {
+    stopwatch.stop();
+    return stopwatch.elapsed.inMinutes;
+  }
+
+  void resetTimer() {
+    stopwatch.reset();
+  }
+
+  int get elapsedMinutes => stopwatch.elapsed.inMinutes;
   void lancerParcours(
       final String idParcours, final Musee musee, bool isScenarise) {
     // On déclare la variable avec le type de l'interface
