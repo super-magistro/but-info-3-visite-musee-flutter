@@ -6,6 +6,7 @@ import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 import 'package:visite_musee/presentation/cubit/app/app_state.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
@@ -15,7 +16,6 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
-import '../../domain/repository/indice_repository.dart';
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../cubit/indice/indice_cubit.dart';
 import '../widgets/organismes/calque.dart';
@@ -118,12 +118,9 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   Future<void> _chargerIndices() async {
     try {
-      final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
+      final indicesParcours = context.read<ParcoursScenariseCubit>().state.contenuParcours?.indices;
 
-      final indices =
-          await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);
-
-      context.read<IndiceCubit>().initialiserIndices(indices);
+      context.read<IndiceCubit>().initialiserIndices(indicesParcours!);
     } catch (e, s) {
       debugPrint('❌ Error initializing IndiceCubit: $e\n$s');
     }
