@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/musee.dart';
+import 'package:visite_musee/presentation/cubit/indice/indice_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/atomes/vertical_space.dart';
@@ -29,6 +31,14 @@ class _PageAccueilState extends State<PageAccueil> {
   @override
   void initState() {
     super.initState();
+
+    // --- NOUVEAU : VIDER LES INDICES À L'ARRIVÉE SUR L'ACCUEIL ---
+    // On s'assure que le widget est bien monté avant d'appeler le context
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // ⚠️ Remplace "viderIndices" par le nom exact de la méthode dans ton IndiceCubit
+      // qui remet la liste à zéro (ex: reset, reinitialiserIndices, clear...)
+      context.read<IndiceCubit>().reset();
+    });
   }
 
   @override

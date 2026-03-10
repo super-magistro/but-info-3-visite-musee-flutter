@@ -21,12 +21,31 @@ class PublicationRepository {
   }
 
   Future<Musee> trouverPublication() async {
-    final String jsonString = await rootBundle
-        .loadString('assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
-        //.loadString(await _localPath + "/publication.json");
+    String jsonString = "";
 
-    return Musee.fromJSON(
-        jsonDecode(jsonString)
-    );
+    try {
+      // 1. On cherche d'abord le fichier téléchargé par l'API (publication.json)
+      final directory = await getApplicationDocumentsDirectory();
+      final file = File('${directory.path}/publication.json');
+
+      if (await file.exists()) {
+        jsonString = await file.readAsString();
+        print(
+            "✅ Données chargées avec succès depuis le stockage local (publication.json) !");
+      }
+    } catch (e) {
+      print("⚠️ Impossible de lire le fichier local : $e");
+    }
+
+    // 2. Si le fichier local n'existe pas ou est vide, on prend l'asset natif
+    if (jsonString.isEmpty) {
+      final slug = dotenv.env["SLUG_MUSEE"];
+      print(
+          "📦 Données locales introuvables. Chargement de secours depuis assets/data/$slug.json");
+      jsonString = await rootBundle.loadString('assets/data/$slug.json');
+    }
+
+    // 3. On parse le JSON en objet Musee
+    return Musee.fromJSON(jsonDecode(jsonString));
   }
 }

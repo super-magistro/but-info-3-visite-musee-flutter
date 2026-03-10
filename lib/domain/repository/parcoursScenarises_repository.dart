@@ -18,7 +18,7 @@ class ParcoursScenarisesRepository {
         break;
       }
     }
-    
+
     if (parcours == null) {
       return null;
     }
