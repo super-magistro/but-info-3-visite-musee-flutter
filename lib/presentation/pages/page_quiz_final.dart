@@ -1,7 +1,13 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:visite_musee/domain/models/musee.dart';
+import 'package:visite_musee/domain/models/parcours_scenarise.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
@@ -11,6 +17,7 @@ import 'package:visite_musee/presentation/widgets/organismes/overlay_recompense.
 import 'package:visite_musee/routes/app_router.dart';
 
 import '../../domain/models/indice.dart';
+import '../../main.dart';
 import '../cubit/indice/indice_cubit.dart';
 import '../cubit/indice/indice_state.dart';
 
@@ -42,21 +49,70 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   @override
   void initState() {
     super.initState();
-    _loadEnigmeData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadEnigmeData();
+    });
   }
 
   Future<void> _loadEnigmeData() async {
     try {
       final state = context.read<ParcoursCubit>().state;
       if (state is ParcoursEnCoursState) {
-        final String? idParcours = state.parcours.idUnique.toString();
-        final String response = await DefaultAssetBundle.of(context).loadString(
-            'assets/data/parcours-scenarises/parcours_dialogues.json');
-        final data = await json.decode(response);
-        final String enigmeKey = "enigme_finale_parcours_$idParcours";
+        final String idParcours = state.parcours.idUnique.toString();
+
+        String jsonString = "";
+
+        // 1. On cherche d'abord le fichier téléchargé (publication.json) en local
+        try {
+          final directory = await getApplicationDocumentsDirectory();
+          final file = File('${directory.path}/publication.json');
+
+          if (await file.exists()) {
+            jsonString = await file.readAsString();
+          }
+        } catch (e) {
+          debugPrint("⚠️ Impossible de lire le fichier local : $e");
+        }
+
+        // 2. Si le fichier local n'existe pas ou est vide, on prend l'asset natif
+        if (jsonString.isEmpty) {
+          final slug = dotenv.env["SLUG_MUSEE"] ?? "default";
+          jsonString = await rootBundle.loadString('assets/data/$slug.json');
+        }
+
+        // 3. On décode le JSON en Map
+        final data = json.decode(jsonString);
+
+        Map<String, dynamic>? enigmeTrouvee;
+
+        // 🚨 FIX : On suit l'arborescence exacte de ton JSON : contenu -> Fr -> parcours / parcoursScenarise
+        final contenuFr = data['contenu']?['Fr'];
+
+        if (contenuFr != null) {
+          // A. On cherche d'abord dans les parcours classiques
+          final listParcours = contenuFr['parcours'] as List<dynamic>? ?? [];
+          for (var p in listParcours) {
+            if (p['id'].toString() == idParcours || p['idUnique'].toString() == idParcours) {
+              enigmeTrouvee = p['questions']?['enigme_finale'];
+              break;
+            }
+          }
+
+          // B. Si on ne l'a pas trouvé, on cherche dans les parcours scénarisés
+          if (enigmeTrouvee == null) {
+            // Note : dans ton JSON c'est "parcoursScenarise" (sans S à la fin)
+            final listScenarises = contenuFr['parcoursScenarise'] as List<dynamic>? ?? [];
+            for (var p in listScenarises) {
+              if (p['id'].toString() == idParcours || p['idUnique'].toString() == idParcours) {
+                enigmeTrouvee = p['questions']?['enigme_finale'];
+                break;
+              }
+            }
+          }
+        }
 
         setState(() {
-          _configEnigme = data[enigmeKey] ?? data['enigme_finale'];
+          _configEnigme = enigmeTrouvee;
           _isLoading = false;
         });
       }
@@ -70,7 +126,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     if (_indexSelectionne == null || _configEnigme == null) return;
 
     final selectedSuspectId =
-        _configEnigme!['suspects'][_indexSelectionne!]['id'];
+    _configEnigme!['suspects'][_indexSelectionne!]['id'];
     final correctId = _configEnigme!['correctSuspectId'];
 
     if (selectedSuspectId == correctId) {
@@ -96,7 +152,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
           if (indicesList != null && indicesList.length >= nbErreurs) {
             final indiceData = indicesList[
-                nbErreurs - 1]; // Récupère l'indice correspondant à l'erreur
+            nbErreurs - 1]; // Récupère l'indice correspondant à l'erreur
 
             _currentIndicePath = indiceData['image'] ??
                 indiceData['value'] ??
@@ -124,6 +180,9 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   void _quitterQuiz() async {
     if (!isAlerteActive) return;
 
+
+    final bool resultatFinal = aGagneLocal;
+
     setState(() => isAlerteActive = false);
 
     // Petite pause pour laisser le calque disparaître en douceur
@@ -133,16 +192,33 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       final state = context.read<ParcoursCubit>().state;
 
       if (state is ParcoursEnCoursState) {
-        // Redirection vers la page de conversation de fin de parcours
-        Navigator.pushReplacementNamed(
-          context,
-          '/page_fin_parcours_conversation',
-          arguments: PageFinParcoursConversationArguments(
-            parcours: state.parcours,
-            aGagne: aGagneLocal,
-            parcoursSuggere: null,
-          ),
-        );
+
+        if (resultatFinal) {
+          Navigator.pushReplacementNamed(
+            context,
+            '/page_fin_parcours_conversation',
+            arguments: PageFinParcoursConversationArguments(
+              parcours: state.parcours,
+              // On envoie le vrai résultat du quiz
+              aGagne: true,
+              // On peut retrouver le parcours suggéré en demandant au repository
+              parcoursSuggere: null, // On s'en occupe juste en dessous
+            ),
+          );
+        }else{
+          Navigator.pushReplacementNamed(
+            context,
+            '/page_fin_parcours_conversation',
+            arguments: PageFinParcoursConversationArguments(
+              parcours: state.parcours,
+              // On envoie le vrai résultat du quiz
+              aGagne: false,
+              // On peut retrouver le parcours suggéré en demandant au repository
+              parcoursSuggere: null, // On s'en occupe juste en dessous
+            ),
+          );
+        }
+
       }
     }
   }
@@ -158,13 +234,37 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           );
         }
 
+        // 🚨 SÉCURITÉ ANTI-CRASH SI L'ÉNIGME EST INTROUVABLE
+        if (_configEnigme == null) {
+          return Scaffold(
+            backgroundColor: const Color(0xFF1E1E1E),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text(
+                    "Impossible de charger l'énigme de fin.",
+                    style: TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppCouleurs.principale),
+                    child: const Text("Retour", style: TextStyle(color: Colors.white)),
+                  )
+                ],
+              ),
+            ),
+          );
+        }
+
         final parcours = state.parcours;
         final suspects = _configEnigme!['suspects'] as List;
 
         return Calque(
           alerteActive: isAlerteActive,
           nomImage:
-              aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png',
+          aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png',
           texteAlerte: aGagneLocal
               ? 'Bravo !\nEnquête résolue !'
               : 'Oh non !\nTu as échoué...',
@@ -173,7 +273,6 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           body: OverlayRecompense(
             estVisible: _showOverlayRecompense,
             cheminIndice: _currentIndicePath,
-            // NOUVEAU : On ajoute le texte spécifique
             messagePersonnalise: "Mauvaise réponse...\nRetente ta chance !",
             onFermer: () => setState(() => _showOverlayRecompense = false),
             child: Scaffold(
@@ -184,8 +283,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                   children: [
                     // 1. Header (Bouton Retour + Titre)
                     Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0, vertical: 8.0),
+                      padding: const EdgeInsets.all(16.0),
                       child: Row(
                         children: [
                           Container(
@@ -195,14 +293,12 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                             ),
                           ),
                           const SizedBox(width: 15),
-                          Expanded(
-                              child: Text(parcours.titre,
-                                  style: AppPolices.titre1)),
+                          Text(parcours.titre, style: AppPolices.titre1),
                         ],
                       ),
                     ),
 
-                    // 2. Zone Question (Zarafa + Bulle) - Rendue un peu plus compacte
+                    // 2. Zone Question (Zarafa + Bulle)
                     _buildZoneQuestion(_configEnigme!['introMessages']?.first ??
                         "Qui est le coupable ?"),
 
@@ -210,68 +306,42 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: Padding(
-                        padding:
-                            const EdgeInsets.only(right: 20, bottom: 5, top: 5),
+                        padding: const EdgeInsets.only(right: 20, bottom: 10),
                         child: Text(
-                            "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
-                            style: AppPolices.paragrapheTexte),
-                      ),
-                    ),
-
-                    // 4. Grille des images Dynamique (Zéro Scroll)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        // NOUVEAU: LayoutBuilder pour calculer l'espace exact disponible
-                        child: LayoutBuilder(
-                          builder: (context, constraints) {
-                            // On déduit l'espace entre les éléments
-                            const double crossAxisSpacing = 15;
-                            const double mainAxisSpacing = 14;
-
-                            // Calcul de la taille d'une cellule pour remplir l'espace
-                            final double availableWidth = constraints.maxWidth;
-                            final double availableHeight =
-                                constraints.maxHeight;
-
-                            final double cellWidth =
-                                (availableWidth - crossAxisSpacing) / 2;
-                            final double cellHeight =
-                                (availableHeight - mainAxisSpacing) / 2;
-
-                            // Calcul du ratio pour que la grille remplisse parfaitement la zone
-                            // Évite la division par zéro avec une sécurité
-                            final double dynamicAspectRatio =
-                                cellHeight > 0 ? (cellWidth / cellHeight) : 1.0;
-
-                            return GridView.builder(
-                              physics: const NeverScrollableScrollPhysics(),
-                              // Scroll désactivé
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: crossAxisSpacing,
-                                mainAxisSpacing: mainAxisSpacing,
-                                childAspectRatio:
-                                    dynamicAspectRatio, // Ratio magique calculé
-                              ),
-                              itemCount: suspects.length,
-                              itemBuilder: (context, index) {
-                                final suspect = suspects[index];
-                                return _buildCarteOption(
-                                  suspect['imagePath'],
-                                  index,
-                                  _indexSelectionne == index,
-                                  _indexEchecs.contains(index),
-                                );
-                              },
-                            );
-                          },
+                          "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
 
-                    // 5. Boutons du bas (rendus très légèrement plus compacts)
+                    // 4. Grille des images
+                    Expanded(
+                      child: GridView.builder(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 15,
+                          mainAxisSpacing: 15,
+                          childAspectRatio: 1.1,
+                        ),
+                        itemCount: suspects.length,
+                        itemBuilder: (context, index) {
+                          final suspect = suspects[index];
+                          return _buildCarteOption(
+                            suspect['imagePath'],
+                            index,
+                            _indexSelectionne == index,
+                            _indexEchecs.contains(index),
+                          );
+                        },
+                      ),
+                    ),
+
+                    // 5. Boutons du bas
                     _buildBarreAction(),
                   ],
                 ),
@@ -289,15 +359,15 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image Zarafa (réduite de 200 à 120 pour laisser plus de place aux images)
+          // Image Zarafa
           SizedBox(
-            width: 120,
+            width: 200,
             child: Padding(
-              padding: const EdgeInsets.only(top: 10), // Padding réduit
+              padding: const EdgeInsets.only(top: 20),
               child: ClipRect(
                 child: Align(
                   alignment: Alignment.topCenter,
-                  heightFactor: 0.7, // Ajusté pour bien voir Zarafa
+                  heightFactor: 0.6,
                   child: Image.asset(
                     'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
                     fit: BoxFit.cover,
@@ -310,8 +380,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           // Bulle de texte
           Expanded(
             child: Container(
-              margin: const EdgeInsets.only(top: 10), // Margin réduit
-              padding: const EdgeInsets.all(12), // Padding réduit
+              margin: const EdgeInsets.only(top: 20),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: const Color(0xFF333333),
                 borderRadius: BorderRadius.circular(15),
@@ -330,7 +400,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                               .copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 10),
                   Text(question, style: AppPolices.paragrapheTexte),
                 ],
               ),
@@ -345,9 +415,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       String path, int index, bool estSelectionne, bool estEnEchec) {
     return GestureDetector(
       onTap:
-          estEnEchec ? null : () => setState(() => _indexSelectionne = index),
+      estEnEchec ? null : () => setState(() => _indexSelectionne = index),
       child: Stack(
-        fit: StackFit.expand,
         children: [
           Container(
             decoration: BoxDecoration(
@@ -362,7 +431,10 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(11),
-              child: Image.asset(path, fit: BoxFit.cover),
+              child: Image.asset(path,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity),
             ),
           ),
           // Overlay assombri + Croix si erreur
@@ -374,7 +446,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
               ),
               child: Center(
                 child: Image.asset('assets/icons/icon_close.png',
-                    width: 60, height: 60, color: Colors.white),
+                    width: 120, height: 120, color: Colors.white),
               ),
             ),
         ],
@@ -384,19 +456,18 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   Widget _buildBarreAction() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 15),
-      // Marge du bas réduite
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
       child: Column(
         children: [
           // Bouton Vérifier
           SizedBox(
             width: double.infinity,
-            height: 50, // Réduit de 55 à 50
+            height: 55,
             child: ElevatedButton(
               onPressed: _indexSelectionne != null ? _validerReponse : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppCouleurs.principale,
-                disabledBackgroundColor: const Color(0xFF4A4A4A),
+                disabledBackgroundColor: const Color(0xFF4A4A4A), // Gris foncé
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30)),
               ),
@@ -407,16 +478,14 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                   style: AppPolices.paragrapheTexteEnGras),
             ),
           ),
-          const SizedBox(height: 10), // Réduit de 15 à 10
+          const SizedBox(height: 15),
           // Bouton Indices
           SizedBox(
             width: double.infinity,
-            height: 50, // Réduit de 55 à 50
+            height: 55,
             child: ElevatedButton.icon(
               onPressed: _afficherPopupIndices,
-              icon: Icon(Icons.search,
-                  color: AppCouleurs.principale,
-                  size: AppPolices.paragrapheTexteEnGras.fontSize),
+              icon: Icon(Icons.search, color: AppCouleurs.principale),
               label: Text("Besoin d'aide ? Consulte tes indices !",
                   style: AppPolices.paragrapheTexteEnGras),
               style: ElevatedButton.styleFrom(
@@ -465,35 +534,38 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                           decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border:
-                                  Border.all(color: Colors.white, width: 1.5)),
+                              Border.all(color: Colors.white, width: 1.5)),
                           child: const Icon(Icons.close,
                               color: Colors.white, size: 18),
                         ),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Text(
+                    const Text(
                       "Voici les indices que tu as pu débloquer au cours du parcours :",
                       textAlign: TextAlign.center,
-                      style: AppPolices.paragrapheTexteEnGras,
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 20),
                     ConstrainedBox(
                       constraints: BoxConstraints(
                           maxHeight: MediaQuery.of(context).size.height * 0.5),
                       child: indicesDevines.isEmpty
-                          ? Text("Aucun indice trouvé pour le moment.",
-                              style: AppPolices.petitTexteMisEnAvant)
+                          ? const Text("Aucun indice trouvé pour le moment.",
+                          style: TextStyle(color: Colors.grey))
                           : ListView.separated(
-                              shrinkWrap: true,
-                              itemCount: indicesDevines.length,
-                              separatorBuilder: (_, __) =>
-                                  const SizedBox(height: 15),
-                              itemBuilder: (context, index) {
-                                final item = indicesDevines[index];
-                                return _buildElementIndicePopup(item);
-                              },
-                            ),
+                        shrinkWrap: true,
+                        itemCount: indicesDevines.length,
+                        separatorBuilder: (_, __) =>
+                        const SizedBox(height: 15),
+                        itemBuilder: (context, index) {
+                          final item = indicesDevines[index];
+                          return _buildElementIndicePopup(item);
+                        },
+                      ),
                     ),
                   ],
                 ),
@@ -508,6 +580,16 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   Widget _buildElementIndicePopup(dynamic indice) {
     final bool isImage = indice.type == IndiceType.image;
 
+    // 🚨 FIX : On reconstruit le bon chemin de l'image pour éviter l'erreur "Asset not found"
+    String cheminIndice = indice.value;
+    if (isImage && cheminIndice.isNotEmpty) {
+      if (!cheminIndice.startsWith('assets/') && !cheminIndice.startsWith('images/')) {
+        cheminIndice = 'assets/data/images/$cheminIndice';
+      } else if (cheminIndice.startsWith('images/')) {
+        cheminIndice = 'assets/data/$cheminIndice';
+      }
+    }
+
     return Container(
       width: double.infinity,
       padding: isImage ? EdgeInsets.zero : const EdgeInsets.all(15),
@@ -518,10 +600,14 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       ),
       child: isImage
           ? ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(indice.value, fit: BoxFit.cover),
-            )
-          : Text(indice.value, style: AppPolices.paragrapheTexte),
+        borderRadius: BorderRadius.circular(8),
+        child: Image.asset(cheminIndice, fit: BoxFit.cover), // Utilisation du chemin corrigé
+      )
+          : Text(
+        indice.value,
+        style: const TextStyle(color: Colors.white, fontSize: 13),
+        textAlign: TextAlign.center,
+      ),
     );
   }
 }

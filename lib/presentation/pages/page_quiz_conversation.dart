@@ -58,12 +58,14 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _initialiserContenuQuiz();
   }
 
-  void _onFermetureOverlay() async {
+  // 🚨 FIX 1 : On ne navigue plus automatiquement à la suite à la fermeture !
+  // Cela permet à l'utilisateur de voir son nouvel indice dans la conversation
+  // et d'appuyer lui-même sur "Continuer".
+  void _onFermetureOverlay() {
     setState(() {
       _afficherOverlay = false;
       _interactionBloquee = false;
     });
-    await _allerALaSuite();
   }
 
   Future<void> _initialiserContenuQuiz() async {
@@ -79,13 +81,10 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             .parcours.listeOeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
             .toString();
         final scenario =
-            questionsParcours.contenuParcours?.dialoguesParOeuvre[idOeuvre];
+        questionsParcours.contenuParcours?.dialoguesParOeuvre[idOeuvre];
         if (scenario != null) {
           if (mounted) setState(() => _isLoading = false);
 
-          if (mounted) {
-            setState(() => _isLoading = false);
-          }
           final List<ElementDeConversation> nouveauxElements = [];
 
           for (var msg in scenario.messagesIntroduction) {
@@ -97,7 +96,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             "Commencer le quiz",
             AppCouleurs.principale,
             Colors.white,
-            () {
+                () {
               conversationCubit.demanderOuvertureQuiz(scenario.quiz);
             },
           ));
@@ -158,8 +157,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   Widget build(BuildContext context) {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (context, parcoursState) {
-        if (parcoursState is! ParcoursEnCoursState)
+        if (parcoursState is! ParcoursEnCoursState) {
           return const SizedBox.shrink();
+        }
 
         return OverlayRecompense(
             estVisible: _afficherOverlay,
@@ -196,104 +196,102 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                     Expanded(
                       child: _isLoading
                           ? const Center(
-                              child: CircularProgressIndicator(
-                                  color: AppCouleurs.noir))
+                          child: CircularProgressIndicator(
+                              color: AppCouleurs.noir))
                           : BlocProvider.value(
-                              value: conversationCubit,
-                              child: MultiBlocListener(
-                                listeners: [
-                                  BlocListener<IndiceCubit, IndiceState>(
-                                      listener: (context, state) {
-                                    debugPrint(
-                                        '🟣 BlocListener triggered: ${state.lastEvent}');
+                        value: conversationCubit,
+                        child: MultiBlocListener(
+                          listeners: [
+                            BlocListener<IndiceCubit, IndiceState>(
+                                listener: (context, state) {
+                                  if (state.lastEvent ==
+                                      IndiceEvent.victoire) {
+                                    conversationCubit.ajouterElement(
+                                        ConversationElementListeIndicesMessage(
+                                          indices: state.listeIndices,
+                                        ));
+                                    _afficherBoutonContinuer();
+                                  }
+                                }),
+                            BlocListener<ConversationCubit,
+                                ConversationState>(
+                                listenWhen: (previous, current) =>
+                                previous.quizAouvrir !=
+                                    current.quizAouvrir,
+                                listener: (context, state) async {
+                                  if (state.quizAouvrir != null) {
+                                    final quiz = state.quizAouvrir!;
 
-                                    if (state.lastEvent ==
-                                        IndiceEvent.victoire) {
-                                      conversationCubit.ajouterElement(
-                                          ConversationElementListeIndicesMessage(
-                                        indices: state.listeIndices,
-                                      ));
+                                    final bool? QuizReussi =
+                                    await showDialog<bool>(
+                                      context: context,
+                                      barrierDismissible: false,
+                                      builder: (_) => PopupQuiz(
+                                        titre: "Quiz du parcours",
+                                        question: quiz.question,
+                                        reponses: quiz.reponses,
+                                      ),
+                                    );
+
+                                    if (QuizReussi == true) {
+                                      final cubit = context.read<ConversationCubit>();
+                                      cubit.nettoyerConversation();
+
+                                      // 🚨 FIX 2 : ON DIT AU CUBIT QUE L'ON A GAGNÉ POUR DÉBLOQUER L'INDICE !
+                                      // ⚠️ Remplace "debloquerIndice()" par le nom exact de la méthode dans ton IndiceCubit
+                                      // (ex: validerEtape(), victoire(), ajouterIndice(), etc.)
+                                      context.read<IndiceCubit>().IndiceVictory();
+
+                                      // Maintenant l'état contient bien le nouvel indice !
+                                      final stateIndice = context.read<IndiceCubit>().state;
+
+                                      String valeurIndice = "";
+                                      if (stateIndice.dernierIndiceDecouvert != null) {
+                                        valeurIndice = stateIndice.dernierIndiceDecouvert!.value;
+                                      } else if (stateIndice.listeIndices.isNotEmpty) {
+                                        valeurIndice = stateIndice.listeIndices.keys.last.value;
+                                      }
+
+                                      String cheminIndice = "";
+                                      if (valeurIndice.isNotEmpty) {
+                                        if (valeurIndice.startsWith('assets/')) {
+                                          cheminIndice = valeurIndice;
+                                        } else if (valeurIndice.startsWith('images/')) {
+                                          cheminIndice = 'assets/data/$valeurIndice';
+                                        } else {
+                                          cheminIndice = 'assets/data/images/$valeurIndice';
+                                        }
+                                      }
+
+                                      // Affiche l'overlay
+                                      if (mounted) {
+                                        setState(() {
+                                          _cheminImageFinale = cheminIndice;
+                                          _afficherOverlay = true;
+                                        });
+                                      }
+                                    } else if (QuizReussi != null) {
+                                      final cubit = context.read<ConversationCubit>();
+                                      cubit.nettoyerConversation();
+
+                                      final stateIndice = context.read<IndiceCubit>().state;
+                                      cubit.ajouterElement(
+                                        ConversationElementListeIndicesMessage(
+                                          indices: stateIndice.listeIndices,
+                                        ),
+                                      );
                                       _afficherBoutonContinuer();
                                     }
-                                  }),
-                                  BlocListener<ConversationCubit,
-                                          ConversationState>(
-                                      listenWhen: (previous, current) =>
-                                          previous.quizAouvrir !=
-                                          current.quizAouvrir,
-                                      listener: (context, state) async {
-                                        if (state.quizAouvrir != null) {
-                                          final quiz = state.quizAouvrir!;
-
-                                          final bool? QuizReussi =
-                                              await showDialog<bool>(
-                                            context: context,
-                                            barrierDismissible: false,
-                                            builder: (_) => PopupQuiz(
-                                              titre: "Quiz du parcours",
-                                              question: quiz.question,
-                                              reponses: quiz.reponses,
-                                            ),
-                                          );
-
-                                          if (QuizReussi == true) {
-                                            final cubit = context
-                                                .read<ConversationCubit>();
-                                            cubit.nettoyerConversation();
-
-                                            final stateIndice = context
-                                                .read<IndiceCubit>()
-                                                .state;
-
-                                            String cheminIndice = "";
-                                            if (stateIndice
-                                                    .dernierIndiceDecouvert !=
-                                                null) {
-                                              cheminIndice = stateIndice
-                                                  .dernierIndiceDecouvert!
-                                                  .value;
-                                            } else if (stateIndice
-                                                .listeIndices.isNotEmpty) {
-                                              cheminIndice = stateIndice
-                                                  .listeIndices.keys.last.value;
-                                            }
-
-                                            // 3️⃣ Affiche l'overlay
-                                            if (mounted) {
-                                              setState(() {
-                                                _cheminImageFinale =
-                                                    cheminIndice;
-                                                _afficherOverlay = true;
-                                              });
-                                            }
-                                          } else if (QuizReussi != null) {
-                                            final cubit = context
-                                                .read<ConversationCubit>();
-                                            /* Supprime le bouton "Commencer le quiz"*/
-                                            cubit.nettoyerConversation();
-
-                                            final stateIndice = context
-                                                .read<IndiceCubit>()
-                                                .state;
-                                            cubit.ajouterElement(
-                                              ConversationElementListeIndicesMessage(
-                                                indices:
-                                                    stateIndice.listeIndices,
-                                              ),
-                                            );
-                                            _afficherBoutonContinuer();
-                                          }
-                                        }
-                                      })
-                                ],
-                                child: Conversation(
-                                  conversationCubit: conversationCubit,
-                                  scrollable: true,
-                                  /* Pour pouvoir scroller si le quiz est long*/
-                                  interactionEnabled: !_interactionBloquee,
-                                ),
-                              ),
-                            ),
+                                  }
+                                })
+                          ],
+                          child: Conversation(
+                            conversationCubit: conversationCubit,
+                            scrollable: true,
+                            interactionEnabled: !_interactionBloquee,
+                          ),
+                        ),
+                      ),
                     ),
                   ]),
                 )));

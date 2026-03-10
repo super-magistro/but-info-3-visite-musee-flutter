@@ -31,8 +31,8 @@ class PreloadDataService {
           'https://ns-sae5-y21.labs.iut-larochelle.fr/api/export/legacy?slug=$slug');
 
       final response = await http.get(url).timeout(
-        const Duration(seconds: 10),
-      );
+            const Duration(seconds: 10),
+          );
 
       if (response.statusCode == 200 && response.body.isNotEmpty) {
         await file.writeAsString(response.body);
@@ -51,9 +51,11 @@ class PreloadDataService {
 
       if (await file.exists()) {
         final int size = await file.length();
-        print("MODE OFFLINE : Utilisation de la copie locale existante ($size octets)");
+        print(
+            "MODE OFFLINE : Utilisation de la copie locale existante ($size octets)");
       } else {
-        print("ERREUR CRITIQUE : Aucune donnée API et aucun fichier local trouvé");
+        print(
+            "ERREUR CRITIQUE : Aucune donnée API et aucun fichier local trouvé");
       }
     }
   }
