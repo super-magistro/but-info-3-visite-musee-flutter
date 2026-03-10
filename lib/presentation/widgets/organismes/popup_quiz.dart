@@ -31,10 +31,10 @@ class PopupQuiz extends StatelessWidget {
       /* on limite la hauteur de la pop up à 80% de l'écran */
       child: ConstrainedBox(
         constraints: BoxConstraints(
-          maxHeight: screenHeight * 0.8,
-          /* pour la largeur sur tablette */
-          maxWidth: 500,
-        ),
+            maxHeight: screenHeight * 0.8,
+            /* pour la largeur sur tablette */
+            //maxWidth: 500,
+            maxWidth: MediaQuery.of(context).size.width * 0.8),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -74,7 +74,7 @@ class PopupQuiz extends StatelessWidget {
               ),
 
               /* contenu potentiellement scrollable */
-              Expanded(
+              Flexible(
                   child: SingleChildScrollView(
                       child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

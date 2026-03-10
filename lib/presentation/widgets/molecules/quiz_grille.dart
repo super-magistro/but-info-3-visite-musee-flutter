@@ -86,7 +86,7 @@ class _QuizGrilleState extends State<QuizGrille> {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           child: Column(
-            mainAxisSize: MainAxisSize.max,
+            mainAxisSize: MainAxisSize.min,
             children: [
               ...List.generate(widget.reponses.length, (index) {
                 final reponse = widget.reponses[index];
@@ -109,6 +109,7 @@ class _QuizGrilleState extends State<QuizGrille> {
                 }
                 /* Widget contenant une réponse */
                 return QuizCase(
+                  key: Key('quiz_answer_$index'),
                   titre: reponse.titre,
                   couleur: couleur,
                   icone: icone,
