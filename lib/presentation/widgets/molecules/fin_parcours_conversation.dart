@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -14,23 +15,16 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/convers
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_espacement.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_gallerie_message.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_reponses.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
-
-import '../../../domain/models/enigme_finale.dart';
 import '../../../domain/models/parcours_scenarise.dart';
-import '../../cubit/indice/indice_cubit.dart';
-import '../../cubit/indice/indice_state.dart';
-import '../../cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
-import '../templates/conversation/text_message/element_indice_message.dart';
-import '../templates/conversation/text_message/element_liste_indice_message.dart';
 
 class FinParcoursConversation extends StatefulWidget {
   const FinParcoursConversation({
     required this.nomParcours,
     required this.parcoursSuggere,
     required this.context,
+    this.aGagne = true, // Paramètre ajouté pour savoir si victoire ou défaite
     this.onResultatEnigme,
     super.key,
   });
@@ -38,23 +32,16 @@ class FinParcoursConversation extends StatefulWidget {
   final String nomParcours;
   final Parcours? parcoursSuggere;
   final BuildContext context;
+  final bool aGagne;
   final Function(bool aGagne)? onResultatEnigme;
 
   @override
-  State<FinParcoursConversation> createState() =>
-      _FinParcoursConversationState();
+  State<FinParcoursConversation> createState() => _FinParcoursConversationState();
 }
 
 class _FinParcoursConversationState extends State<FinParcoursConversation> {
   late ConversationCubit conversation;
-  late IndiceState indiceState;
-  EnigmeFinal? _enigme;
-
-  String? _selectedSuspectId;
-  final Set<String> _eliminatedSuspectsIds = {};
-  bool _quizResolu = false;
-
-  int _errorCount = 0;
+  Map<String, dynamic>? _config;
   bool _isLoading = true;
 
   @override
@@ -66,29 +53,44 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
     conversation = ConversationCubit(
       theme: ConversationTheme.SOMBRE,
-      elementsAAfficher: [],
+      elementsAAfficher: estScenarise ? [] : _initialiserElementsClassiques(),
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
 
     if (estScenarise) {
-      _initEnigmeScenarisee();
+      _loadConfiguration();
     } else {
-      conversation.ajouterElements(_initialiserElementsClassiques());
       setState(() => _isLoading = false);
     }
   }
 
-  void _initEnigmeScenarisee() {
-    final scenariseState = context.read<ParcoursScenariseCubit>().state;
-    
-    if (scenariseState.contenuParcours != null) {
-      _enigme = scenariseState.contenuParcours!.enigmeFinal;
-      _isLoading = false;
-      final elements = _initialiserElementsScenarises();
-      conversation.ajouterElements(elements);
-    } else {
-      // Fallback si pas de données scenarisées
-      conversation.ajouterElements(_initialiserElementsClassiques());
+  Future<void> _loadConfiguration() async {
+    try {
+      final parcoursState = BlocProvider.of<ParcoursCubit>(widget.context).state;
+      final String? idParcours = parcoursState.parcours?.idUnique.toString();
+
+      final String response = await DefaultAssetBundle.of(context).loadString(
+          'assets/data/parcours-scenarises/parcours_dialogues.json');
+      final data = await json.decode(response);
+
+      if (mounted) {
+        setState(() {
+          final String enigmeKey = "enigme_finale_parcours_$idParcours";
+
+          if (data.containsKey(enigmeKey)) {
+            _config = data[enigmeKey];
+          } else {
+            _config = data['enigme_finale'];
+          }
+
+          _isLoading = false;
+
+          final vraisElements = _initialiserElementsScenarises();
+          conversation.ajouterElements(vraisElements);
+        });
+      }
+    } catch (e) {
+      debugPrint("Erreur lors du chargement du JSON: $e");
       setState(() => _isLoading = false);
     }
   }
@@ -109,122 +111,26 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   }
 
   List<ElementDeConversation> _initialiserElementsScenarises() {
-    if (_enigme == null) return [];
-    indiceState = context.read<IndiceCubit>().state;
+    if (_config == null) return [];
 
     final List<ElementDeConversation> elements = [];
 
-    for (var msg in _enigme!.introMessages) {
-      elements.add(ConversationElementTexteMessage(
-        msg.replaceAll("{nomParcours}", widget.nomParcours),
-        temporisation: 500,
-      ));
-    }
+    // On sélectionne directement les messages de victoire ou de défaite selon le résultat du quiz
+    final String key = widget.aGagne ? 'victoryMessages' : 'defeatMessages';
+    final messages = _config![key];
 
-    elements.add(ConversationElementListeIndicesMessage(
-      indices: indiceState.listeIndices,
-      ConvFinale: true,
-    ));
-
-    elements.add(_buildQuizElement());
-    return elements;
-  }
-
-  Color hexToColor(String code) {
-    if (code.startsWith('#')) {
-      return Color(int.parse(code.substring(1, 7), radix: 16) + 0xFF000000);
-    }
-    return Colors.white;
-  }
-
-  ConversationElementResponsesList _buildQuizElement() {
-    final List<Map<String, dynamic>> suspects = _enigme!.suspects.map((s) {
-      return {
-        'id': s.id,
-        'name': s.name,
-        'imagePath': s.imagePath,
-        'borderColor': hexToColor(s.colorHex),
-      };
-    }).toList();
-
-    return ConversationElementResponsesList(
-      suspectsData: suspects,
-      selectedSuspectId: _selectedSuspectId,
-      eliminatedSuspectsIds: _eliminatedSuspectsIds,
-      temporisation: 0,
-      estUnELementBloquant: true,
-      onSuspectSelected: (suspectId) => _handleSuspectSelection(suspectId),
-    );
-  }
-
-  void _handleSuspectSelection(String suspectId) {
-    if (_quizResolu || _enigme == null) return;
-
-    if (suspectId == _enigme!.correctSuspectId) {
-      setState(() {
-        _quizResolu = true;
-        _selectedSuspectId = suspectId;
-      });
-      conversation.supprimerDernierMessage();
-      _ajouterSequenceFinale(isVictory: true);
-    } else {
-      if (!_eliminatedSuspectsIds.contains(suspectId)) {
-        setState(() {
-          _eliminatedSuspectsIds.add(suspectId);
-          _errorCount++;
-        });
-
-        conversation.supprimerDernierMessage();
-
-        if (_errorCount < _enigme!.maxErrors) {
-          _afficherIndice();
-        } else {
-          setState(() => _quizResolu = true);
-          _ajouterSequenceFinale(isVictory: false);
-        }
+    if (messages != null) {
+      for (var msg in messages) {
+        elements.add(ConversationElementTexteMessage(msg, temporisation: 500));
       }
-    }
-  }
-
-  void _afficherIndice() {
-    if (_enigme == null || _enigme!.indicesBonus.isEmpty) return;
-    
-    // On boucle sur les indices si on a plus d'erreurs que d'indices prévus
-    final index = (_errorCount - 1) % _enigme!.indicesBonus.length;
-    final indice = _enigme!.indicesBonus[index];
-
-    conversation.ajouterElements([
-      const ConversationElementTexteMessage(
-        "Ce n'est pas le bon coupable... Voici un nouvel indice pour t'aider :",
-        temporisation: 500,
-      ),
-      if (indice.type.name == 'image')
-        ConversationElementIndiceImageMessage(
-          indice.value,
-          imageDeBase: indice.value,
-          auteur: "Wilson",
-          legende: "Indice n°$_errorCount",
-        )
-      else
-        ConversationElementTexteMessage(indice.value),
-      _buildQuizElement()
-    ]);
-  }
-
-  void _ajouterSequenceFinale({required bool isVictory}) {
-    final List<ElementDeConversation> elements = [];
-    final List<String> messages = isVictory ? _enigme!.victoryMessages : _enigme!.defeatMessages;
-
-    for (var msg in messages) {
-      elements.add(ConversationElementTexteMessage(msg));
     }
 
     if (widget.onResultatEnigme != null) {
-      widget.onResultatEnigme!(isVictory);
+      widget.onResultatEnigme!(widget.aGagne);
     }
 
     _ajouterSuggestionEtBoutons(elements);
-    conversation.ajouterElements(elements);
+    return elements;
   }
 
   void _ajouterSuggestionEtBoutons(List<ElementDeConversation> elements) {
@@ -259,7 +165,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
     boutons.add(BoutonPourConversation(
       "Retour à l'accueil",
-      () => _quitterVersAccueil(),
+          () => _quitterVersAccueil(),
       widget.parcoursSuggere == null
           ? AppCouleurs.principale
           : AppCouleurs.gris,
@@ -269,7 +175,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
     if (widget.parcoursSuggere != null) {
       boutons.add(BoutonPourConversation(
         'Découvrir le parcours',
-        () => _lancerNouveauParcours(),
+            () => _lancerNouveauParcours(),
         AppCouleurs.principale,
         AppCouleurs.blanc,
       ));
@@ -287,7 +193,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   void _lancerNouveauParcours() {
     if (widget.parcoursSuggere == null) return;
     final bool prochainEstScenarise =
-        widget.parcoursSuggere is ParcoursScenarise;
+    widget.parcoursSuggere is ParcoursScenarise;
     final cubit = BlocProvider.of<ParcoursCubit>(widget.context);
 
     cubit.reinitialiserParcours();

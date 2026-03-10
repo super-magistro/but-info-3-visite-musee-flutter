@@ -3,8 +3,8 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../../../../domain/models/indice.dart';
-import '../../../molecules/Liste_indices.dart';
 import '../../../molecules/liste_indice_finale.dart';
+import '../../../molecules/liste_indices.dart';
 
 class ConversationElementListeIndicesMessage extends ElementDeConversation {
   final Map<Indice, bool> indices;

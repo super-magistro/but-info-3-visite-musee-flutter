@@ -16,4 +16,6 @@ class Reponse {
       bonneReponse: json['bonne_reponse'] ?? false,
     );
   }
+
+  bool get estBonneReponse => bonneReponse;
 }

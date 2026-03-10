@@ -40,17 +40,22 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
   bool isAlerteActive = false;
-  int etape = 1; // 1 = Calque big Zarafa, 2 = Calque onboarding, 3 = Plus de calque
+  int etape =
+      1; // 1 = Calque big Zarafa, 2 = Calque onboarding, 3 = Plus de calque
 
   @override
   void initState() {
     super.initState();
 
-    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise
-      = context.read<ParcoursCubit>().getOeuvreActuelle()?.id == context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
+    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise = context
+            .read<ParcoursCubit>()
+            .getOeuvreActuelle()
+            ?.id ==
+        context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
 
     // Il n'y a que la première oeuvre d'un parcours scénarisé qui déclenche les calques
-    if (widget.isParcoursScenarise && oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
+    if (widget.isParcoursScenarise &&
+        oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
       isAlerteActive = true;
       etape = 1;
     } else {
@@ -118,7 +123,8 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   Future<void> _chargerIndices() async {
     try {
-      final indicesParcours = context.read<ParcoursScenariseCubit>().state.contenuParcours?.indices;
+      final indicesParcours =
+          context.read<ParcoursScenariseCubit>().state.contenuParcours?.indices;
 
       context.read<IndiceCubit>().initialiserIndices(indicesParcours!);
     } catch (e, s) {
@@ -144,7 +150,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) {
-
     String image = "zarafa_introduction_enquête.png";
     String texte = widget.infos?.descriptionCourte ?? "";
 
@@ -154,42 +159,42 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     }
 
     return Calque(
-        alerteActive: isAlerteActive,
-        nomImage: image,
-        texteAlerte: texte,
-        texteMission: etape == 2 ? widget.infos?.descriptionLongue : null,
-        onTap: passerALetapeSuivante,
-        estCalqueIntroduction: etape == 2,
-        body: BarreDuBasParcours(
-          nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
-          scanKey: scanKey,
+      alerteActive: isAlerteActive,
+      nomImage: image,
+      texteAlerte: texte,
+      texteMission: etape == 2 ? widget.infos?.descriptionLongue : null,
+      onTap: passerALetapeSuivante,
+      estCalqueIntroduction: etape == 2,
+      body: BarreDuBasParcours(
+          nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ??
+              "Mon Parcours",
           onPanelClose: onPanelClose,
           body: Scaffold(
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(
-              (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
+            appBar: PreferredSize(
+              preferredSize: Size.fromHeight(
+                (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
+              ),
+              child: BarreDuHautParcours(),
             ),
-            child: BarreDuHautParcours(exitKey: exitKey),
-          ),
-          backgroundColor: AppCouleurs.noir,
-          body: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Container(
-                  height: 100.h,
-                  padding: EdgeInsets.only(
-                    bottom: 40.sp,
+            backgroundColor: AppCouleurs.noir,
+            body: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    height: 100.h,
+                    padding: EdgeInsets.only(
+                      bottom: 40.sp,
+                    ),
+                    child: Conversation(
+                      conversationCubit: conversation,
+                      scrollable: true,
+                    ),
                   ),
-                  child: Conversation(
-                    conversationCubit: conversation,
-                    scrollable: true,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-      )),
+          )),
     );
   }
 }

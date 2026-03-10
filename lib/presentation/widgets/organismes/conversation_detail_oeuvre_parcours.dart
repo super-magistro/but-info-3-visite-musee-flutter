@@ -52,63 +52,91 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
     }
 
     final anecdoteMessagesBuilder = AnecdoteMessagesBuilder(
-      parcoursState: parcoursState,
-      oeuvreParcours: oeuvreDansLeParcours,
-      oeuvre: oeuvre,
-      estDerniereOeuvre: estDerniereOeuvre,
-      estDansParcours: true,
-      naviguerVersFinDeParcours: () async {
-        await Navigator.pushNamed(
-          context,
-          '/page_fin_parcours_conversation',
-          arguments: PageFinParcoursConversationArguments(
-            parcours: parcours,
-            parcoursSuggere: parcoursSuggere,
-            aGagne: true,
-          ),
-        );
-      },
-      continuerParcours: () async {
-        await context
-            .read<ParcoursCubit>()
-            .continuerParcours(oeuvre.id, context);
-      },
-      continuerConversationAction: () {
-        conversationCubit
-          ..supprimerDernierMessage()
-          ..attendreProchainMessage();
-      },
-      passerOeuvre: () async {
-        context
-            .read<ParcoursCubit>()
-            .allerOeuvreSuivante();
-        await Navigator
-            .pushNamed(
-          context,
-          '/page_oeuvre_conversation',
-          arguments: PageDetailParcoursArguments(
-            context.read<ParcoursCubit>().state.parcours!.isScenarise
-                ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
-                : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
-            false,
-            context.read<ParcoursCubit>().state.parcours!.isScenarise,
-          ),
-        );
-      },
-      faireQuiz: () async {
-        if (context.read<ParcoursCubit>().state.parcours!.isScenarise) {
-          await Navigator.pushNamed(
+        parcoursState: parcoursState,
+        oeuvreParcours: oeuvreDansLeParcours,
+        oeuvre: oeuvre,
+        estDerniereOeuvre: estDerniereOeuvre,
+        estDansParcours: true,
+        naviguerVersFinDeParcours: () async {
+
+          // --- NOUVEAU : CONDITION SELON LE TYPE DE PARCOURS ---
+          if (parcours.isScenarise) {
+            // Parcours Scénarisé : On lance le quiz final
+            final bool? resultatQuiz = await Navigator.pushNamed(
+              context,
+              '/page_quiz_final',
+              arguments: PageFinParcoursConversationArguments(
+                parcours: parcours,
+                parcoursSuggere: parcoursSuggere,
+                aGagne: true,
+              ),
+            ) as bool?;
+
+            if (context.mounted && resultatQuiz != null) {
+              Navigator.pushReplacementNamed(
+                context,
+                '/page_fin_parcours_conversation',
+                arguments: PageFinParcoursConversationArguments(
+                  parcours: parcours,
+                  parcoursSuggere: parcoursSuggere,
+                  aGagne: resultatQuiz,
+                ),
+              );
+            }
+          } else {
+            // Parcours Classique : On navigue directement vers la conversation de fin
+            Navigator.pushNamed(
+              context,
+              '/page_fin_parcours_conversation',
+              arguments: PageFinParcoursConversationArguments(
+                parcours: parcours,
+                parcoursSuggere: parcoursSuggere,
+                aGagne: true, // Valeur par défaut car pas de notion de victoire/défaite ici
+              ),
+            );
+          }
+        },
+        continuerParcours: () async {
+          await context
+              .read<ParcoursCubit>()
+              .continuerParcours(oeuvre.id, context);
+        },
+        continuerConversationAction: () {
+          conversationCubit
+            ..supprimerDernierMessage()
+            ..attendreProchainMessage();
+        },
+        passerOeuvre: () async {
+          context
+              .read<ParcoursCubit>()
+              .allerOeuvreSuivante();
+          await Navigator
+              .pushNamed(
             context,
-            '/page_quiz_conversation',
-            arguments: PageQuizConversationArguments(
-              getIt<PublicationCubit>().musee!,
+            '/page_oeuvre_conversation',
+            arguments: PageDetailParcoursArguments(
+              context.read<ParcoursCubit>().state.parcours!.isScenarise
+                  ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
+                  : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
+              false,
+              context.read<ParcoursCubit>().state.parcours!.isScenarise,
             ),
           );
+        },
+        faireQuiz: () async {
+          if (context.read<ParcoursCubit>().state.parcours!.isScenarise) {
+            await Navigator.pushNamed(
+              context,
+              '/page_quiz_conversation',
+              arguments: PageQuizConversationArguments(
+                getIt<PublicationCubit>().musee!,
+              ),
+            );
+          }
+        },
+        onAnecdoteLue: () {
+          context.read<ParcoursCubit>().marquerAnecdoteCommeLue();
         }
-      },
-      onAnecdoteLue: () {
-        context.read<ParcoursCubit>().marquerAnecdoteCommeLue();
-      }
     );
 
     conversationCubit = ConversationCubit(
@@ -118,7 +146,6 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
         theme: ConversationTheme.SOMBRE,
         avatarParDefaut: musee?.urlAvatar ?? '');
 
-    // Changer le bouton de "Passer l'oeuvre" à "Faire le quiz" si au moins une anecdote a été lue
     return BlocListener<ParcoursCubit, ParcoursState>(
       listener: (context, state) {
         final parcoursCubit = context.read<ParcoursCubit>();

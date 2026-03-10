@@ -1,11 +1,14 @@
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
+import '../../../domain/models/quizz.dart';
+
 class ConversationState {
   List<ElementDeConversation> elementsAAfficher;
 
   List<ElementDeConversationWidget> elementsVisibles =
-  <ElementDeConversationWidget>[];
+      <ElementDeConversationWidget>[];
+  final Quiz? quizAouvrir;
 
   int nombreElementDejaVues = 0;
 
@@ -22,6 +25,7 @@ class ConversationState {
     this.listeAvatars = const <String?>[],
     this.afficherAttente = false,
     this.estUneListeImbriquee = false,
+    this.quizAouvrir,
   });
 
   ConversationState copierAvec({
@@ -31,13 +35,15 @@ class ConversationState {
     final int? nombreElementDejaVues,
     final bool? afficherAttente,
     final bool? estUneListeImbriquee,
+    final Quiz? quizAouvrir,
   }) =>
       ConversationState(
         elementsAAfficher: elementsAAfficher ?? this.elementsAAfficher,
         elementsVisibles: elementsVisibles ?? this.elementsVisibles,
         nombreElementDejaVues:
-        nombreElementDejaVues ?? this.nombreElementDejaVues,
+            nombreElementDejaVues ?? this.nombreElementDejaVues,
         listeAvatars: listeAvatars ?? this.listeAvatars,
         afficherAttente: afficherAttente ?? this.afficherAttente,
+        quizAouvrir: quizAouvrir,
       );
 }
