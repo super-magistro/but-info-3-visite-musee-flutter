@@ -9,6 +9,7 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import '../../../domain/models/indice.dart';
 import '../../cubit/indice/indice_cubit.dart';
 import '../../cubit/indice/indice_state.dart';
+import '../../styles/couleurs.dart';
 import '../atomes/indice_image.dart';
 
 class ListeIndices extends ElementDeConversationWidget {
@@ -51,14 +52,18 @@ class ListeIndices extends ElementDeConversationWidget {
               if (anciensIndices.length != state.nbIndices)
                 TextMessage(
                   message:
-                      "Il te reste encore $restants indice${restants > 1 ? 's' : ''} à trouver!",
+                      "Il te reste encore **$restants indice${restants > 1 ? 's**' : ''} à trouver!",
                 ),
               Container(
                 margin: EdgeInsets.only(left: 2.w, top: 1.h, bottom: 1.h),
                 padding: EdgeInsets.symmetric(horizontal: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFD9D9D9),
-                  borderRadius: BorderRadius.circular(35),
+                  color: AppCouleurs.gris,
+                  borderRadius: const BorderRadius.only(
+                    bottomRight: Radius.circular(25),
+                    topRight: Radius.circular(25),
+                    topLeft: Radius.circular(25),
+                  ),
                 ),
                 child: Wrap(
                   crossAxisAlignment: WrapCrossAlignment.start,
