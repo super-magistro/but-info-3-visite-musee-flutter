@@ -18,7 +18,6 @@ import 'package:visite_musee/presentation/widgets/molecules/image_parcours_detai
 import 'package:visite_musee/presentation/widgets/molecules/selecteur_note.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
-import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
@@ -42,7 +41,6 @@ class PageFinParcoursConversation extends StatefulWidget {
 
 class _PageFinParcoursConversationState
     extends State<PageFinParcoursConversation> {
-  bool isAlerteActive = false;
   late bool aGagneLocal;
   bool afficherBulleRecompense = false;
   double _note = 0;
@@ -51,7 +49,8 @@ class _PageFinParcoursConversationState
   @override
   void initState() {
     super.initState();
-    aGagneLocal = false;
+    // On initialise directement avec le résultat passé en paramètre de la page
+    aGagneLocal = widget.aGagne;
   }
 
   void _showPopupNotation() {
@@ -170,51 +169,41 @@ class _PageFinParcoursConversationState
           return const SizedBox();
         }
 
-        return Calque(
-          alerteActive: isAlerteActive,
-          nomImage: imageZarafa,
-          texteAlerte: texteZarafa,
-          onTap: () {
-            if (isAlerteActive) {
-              setState(() => isAlerteActive = false);
-            }
-          },
-          body: PageDeBase(
-            sansMarge: true,
-            sansMenu: true,
-            children: <Widget>[
-              ImageParcoursDetaillee(
-                nomParcours: widget.parcours.titre,
-                image: widget.parcours.imageParcours,
-                nombreOeuvre: widget.parcours.listeOeuvres.length,
-                duree: widget.parcours.dureeParcours,
+        return PageDeBase(
+          sansMarge: true,
+          sansMenu: true,
+          children: <Widget>[
+            ImageParcoursDetaillee(
+              nomParcours: widget.parcours.titre,
+              image: widget.parcours.imageParcours,
+              nombreOeuvre: widget.parcours.listeOeuvres.length,
+              duree: widget.parcours.dureeParcours,
+            ),
+            Padding(
+              padding: EdgeInsets.only(
+                top: AppEspacements.petit,
+                left: AppEspacements.normal,
               ),
-              Padding(
-                padding: EdgeInsets.only(
-                  top: AppEspacements.petit,
-                  left: AppEspacements.normal,
-                ),
-                child: BoutonRetour(
-                  onTap: () async => Navigator.pop(context),
-                ),
+              child: BoutonRetour(
+                onTap: () async => Navigator.pop(context),
               ),
-              Positioned(
-                bottom: 0,
-                child: Column(
-                  children: <Widget>[
-                    TitreDetailParcours(
-                      titre: widget.parcours.titre,
-                      nbOeuvre: widget.parcours.listeOeuvres.length,
-                    ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.66,
-                      width: MediaQuery.of(context).size.width,
-                      decoration: const BoxDecoration(
-                        color: AppCouleurs.noir,
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(30),
-                          topRight: Radius.circular(30),
-                        ),
+            ),
+            Positioned(
+              bottom: 0,
+              child: Column(
+                children: <Widget>[
+                  TitreDetailParcours(
+                    titre: widget.parcours.titre,
+                    nbOeuvre: widget.parcours.listeOeuvres.length,
+                  ),
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.66,
+                    width: MediaQuery.of(context).size.width,
+                    decoration: const BoxDecoration(
+                      color: AppCouleurs.noir,
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(30),
+                        topRight: Radius.circular(30),
                       ),
                       child: Stack(
                         children: [
@@ -239,12 +228,32 @@ class _PageFinParcoursConversationState
                                       .ajouterCadreDebloque(
                                           widget.cadrePhotoRoute!);
                                 }
-                              },
-                            ),
+                              });
+
+                              // Sauvegarde du cadre définitivement dans le téléphone
+                              if (aGagneLocal && widget.cadrePhotoRoute != null) {
+                                await CadreStorageService.ajouterCadreDebloque(
+                                    widget.cadrePhotoRoute!);
+                              }
+                            },
                           ),
+                        ),
+                        Positioned(
+                          bottom: 20,
+                          left: 20,
+                          right: 20,
+                          child: BarreActionsFinParcours(
+                            onHomePressed: () {
+                              Navigator.pushNamedAndRemoveUntil(
+                                  context, '/page_accueil', (route) => false);
+                            },
+                            onCameraPressed: _ouvrirCamera,
+                          ),
+                        ),
+                        if (afficherBulleRecompense &&
+                            widget.cadrePhotoRoute != null)
                           Positioned(
-                            bottom: 20,
-                            left: 20,
+                            bottom: 85,
                             right: 20,
                             child: BarreActionsFinParcours(
                               isRated: _dejaNote,
@@ -269,11 +278,11 @@ class _PageFinParcoursConversationState
                         ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );
