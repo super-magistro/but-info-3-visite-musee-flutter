@@ -15,7 +15,7 @@ class IndiceState {
     this.estInitialise = false,
   });
 
-  int get nbIndices => listeIndices.length - 1;
+  int get nbIndices => listeIndices.length;
 
   int get nbIndiceDecouverts => listeIndices.values.where((v) => v == true).length;
 

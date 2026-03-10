@@ -177,6 +177,10 @@ class SectionParcoursPageAccueilTablette extends StatelessWidget {
         imageFond: p.imageParcours,
         nomParcours: p.titre,
         nbOeuvre: p.listeOeuvres.length,
+        isParcoursScenarise: isScenarise,
+        infos: isScenarise
+            ? InfosCarteParcours.fromScenarise(p as ParcoursScenarise)
+            : InfosCarteParcours.fromParcours(p as Parcours),
       ),
     );
   }

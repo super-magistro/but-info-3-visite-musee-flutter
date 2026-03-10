@@ -136,7 +136,7 @@ class AppRouter {
             final Animation<double> secondaryAnimation,
           ) =>
               PageFinParcoursConversation(
-            cadrePhotoRoute: arguments.parcours.cadrePhotoParcours,
+            cadrePhotoRoute: "assets/parcours_scenarises/cadre_photo_assets/cadre_recompense_parcours_test.png",
             parcours: arguments.parcours,
             parcoursSuggere: arguments.parcoursSuggere,
             // Utilisation du paramètre dynamique provenant de l'énigme
