@@ -142,7 +142,6 @@ class _PageFinParcoursConversationState
                               nomParcours: widget.parcours.titre,
                               parcoursSuggere: widget.parcoursSuggere,
                               context: context,
-                              // On passe cette fonction en async
                               onResultatEnigme: (resultat) async {
                                 setState(() {
                                   aGagneLocal = resultat;
@@ -152,7 +151,6 @@ class _PageFinParcoursConversationState
                                   }
                                 });
 
-                                // Sauvegarde du cadre définitivement dans le téléphone
                                 if (aGagneLocal && widget.cadrePhotoRoute != null) {
                                   await CadreStorageService.ajouterCadreDebloque(
                                       widget.cadrePhotoRoute!);

@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/domain/models/quizz.dart';
@@ -19,7 +17,7 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_liste_indice_message.dart';
 import 'package:visite_musee/presentation/widgets/organismes/overlay_recompense.dart';
-import '../../domain/models/dialogue.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import '../../domain/models/parcours.dart';
 import '../../domain/models/parcours_scenarise.dart';
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
@@ -42,6 +40,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   late ConversationCubit conversationCubit;
   bool _isLoading = true;
   bool _isInitialized = false;
+  bool _isNavigating = false;
 
   final List<int> _indicesCliques = [];
   int _errorCount = 0;
@@ -67,19 +66,15 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _isInitialized = true;
 
     try {
-      final String contenu = await rootBundle.loadString(
-          'assets/data/parcours-scenarises/parcours_dialogues.json');
-      final Map<String, dynamic> data = json.decode(contenu);
       final stateParcours = context.read<ParcoursCubit>().state;
+      final questionsParcours = context.read<ParcoursScenariseCubit>().state;
 
       if (stateParcours is ParcoursEnCoursState) {
         final String idOeuvre = stateParcours
             .parcours.listeOeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
             .toString();
-        final scenarioData = data['dialogues_par_oeuvre'][idOeuvre];
-
-        if (scenarioData != null) {
-          final scenario = ScenarioDialogue.fromJson(scenarioData);
+        final scenario = questionsParcours.contenuParcours?.dialoguesParOeuvre[idOeuvre];
+        if (scenario != null) {
           if (mounted) setState(() => _isLoading = false);
 
           final List<ElementDeConversation> nouveauxElements = [];
@@ -196,29 +191,34 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   }
 
   Future<void> _allerALaSuite() async {
-    _interactionBloquee = false;
+    if (_isNavigating) return;
+    _isNavigating = true;
+
     final parcoursCubit = context.read<ParcoursCubit>();
 
-
-    if (parcoursCubit.state.parcours == null) return;
+    if (parcoursCubit.state is! ParcoursEnCoursState) return;
+    final state = parcoursCubit.state as ParcoursEnCoursState;
 
     parcoursCubit.allerOeuvreSuivante();
     parcoursCubit.reinitialiserAucuneAnecdoteLue();
 
-    final parcours = parcoursCubit.state.parcours!;
+    final parcours = state.parcours;
     final infosCarte = parcours.isScenarise
         ? InfosCarteParcours.fromScenarise(parcours as ParcoursScenarise)
         : InfosCarteParcours.fromParcours(parcours as Parcours);
 
-    await Navigator.pushNamed(
-      context,
-      '/page_oeuvre_conversation',
-      arguments: PageDetailParcoursArguments(
-        infosCarte,
-        false,
-        parcours.isScenarise,
-      ),
-    );
+    if (mounted) {
+      await Navigator.pushNamedAndRemoveUntil(
+        context,
+        '/page_oeuvre_conversation',
+        (route) => false,
+        arguments: PageDetailParcoursArguments(
+          infosCarte,
+          false,
+          parcours.isScenarise,
+        ),
+      );
+    }
   }
 
   void _afficherBoutonContinuer() {
@@ -228,15 +228,18 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             "Appuie pour continuer",
             Colors.pink,
             Colors.white,
-                () { _allerALaSuite(); } // Encapsulation correcte
+                () { _allerALaSuite(); }
         ),
       );
     }
   }
 
   void _terminerLeQuizSansTransition() {
-    context.read<ParcoursCubit>().allerOeuvreSuivante();
-    Navigator.pushNamedAndRemoveUntil(context, '/page_oeuvre_conversation', (route) => false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _allerALaSuite();
+      }
+    });
   }
 
   @override
