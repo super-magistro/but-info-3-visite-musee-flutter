@@ -7,7 +7,6 @@ import 'package:visite_musee/domain/models/response.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_state.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
-import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_quiz_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
 import '../../widgets/templates/conversation/text_message/element_text_message.dart';
@@ -204,78 +203,29 @@ class ConversationCubit extends Cubit<ConversationState> {
     emit(state.copierAvec(elementsVisibles: nouvelleListeWidgets));
   }
 
-  void gererSelectionReponse({
+  void demanderOuvertureQuiz(Quiz quiz) {
+    emit(state.copierAvec(quizAouvrir: quiz));
+  }
+
+  void VerifReponsequiz({
+    required Quiz quiz,
     required Reponse reponse,
-    required int indexClique,
-    required Quiz quiz,
-    required List<int> indicesErreurs,
-    required Function onVictoire,
-    required Function onDefaite,
   }) {
+    emit(state.copierAvec(quizAouvrir: null));
+
     if (reponse.bonneReponse) {
-      // --- VICTOIRE ---
-      fermerQuiz();
-      onVictoire();
+      ajouterElement(
+        ConversationElementTexteMessage(
+          "Bravo ! La bonne réponse était : ${reponse.titre}",
+        ),
+      );
     } else {
-      // --- ERREUR ---
-      final nouveauxIndicesErreurs = List<int>.from(indicesErreurs)
-        ..add(indexClique);
-
-      if (nouveauxIndicesErreurs.length < 2) {
-        // PREMIÈRE MAUVAISE RÉPONSE
-        fermerQuiz();
-
-        ajouterElement(
-          const ConversationElementTexteMessage(
-            "Mmmh... non, ce n'est pas tout à fait ça. Regarde bien l'œuvre ! Il te reste une chance.",
-            temporisation: 500,
-          ),
-        );
-
-        Future.delayed(const Duration(milliseconds: 1200), () {
-          if (isClosed) return; // CORRECTION : Sécurité après un Future.delayed long
-
-          ajouterElement(
-            ConversationElementQuiz(
-              quiz: quiz,
-              indicesErreurs: nouveauxIndicesErreurs,
-              onAction: (r, i) {
-                gererSelectionReponse(
-                  reponse: r,
-                  indexClique: i,
-                  quiz: quiz,
-                  indicesErreurs: nouveauxIndicesErreurs,
-                  onVictoire: onVictoire,
-                  onDefaite: onDefaite,
-                );
-              },
-            ),
-          );
-        });
-      } else {
-        // DEUXIÈME MAUVAISE RÉPONSE
-        fermerQuiz();
-        onDefaite();
-      }
+      ajouterElement(
+        ConversationElementTexteMessage(
+          "Dommage ! La bonne réponse était : ${quiz.reponses.firstWhere((e) => e.bonneReponse).titre}",
+        ),
+      );
     }
-  }
-
-  void actualiserGrilleQuiz({
-    required Quiz quiz,
-    required Function(Reponse, int) onAction,
-    List<int> indicesErreurs = const [],
-  }) {
-    remplacerDernierMessage(
-      ConversationElementQuiz(
-        quiz: quiz,
-        onAction: onAction,
-        indicesErreurs: indicesErreurs,
-      ),
-    );
-  }
-
-  void fermerQuiz() {
-    supprimerDernierMessage();
   }
 
   void mettreAJourElements(List<ElementDeConversation> nouveauxMessages) {
