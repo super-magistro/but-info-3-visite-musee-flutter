@@ -42,7 +42,7 @@ class PageFinParcoursConversation extends StatefulWidget {
 class _PageFinParcoursConversationState
     extends State<PageFinParcoursConversation> {
   late bool aGagneLocal;
-  bool afficherBulleRecompense = false;
+  late bool afficherBulleRecompense;
   double _note = 0;
   bool _dejaNote = false;
 
@@ -50,6 +50,7 @@ class _PageFinParcoursConversationState
   void initState() {
     super.initState();
     aGagneLocal = widget.aGagne;
+    afficherBulleRecompense = widget.aGagne;
   }
 
   void _showPopupNotation() {
