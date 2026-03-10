@@ -114,6 +114,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   }
 
   void _quitterQuiz() async {
+    if (!isAlerteActive) return;
+
     setState(() => isAlerteActive = false);
 
     // Petite pause pour laisser le calque disparaître en douceur
@@ -178,18 +180,6 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: IconButton(
-                              icon: const Icon(Icons.arrow_back, color: Colors.white, size: 20),
-                              onPressed: () {
-                                // Reviens en arrière jusqu'à la conversation sans casser le Cubit
-                                Navigator.popUntil(
-                                    context,
-                                    ModalRoute.withName('/page_oeuvre_conversation')
-                                );
-                              },
-                              padding: const EdgeInsets.all(4),
-                              constraints: const BoxConstraints(),
                             ),
                           ),
                           const SizedBox(width: 15),
