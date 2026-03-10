@@ -22,11 +22,11 @@ import 'package:visite_musee/presentation/pages/page_plan.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_dans_parcours.dart';
 import 'package:visite_musee/presentation/pages/pages_info_oeuvre/page_info_oeuvre_hors_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/scanner.dart';
+import 'package:visite_musee/domain/models/musee.dart';
+import 'package:visite_musee/domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import 'package:visite_musee/presentation/pages/page_lancement.dart';
+import 'package:visite_musee/presentation/pages/page_quiz_conversation.dart';
 
-import '../domain/models/musee.dart';
-import '../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
-import '../presentation/pages/page_lancement.dart';
-import '../presentation/pages/page_quiz_conversation.dart';
 import '../utils/file_system.dart';
 import '../utils/gallery_service.dart';
 
@@ -85,13 +85,18 @@ class AppRouter {
         );
 
       case '/page_oeuvre_conversation':
+        final PageDetailParcoursArguments argument =
+        routeSettings.arguments! as PageDetailParcoursArguments;
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-            final BuildContext context,
-            final Animation<double> animation,
-            final Animation<double> seccondaryAnimation,
-          ) =>
-              const PageOeuvreConversation(),
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> seccondaryAnimation,
+              ) =>
+              PageOeuvreConversation(
+                infos: argument.infos,
+                isParcoursScenarise: argument.isParcoursScenarise,
+              ),
           transitionDuration: Duration.zero,
         );
 

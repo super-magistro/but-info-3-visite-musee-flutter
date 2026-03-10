@@ -5,6 +5,8 @@ import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/atomes/vertical_space.dart';
+import 'package:visite_musee/presentation/widgets/molecules/modale_preview_image.dart';
+
 
 class Galerie extends StatefulWidget {
   final albums;
@@ -74,6 +76,9 @@ class _GalerieState extends State<Galerie> {
   }
 }
 
+// N'oublie pas l'import en haut de ton fichier Galerie.dart !
+// import 'package:visite_musee/presentation/widgets/molecules/modale_preview_image.dart';
+
 Widget _buildAlbumSection(String titre, List<String> images) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,11 +96,24 @@ Widget _buildAlbumSection(String titre, List<String> images) {
         ),
         itemCount: images.length,
         itemBuilder: (context, photoIndex) {
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Image.file(
-              File(images[photoIndex]),
-              fit: BoxFit.cover,
+          final cheminImage = images[photoIndex];
+
+          return GestureDetector(
+            onTap: () {
+              showDialog(
+                context: context,
+                barrierColor: AppCouleurs.noirFonce,
+                builder: (BuildContext context) {
+                  return ModalePreviewImage(cheminImage: cheminImage);
+                },
+              );
+            },
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.file(
+                File(cheminImage),
+                fit: BoxFit.cover,
+              ),
             ),
           );
         },

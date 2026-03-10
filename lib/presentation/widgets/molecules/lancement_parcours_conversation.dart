@@ -12,10 +12,15 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
+import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../../../routes/app_router.dart';
+
 class LancementParcoursConversation extends StatefulWidget {
   const LancementParcoursConversation({
     required this.description,
     required this.oeuvres,
+    required this.isParcoursScenarise,
+    this.infos,
     this.setAlerteActive,
     super.key,
   });
@@ -23,6 +28,8 @@ class LancementParcoursConversation extends StatefulWidget {
   final List<OeuvreParcours> oeuvres;
   final String description;
   final Function? setAlerteActive;
+  final InfosCarteParcours? infos;
+  final bool isParcoursScenarise;
 
   @override
   State<LancementParcoursConversation> createState() =>
@@ -37,42 +44,44 @@ class _LancementParcoursConversationState
   void initState() {
     super.initState();
 
+    // Filtrer les oeuvres nulles pour éviter le crash
+    final List<String> imagesApercu = widget.oeuvres
+        .where((op) => op.oeuvre != null)
+        .map((op) => op.oeuvre!.imagePrincipale.nom)
+        .toList();
+
     conversation = ConversationCubit(
       theme: ConversationTheme.SOMBRE,
       elementsAAfficher: <ElementDeConversation>[
         ConversationElementTexteMessage(widget.description, temporisation: 0),
-        const ConversationElementTexteMessage(
-          'Voici un aperçu des œuvres que tu croiseras sur ce parcours...',
-        ),
-        ConversationElementGallerie(
-          widget.oeuvres
-              .map(
-                (final OeuvreParcours oeuvreParcours) =>
-                    oeuvreParcours.oeuvre!.imagePrincipale.nom,
-              )
-              .toList(),
-        ),
+        if (imagesApercu.isNotEmpty)
+          const ConversationElementTexteMessage(
+            'Voici un aperçu des œuvres que tu croiseras sur ce parcours...',
+          ),
+        if (imagesApercu.isNotEmpty)
+          ConversationElementGallerie(imagesApercu),
         const ConversationElementTexteMessage(
           'Es-tu prêt à te lancer dans ce parcours ?',
         ),
         ConversationElementBouton(
             "Oui, c'est parti !", AppCouleurs.principale, AppCouleurs.blanc,
             () async {
-          await Navigator.pushNamedAndRemoveUntil(
-            context,
-            '/page_oeuvre_conversation',
-            (final Route<dynamic> route) => false,
-          );
+          if (widget.infos != null) {
+            await Navigator.pushNamedAndRemoveUntil(
+              context,
+              '/page_oeuvre_conversation',
+              (final Route<dynamic> route) => false,
+              arguments: PageDetailParcoursArguments(
+                widget.infos!,
+                true,
+                widget.isParcoursScenarise,
+              ),
+            );
+          }
         }),
       ],
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
-
-    conversation.stream.listen((final dynamic state) {
-      if (state.elementsAAfficher.length - 1 == state.elementsVisibles.length && mounted) {
-        widget.setAlerteActive!();
-      }
-    });
   }
 
   @override

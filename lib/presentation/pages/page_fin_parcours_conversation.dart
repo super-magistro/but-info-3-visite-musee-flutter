@@ -18,6 +18,7 @@ import 'package:visite_musee/presentation/widgets/molecules/titre_detail_parcour
 import 'package:visite_musee/presentation/widgets/organismes/barre_actions_fin_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
 import 'package:visite_musee/utils/page_de_base.dart';
+import 'package:visite_musee/domain/models/cadre_storage_service.dart';
 import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 
 class PageFinParcoursConversation extends StatefulWidget {
@@ -220,7 +221,7 @@ class _PageFinParcoursConversationState
                               nomParcours: widget.parcours.titre,
                               parcoursSuggere: widget.parcoursSuggere,
                               context: context,
-                              onResultatEnigme: (resultat) {
+                              onResultatEnigme: (resultat) async {
                                 setState(() {
                                   aGagneLocal = resultat;
                                   isAlerteActive = true;
@@ -228,6 +229,11 @@ class _PageFinParcoursConversationState
                                     afficherBulleRecompense = true;
                                   }
                                 });
+
+                                if (aGagneLocal && widget.cadrePhotoRoute != null) {
+                                  await CadreStorageService.ajouterCadreDebloque(
+                                      widget.cadrePhotoRoute!);
+                                }
                               },
                             ),
                           ),
