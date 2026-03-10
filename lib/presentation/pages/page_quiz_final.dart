@@ -580,6 +580,16 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   Widget _buildElementIndicePopup(dynamic indice) {
     final bool isImage = indice.type == IndiceType.image;
 
+    // 🚨 FIX : On reconstruit le bon chemin de l'image pour éviter l'erreur "Asset not found"
+    String cheminIndice = indice.value;
+    if (isImage && cheminIndice.isNotEmpty) {
+      if (!cheminIndice.startsWith('assets/') && !cheminIndice.startsWith('images/')) {
+        cheminIndice = 'assets/data/images/$cheminIndice';
+      } else if (cheminIndice.startsWith('images/')) {
+        cheminIndice = 'assets/data/$cheminIndice';
+      }
+    }
+
     return Container(
       width: double.infinity,
       padding: isImage ? EdgeInsets.zero : const EdgeInsets.all(15),
@@ -591,7 +601,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       child: isImage
           ? ClipRRect(
         borderRadius: BorderRadius.circular(8),
-        child: Image.asset(indice.value, fit: BoxFit.cover),
+        child: Image.asset(cheminIndice, fit: BoxFit.cover), // Utilisation du chemin corrigé
       )
           : Text(
         indice.value,
