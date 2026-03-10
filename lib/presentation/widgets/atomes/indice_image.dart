@@ -21,7 +21,7 @@ class IndiceImage extends StatelessWidget {
     final size = MediaQuery.sizeOf(context).width * 0.09;
     return Image.asset(
       decouvert
-          ? "assets/data/images/$lienImage"
+          ? "$lienImage"
           : "assets/data/images/cadeauIndiceferme.png",
       width: size,
       height: size,

@@ -18,8 +18,8 @@ class ConversationCubit extends Cubit<ConversationState> {
     required this.avatarParDefaut,
     this.estUneListeImbriquee = false,
   }) : super(
-          ConversationState(elementsAAfficher: elementsAAfficher),
-        ) {
+    ConversationState(elementsAAfficher: elementsAAfficher),
+  ) {
     attendreProchainMessage();
   }
 
@@ -29,6 +29,7 @@ class ConversationCubit extends Cubit<ConversationState> {
   bool estUneListeImbriquee;
 
   void mettreAJourMessages(List<ElementDeConversation> nouveauxMessages) {
+    if (isClosed) return; // CORRECTION : Sécurité emit
     emit(state.copierAvec(elementsAAfficher: nouveauxMessages));
   }
 
@@ -37,15 +38,14 @@ class ConversationCubit extends Cubit<ConversationState> {
         state.nombreElementDejaVues < state.elementsAAfficher.length) {
       state.unElementEstEnCoursDAffichage = true;
       final ElementDeConversation element =
-          state.elementsAAfficher[state.nombreElementDejaVues];
-      // print('CUBIT: Tente d\'afficher l\'index ${state.nombreElementDejaVues}. Élément: ${element.runtimeType}');
-      // Gère la temporisation avant l'affichage du message
+      state.elementsAAfficher[state.nombreElementDejaVues];
+
       if (element.temporisation != 0) {
         _timer = Timer(
             Duration(milliseconds: (element.temporisation * (1 / 3)).toInt()),
-            () {
-          _afficherAttente(element);
-        });
+                () {
+              _afficherAttente(element);
+            });
       } else {
         _afficherMessage(element);
       }
@@ -53,6 +53,8 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void _afficherAttente(final ElementDeConversation element) {
+    if (isClosed) return; // CORRECTION : Sécurité appelée par Timer
+
     emit(state.copierAvec(afficherAttente: true));
     _timer = Timer(
         Duration(milliseconds: (element.temporisation * (2 / 3)).toInt()), () {
@@ -62,6 +64,8 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void _suprimmerChargement() {
+    if (isClosed) return; // CORRECTION : Sécurité emit
+
     if (state.afficherAttente) {
       emit(state.copierAvec(afficherAttente: false));
     }
@@ -71,6 +75,8 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void _afficherMessage(final ElementDeConversation element) {
+    if (isClosed) return; // CORRECTION : Sécurité générale
+
     _suprimmerChargement();
 
     _updateListeAvatars(
@@ -80,12 +86,9 @@ class ConversationCubit extends Cubit<ConversationState> {
     _ajouterMessageDansLeState(element.getWidget(theme: theme));
     state.nombreElementDejaVues++;
 
-    // print('CUBIT: Affiché ${element.runtimeType}. Est bloquant: ${element.estUnELementBloquant}. Nouveaux index vus: ${state.nombreElementDejaVues}');
-
     // LOGIQUE DE BLOCAGE
     if (element.estUnELementBloquant) {
       state.unElementEstEnCoursDAffichage = false;
-      // print('CUBIT: BLOCAGE ACTIF. En attente d\'interaction.');
     } else if (state.elementsAAfficher.length > state.nombreElementDejaVues) {
       attendreProchainMessage();
     } else {
@@ -100,17 +103,17 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void ajouterElements(final List<ElementDeConversation> elements) {
+    if (isClosed) return; // CORRECTION : Sécurité emit
+
     // 1. On crée la nouvelle liste locale
     final List<ElementDeConversation> nouvelleListeAAfficher =
-        List<ElementDeConversation>.from(state.elementsAAfficher)
-          ..addAll(elements);
+    List<ElementDeConversation>.from(state.elementsAAfficher)
+      ..addAll(elements);
 
     // 2. On émet l'état
     emit(state.copierAvec(elementsAAfficher: nouvelleListeAAfficher));
 
-    // 3. 🚨 CORRECTION : On vérifie sur la variable locale 'nouvelleListeAAfficher'
-    // On retire aussi la vérification de 'unElementEstEnCoursDAffichage'
-    // car si on vient de faire 'supprimerDernierMessage', on veut forcer la suite.
+    // 3. On vérifie sur la variable locale 'nouvelleListeAAfficher'
     if (nouvelleListeAAfficher.length > state.nombreElementDejaVues) {
       attendreProchainMessage();
     }
@@ -133,17 +136,18 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void _ajouterMessageDansLeState(final ElementDeConversationWidget element) {
+    if (isClosed) return; // CORRECTION : Sécurité emit
+
     final List<ElementDeConversationWidget> nouvelleListe =
-        List<ElementDeConversationWidget>.from(state.elementsVisibles)
-          ..add(element);
-    // print('CUBIT: Widget ${element.runtimeType} ÉMIS dans elementsVisibles.');
+    List<ElementDeConversationWidget>.from(state.elementsVisibles)
+      ..add(element);
     emit(state.copierAvec(elementsVisibles: nouvelleListe));
   }
 
   void forcerProchainMessage() {
     if (state.elementsAAfficher.length > state.nombreElementDejaVues) {
       final ElementDeConversation element =
-          state.elementsAAfficher[state.nombreElementDejaVues];
+      state.elementsAAfficher[state.nombreElementDejaVues];
       if (state.unElementEstEnCoursDAffichage) {
         _suprimmerChargement();
         _afficherMessage(element);
@@ -152,18 +156,22 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void supprimerDernierMessage() {
+    if (isClosed) return; // CORRECTION : Sécurité emit
+
     _suprimmerChargement();
     emit(
       state.copierAvec(
         elementsVisibles:
-            List<ElementDeConversationWidget>.from(state.elementsVisibles)
-              ..removeLast(),
+        List<ElementDeConversationWidget>.from(state.elementsVisibles)
+          ..removeLast(),
         listeAvatars: List<String?>.from(state.listeAvatars)..removeLast(),
       ),
     );
   }
 
   void nettoyerConversation() {
+    if (isClosed) return; // CORRECTION : Sécurité emit
+
     _suprimmerChargement();
     emit(
       state.copierAvec(
@@ -174,26 +182,25 @@ class ConversationCubit extends Cubit<ConversationState> {
     state.unElementEstEnCoursDAffichage = true;
   }
 
-  // À ajouter dans ConversationCubit
   void remplacerDernierMessage(final ElementDeConversation nouvelElement) {
+    if (isClosed) return; // CORRECTION : Sécurité emit
+
     _suprimmerChargement();
 
     // 1. Crée le nouveau widget à partir du nouvel élément de données
     final ElementDeConversationWidget nouveauWidget =
-        nouvelElement.getWidget(theme: theme);
+    nouvelElement.getWidget(theme: theme);
 
     // 2. Supprime l'ancien widget de la liste visible
     final List<ElementDeConversationWidget> nouvelleListeWidgets =
-        List<ElementDeConversationWidget>.from(state.elementsVisibles)
-          ..removeLast();
+    List<ElementDeConversationWidget>.from(state.elementsVisibles)
+      ..removeLast();
 
     // 3. Ajoute le nouveau widget (mis à jour)
     nouvelleListeWidgets.add(nouveauWidget);
 
     // 4. Emet le nouvel état
     emit(state.copierAvec(elementsVisibles: nouvelleListeWidgets));
-
-    // L'état bloquant/en cours n'est pas touché car on est juste en train de rafraîchir la vue.
   }
 
   void demanderOuvertureQuiz(Quiz quiz) {
@@ -222,9 +229,14 @@ class ConversationCubit extends Cubit<ConversationState> {
   }
 
   void mettreAJourElements(List<ElementDeConversation> nouveauxMessages) {
-    // On met à jour la source de données du Cubit
-    // Cela permet au bouton de changer de "Passer l'œuvre" à "Faire le Quiz"
-    // tout en restant sur le même écran de conversation.
+    if (isClosed) return; // CORRECTION : Sécurité emit
     emit(state.copierAvec(elementsAAfficher: nouveauxMessages));
+  }
+
+  // Important: N'oublie pas d'annuler les timers quand le cubit est détruit !
+  @override
+  Future<void> close() {
+    _timer?.cancel();
+    return super.close();
   }
 }

@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/domain/models/musee.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
@@ -20,13 +17,13 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
-import '../../domain/models/dialogue.dart';
 import '../../domain/models/parcours.dart';
 import '../../domain/models/parcours_scenarise.dart';
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../../routes/app_router.dart';
 import '../cubit/conversation/conversation_state.dart';
 import '../cubit/indice/indice_state.dart';
+import '../cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import '../widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 
 class PageQuizConversation extends StatefulWidget {
@@ -45,6 +42,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   late ConversationCubit conversationCubit;
   bool _isLoading = true;
   bool _interactionBloquee = false;
+  bool _isInitialized = false;
 
   bool _afficherOverlay = false;
   String _cheminImageFinale = "";
@@ -52,56 +50,49 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   @override
   void initState() {
     super.initState();
-    // 1. Initialisation du Cubit
     conversationCubit = ConversationCubit(
       elementsAAfficher: [],
       theme: ConversationTheme.SOMBRE,
       avatarParDefaut: widget.musee.urlAvatar ?? '',
     );
-
-    // 2. Chargement du Quiz
     _initialiserContenuQuiz();
   }
 
-  bool _isInitialized = false; // 👈 Ajoute ceci en haut de ton State
+  void _onFermetureOverlay() async {
+    setState(() {
+      _afficherOverlay = false;
+      _interactionBloquee = false;
+    });
+    await _allerALaSuite();
+  }
 
   Future<void> _initialiserContenuQuiz() async {
-    // 1. Sécurité indispensable pour éviter les doublons lors des reconstructions
     if (_isInitialized) return;
     _isInitialized = true;
 
     try {
-      // 2. Chargement des données JSON
-      final String contenu = await rootBundle.loadString(
-          'assets/data/parcours-scenarises/parcours_dialogues.json');
-      final Map<String, dynamic> data = json.decode(contenu);
-
-      // 3. Récupération de l'œuvre via le ParcoursCubit
       final stateParcours = context.read<ParcoursCubit>().state;
+      final questionsParcours = context.read<ParcoursScenariseCubit>().state;
 
       if (stateParcours is ParcoursEnCoursState) {
         final String idOeuvre = stateParcours
             .parcours.listeOeuvres[stateParcours.oeuvreActuelle].oeuvre!.id
             .toString();
-        final scenarioData = data['dialogues_par_oeuvre'][idOeuvre];
-
-        if (scenarioData != null) {
-          final scenario = ScenarioDialogue.fromJson(scenarioData);
+        final scenario =
+            questionsParcours.contenuParcours?.dialoguesParOeuvre[idOeuvre];
+        if (scenario != null) {
           if (mounted) setState(() => _isLoading = false);
 
-          // --- PRÉPARATION DE LA LISTE (TOUT D'UN COUP) ---
+          if (mounted) {
+            setState(() => _isLoading = false);
+          }
           final List<ElementDeConversation> nouveauxElements = [];
 
           for (var msg in scenario.messagesIntroduction) {
             nouveauxElements
                 .add(ConversationElementTexteMessage(msg, temporisation: 1000));
           }
-          nouveauxElements.add(ConversationElementTexteMessage(
-              scenario.quiz.question,
-              temporisation: 1000));
-          //nouveauxElements.add(_buildQuizElement(scenario.quiz));
 
-          // 6. On ajoute le widget de quiz interactif
           nouveauxElements.add(ConversationElementBouton(
             "Commencer le quiz",
             AppCouleurs.principale,
@@ -111,8 +102,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             },
           ));
 
-          // --- ENVOI AU CUBIT ---
-          // Cette méthode vide la conversation et lance la nouvelle séquence
           conversationCubit.ajouterElements(nouveauxElements);
         } else {
           _terminerLeQuizSansTransition();
@@ -121,15 +110,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     } catch (e) {
       if (mounted) _terminerLeQuizSansTransition();
     }
-  }
-
-  Future<void> _onFermetureOverlay() async {
-    setState(() {
-      _afficherOverlay = false;
-      _interactionBloquee = false;
-    });
-    await Future.delayed(const Duration(milliseconds: 300));
-    await _allerALaSuite();
   }
 
   Future<void> _allerALaSuite() async {
@@ -161,7 +141,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     if (mounted) {
       conversationCubit.ajouterElements([
         ConversationElementTexteMessage(
-            "Donnes tout pout décourvir un indice à l'étape suivante!!"),
+            "Donnes tout pout découvrir un indice à l'étape suivante!!"),
         ConversationElementBouton("Appuie pour continuer",
             AppCouleurs.principale, Colors.white, _allerALaSuite),
       ]);
@@ -169,13 +149,9 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   }
 
   void _terminerLeQuizSansTransition() {
-    final parcoursCubit = context.read<ParcoursCubit>();
-    parcoursCubit.allerOeuvreSuivante();
+    context.read<ParcoursCubit>().allerOeuvreSuivante();
     Navigator.pushNamedAndRemoveUntil(
-      context,
-      '/page_oeuvre_conversation',
-      (route) => false,
-    );
+        context, '/page_oeuvre_conversation', (route) => false);
   }
 
   @override

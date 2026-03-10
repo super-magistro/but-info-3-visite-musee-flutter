@@ -3,6 +3,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../../utils/text_formatter.dart';
 import '../../styles/couleurs.dart';
+import '../../styles/polices.dart';
 
 class QuizCase extends StatelessWidget {
   final String titre;
@@ -43,15 +44,17 @@ class QuizCase extends StatelessWidget {
             ],
           ),
           child: Padding(
-            padding: const EdgeInsets.all(9.0),
+            padding: EdgeInsets.all(
+                Device.screenType == ScreenType.tablet ? 25.0 : 16.0),
             child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
-                spacing: 8.0,
+                spacing: 16.0,
                 children: [
                   icone,
                   TextFormatter.formatterTexte(
                     titre,
                     estActive ? AppCouleurs.blanc : Colors.white54,
+                    baseStyle: AppPolices.paragrapheTexte,
                   ),
                   if (!estActive) Icon(Icons.cancel, color: Colors.white54),
                 ]),

@@ -1,4 +1,5 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -7,6 +8,7 @@ import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 import 'package:visite_musee/presentation/cubit/app/app_state.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
+import 'package:visite_musee/presentation/pages/camera_screen.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/decoration.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
@@ -17,10 +19,8 @@ import 'package:visite_musee/presentation/widgets/organismes/menu_bas.dart';
 import 'package:visite_musee/presentation/widgets/organismes/popup_info.dart';
 import 'package:visite_musee/presentation/widgets/organismes/popup_plan.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
-import 'package:visite_musee/presentation/pages/camera_screen.dart';
 
 class BarreDuBasParcours extends StatefulWidget {
-  final GlobalKey scanKey;
   final Widget body;
   final void Function()? onPanelClose;
 
@@ -28,7 +28,6 @@ class BarreDuBasParcours extends StatefulWidget {
   final String nomParcours;
 
   const BarreDuBasParcours({
-    required this.scanKey,
     required this.body,
     required this.nomParcours, // Requis
     super.key,
@@ -294,7 +293,6 @@ class _BarreDuBasParcoursState extends State<BarreDuBasParcours>
                                 maintainAnimation: true,
                                 maintainState: true,
                                 child: BoutonScan(
-                                  keyTuto: widget.scanKey,
                                   onTap: () {
                                     BlocProvider.of<ParcoursCubit>(context)
                                         .toggleFaireClignoterBoutonScan();

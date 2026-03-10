@@ -1,87 +1,62 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
-import '../../../domain/models/indice.dart';
+import 'package:visite_musee/domain/models/indice.dart';
 import 'indice_state.dart';
 
 class IndiceCubit extends Cubit<IndiceState> {
   IndiceCubit()
       : super(
-          const IndiceState(
-            nbIndices: 0,
-            listeIndices: {},
-            estInitialise: false,
-            dernierIndiceDecouvert: null,
-          ),
-        );
+    const IndiceState(
+      listeIndices: {},
+      estInitialise: false,
+    ),
+  );
 
-  void initialiserIndices(List<Indice> listeIndices) {
+  /// Initialise le Cubit avec les indices de l'énigme finale du parcours
+  void initialiserIndices(List<Indice> indicesDeLAppi) {
     emit(
       IndiceState(
         listeIndices: {
-          for (final indice in listeIndices) indice: false,
+          for (final indice in indicesDeLAppi) indice: false,
         },
-        nbIndices: listeIndices.length,
-        lastEvent: IndiceEvent.yAR,
         estInitialise: true,
-        dernierIndiceDecouvert: null,
+        lastEvent: IndiceEvent.neutre,
       ),
     );
   }
 
+  /// Débloque l'indice suivant dans la map
   void IndiceVictory() {
-    debugPrint('🟢 IndiceVictory called');
+    final entreesNonDecouvertes = state.listeIndices.entries.where((e) => e.value == false).toList();
 
-    // 1. Trouver l'indice suivant
-    final undiscovered = state.listeIndices.entries.where((e) => e.value == false).toList();
-
-    if (undiscovered.isEmpty) {
-      debugPrint('❌ No undiscovered indice left');
+    if (entreesNonDecouvertes.isEmpty) {
       return;
     }
 
-    final indice = undiscovered.first.key;
-    final updated = Map<Indice, bool>.from(state.listeIndices);
-    updated[indice] = true;
+    final prochainIndice = entreesNonDecouvertes.first.key;
 
-    // 2. Émettre l'état de victoire
-    // On s'assure que le dernierIndiceDecouvert change bien,
-    // ce qui forcera le BlocListener à voir une différence.
+    final updatedMap = Map<Indice, bool>.from(state.listeIndices);
+    updatedMap[prochainIndice] = true;
+
     emit(
       state.copyWith(
-        listeIndices: Map.unmodifiable(updated),
+        listeIndices: updatedMap,
+        dernierIndiceDecouvert: prochainIndice,
         lastEvent: IndiceEvent.victoire,
-        dernierIndiceDecouvert: indice,
       ),
     );
 
-    // 3. IMPORTANT : Reset le lastEvent après un court instant
-    // pour que la prochaine victoire soit vue comme un nouvel événement.
     Future.delayed(const Duration(milliseconds: 100), () {
       if (!isClosed) {
-        emit(state.copyWith(lastEvent: IndiceEvent.yAR));
+        emit(state.copyWith(lastEvent: IndiceEvent.neutre));
       }
     });
+  }
 
-    debugPrint('🟢 Indice discovered: ${indice.id}');
+  void indiceDefaite() {
+    emit(state.copyWith(lastEvent: IndiceEvent.defaite));
   }
 
   void reset() {
-    emit(
-      const IndiceState(
-        nbIndices: 0,
-        listeIndices: {},
-        estInitialise: false,
-        dernierIndiceDecouvert: null,
-      ),
-    );
-  }
-
-  void _IndiceDefaite() {
-    emit(
-      state.copyWith(
-        lastEvent: IndiceEvent.defaite,
-      ),
-    );
+    emit(const IndiceState(listeIndices: {}, estInitialise: false));
   }
 }
