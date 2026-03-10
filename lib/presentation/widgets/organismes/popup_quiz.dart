@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 
 import '../../../domain/models/response.dart';
 import '../../styles/couleurs.dart';
+import '../../utils/tutoriel.dart';
 import '../atomes/question_quiz.dart';
 import '../atomes/titre.dart';
 import '../molecules/quiz_grille.dart';
 
-class PopupQuiz extends StatelessWidget {
+class PopupQuiz extends StatefulWidget {
   final String titre;
   final String question;
   final List<Reponse> reponses;
@@ -17,6 +20,48 @@ class PopupQuiz extends StatelessWidget {
     required this.reponses,
     super.key,
   });
+
+  @override
+  State<PopupQuiz> createState() => _PopupQuizState();
+}
+
+class _PopupQuizState extends State<PopupQuiz> {
+  final GlobalKey titreKey = GlobalKey();
+  final GlobalKey tileKey = GlobalKey();
+
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final appCubit = context.read<AppCubit>();
+
+      if (!appCubit.state.tutoAuProgrammeFini) {
+
+        Future.delayed(const Duration(milliseconds: 100), () {
+          if (mounted) {
+            Tutoriel.show(
+                context: context,
+                targets: {
+                  titreKey: const TutorielEtape(
+                      titre: "Bienvenue sur ton premier **quiz** !",
+                      description: "Les quiz te permettent de récupérer des **indices** qui t’aideront à résoudre l’énigme finale !"
+                  ),
+                  tileKey: const TutorielEtape(
+                      titre: "Ta première **question** !",
+                      description: "La question porte toujours sur les anecdotes de l’oeuvre vue précédemment. As-tu bien tout suivi ?"
+                  ),
+                },
+                onFinish: () {
+                  appCubit.utilisateurAFiniTutoAuProgramme();
+                }
+            );
+          }
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +87,7 @@ class PopupQuiz extends StatelessWidget {
             children: [
               /* header non scrollable */
               Row(
+                key: titreKey,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   /*sprite the zarafa en mini */
@@ -58,7 +104,6 @@ class PopupQuiz extends StatelessWidget {
                       ),
                     ),
                   ),
-                  /* Titre et son icon*/
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,35 +112,33 @@ class PopupQuiz extends StatelessWidget {
                           children: [
                             Icon(Icons.auto_awesome,
                                 color: AppCouleurs.principale),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                           ],
                         ),
-                        Titre(contenu: titre),
+                        Titre(contenu: widget.titre),
                       ],
                     ),
                   ),
                 ],
               ),
 
-              /* contenu potentiellement scrollable */
               Expanded(
                   child: SingleChildScrollView(
                       child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  /// ❓ Question
-                  QuestionQuiz(
-                    question: question,
-                  ),
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          QuestionQuiz(
+                            question: widget.question,
+                          ),
 
-                  const SizedBox(height: 8),
+                          const SizedBox(height: 8),
 
-                  /// 🎯 Grille réponses
-                  QuizGrille(
-                    reponses: reponses,
-                  ),
-                ],
-              )))
+                          QuizGrille(
+                            reponses: widget.reponses,
+                            key: tileKey,
+                          ),
+                        ],
+                      )))
             ],
           ),
         ),

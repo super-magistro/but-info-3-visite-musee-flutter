@@ -39,37 +39,31 @@ class PageQuizConversation extends StatefulWidget {
 class _PageQuizConversationState extends State<PageQuizConversation> {
   late ConversationCubit conversationCubit;
   bool _isLoading = true;
-
   bool _interactionBloquee = false;
+  bool _isInitialized = false;
+
+  final GlobalKey exitKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    // 1. Initialisation du Cubit
     conversationCubit = ConversationCubit(
       elementsAAfficher: [],
       theme: ConversationTheme.SOMBRE,
       avatarParDefaut: widget.musee.urlAvatar ?? '',
     );
 
-    // 2. Chargement du Quiz
     _initialiserContenuQuiz();
   }
 
-  bool _isInitialized = false; // 👈 Ajoute ceci en haut de ton State
-
   Future<void> _initialiserContenuQuiz() async {
-    // 1. Sécurité indispensable pour éviter les doublons lors des reconstructions
     if (_isInitialized) return;
     _isInitialized = true;
 
     try {
-      // 2. Chargement des données JSON
       final String contenu = await rootBundle.loadString(
           'assets/data/parcours-scenarises/parcours_dialogues.json');
       final Map<String, dynamic> data = json.decode(contenu);
-
-      // 3. Récupération de l'œuvre via le ParcoursCubit
       final stateParcours = context.read<ParcoursCubit>().state;
 
       if (stateParcours is ParcoursEnCoursState) {
@@ -84,35 +78,23 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
           if (mounted) {
             setState(() => _isLoading = false);
           }
-          // --- PRÉPARATION DE LA LISTE (TOUT D'UN COUP) ---
           final List<ElementDeConversation> nouveauxElements = [];
 
-          // 4. On ajoute les messages d'introduction depuis le JSON
           for (var msg in scenario.messagesIntroduction) {
             nouveauxElements.add(
               ConversationElementTexteMessage(msg, temporisation: 500),
             );
           }
-          // 5. On ajoute la question du quiz
-          /*nouveauxElements.add(
-            ConversationElementTexteMessage(
-              scenario.quiz.question,
-              temporisation: 500,
-            ),
-          );*/
 
-          // 6. On ajoute le widget de quiz interactif
           nouveauxElements.add(ConversationElementBouton(
             "Commencer le quiz",
             AppCouleurs.principale,
             Colors.white,
-            () {
+                () {
               conversationCubit.demanderOuvertureQuiz(scenario.quiz);
             },
           ));
 
-          // --- ENVOI AU CUBIT ---
-          // Cette méthode vide la conversation et lance la nouvelle séquence
           conversationCubit.ajouterElements(nouveauxElements);
         } else {
           _allerALaSuite();
@@ -123,7 +105,6 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     }
   }
 
-  // ça c'est la fonction mdr
   void _allerALaSuite() {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
@@ -131,11 +112,10 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     Navigator.pushNamedAndRemoveUntil(
       context,
       '/page_oeuvre_conversation',
-      (route) => false,
+          (route) => false,
     );
   }
 
-  //ça c pour mettre le bouton
   void _afficherBoutonContinuer() {
     if (mounted) {
       conversationCubit.ajouterElements([
@@ -152,15 +132,14 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
   Widget build(BuildContext context) {
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (context, parcoursState) {
-        if (parcoursState is! ParcoursEnCoursState)
+        if (parcoursState is! ParcoursEnCoursState) {
           return const SizedBox.shrink();
+        }
 
         return Scaffold(
-            // ✅ On utilise la couleur de fond de ton thème (sombre)
             backgroundColor: AppCouleurs.noir,
             body: SafeArea(
               child: Column(children: [
-                // 1. HEADER (L'en-tête arrondi avec le titre et le bouton quitter)
                 Padding(
                   padding: EdgeInsets.all(AppEspacements.normal),
                   child: Container(
@@ -168,7 +147,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                         horizontal: AppEspacements.normal,
                         vertical: AppEspacements.petit),
                     decoration: BoxDecoration(
-                      color: AppCouleurs.gris, // Couleur de fond du header
+                      color: AppCouleurs.gris,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -180,75 +159,80 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
                             couleurTexte: AppCouleurs.blanc,
                           ),
                         ),
-                        const BoutonQuitterParcours(),
+                        BoutonQuitterParcours(key: exitKey),
                       ],
                     ),
                   ),
                 ),
-
-                // 2. CORPS DE LA CONVERSATION QUIZ
                 Expanded(
                   child: _isLoading
                       ? const Center(
-                          child: CircularProgressIndicator(
-                              color: AppCouleurs.noir))
+                      child: CircularProgressIndicator(
+                          color: AppCouleurs.noir))
                       : BlocProvider.value(
-                          value: conversationCubit,
-                          child: MultiBlocListener(
-                            listeners: [
-                              BlocListener<IndiceCubit, IndiceState>(
-                                  listener: (context, state) {
-                                debugPrint(
-                                    '🟣 BlocListener triggered: ${state.lastEvent}');
+                    value: conversationCubit,
+                    child: MultiBlocListener(
+                      listeners: [
+                        BlocListener<IndiceCubit, IndiceState>(
+                            listener: (context, state) {
+                              debugPrint(
+                                  '🟣 BlocListener triggered: ${state.lastEvent}');
 
-                                if (state.lastEvent == IndiceEvent.victoire) {
-                                  conversationCubit.ajouterElement(
-                                      ConversationElementListeIndicesMessage(
-                                    indices: state.listeIndices,
-                                  ));
+                              if (state.lastEvent == IndiceEvent.victoire) {
+                                conversationCubit.ajouterElement(
+                                    ConversationElementListeIndicesMessage(
+                                      indices: state.listeIndices,
+                                    ));
+                              }
+                            }),
+                        BlocListener<ConversationCubit,
+                            ConversationState>(
+                            listenWhen: (previous, current) =>
+                            previous.quizAouvrir !=
+                                current.quizAouvrir,
+                            listener: (context, state) async {
+                              if (state.quizAouvrir != null) {
+                                final quiz = state.quizAouvrir!;
+
+                                final bool? QuizReussi = await showGeneralDialog<bool>(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  barrierColor: Colors.black.withOpacity(0.7),
+                                  transitionDuration: const Duration(milliseconds: 400),
+                                  pageBuilder: (context, animation, secondaryAnimation) {
+                                    return PopupQuiz(
+                                      titre: "Quiz du parcours",
+                                      question: quiz.question,
+                                      reponses: quiz.reponses,
+                                    );
+                                  },
+                                  transitionBuilder: (context, animation, secondaryAnimation, child) {
+                                    return FadeTransition(
+                                      opacity: CurvedAnimation(
+                                        parent: animation,
+                                        curve: Curves.easeOut,
+                                      ),
+                                      child: child,
+                                    );
+                                  },
+                                );
+
+                                if (QuizReussi != null) {
+                                  final cubit =
+                                  context.read<ConversationCubit>();
+                                  cubit.nettoyerConversation();
+                                  _afficherBoutonContinuer();
                                 }
-                              }),
-                              BlocListener<ConversationCubit,
-                                      ConversationState>(
-                                  listenWhen: (previous, current) =>
-                                      previous.quizAouvrir !=
-                                      current.quizAouvrir,
-                                  listener: (context, state) async {
-                                    if (state.quizAouvrir != null) {
-                                      final quiz = state.quizAouvrir!;
-
-                                      final bool? QuizReussi =
-                                          await showDialog<bool>(
-                                        context: context,
-                                        barrierDismissible: false,
-                                        builder: (_) => PopupQuiz(
-                                          titre: "Quiz du parcours",
-                                          question: quiz.question,
-                                          reponses: quiz.reponses,
-                                        ),
-                                      );
-
-                                      if (QuizReussi != null) {
-                                        final cubit =
-                                            context.read<ConversationCubit>();
-
-                                        // ✅ Supprime le bouton "Commencer le quiz"
-                                        cubit.nettoyerConversation();
-
-                                        // tu fous ça dans le scaffold
-                                        _afficherBoutonContinuer();
-                                      }
-                                    }
-                                  })
-                            ],
-                            child: Conversation(
-                              conversationCubit: conversationCubit,
-                              scrollable:
-                                  true, // Pour pouvoir scroller si le quiz est long
-                              interactionEnabled: !_interactionBloquee,
-                            ),
-                          ),
-                        ),
+                              }
+                            })
+                      ],
+                      child: Conversation(
+                        conversationCubit: conversationCubit,
+                        scrollable: true,
+                        interactionEnabled: !_interactionBloquee,
+                      ),
+                    ),
+                  ),
                 ),
               ]),
             ));

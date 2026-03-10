@@ -8,7 +8,6 @@ import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
-import 'package:visite_musee/presentation/utils/tutoriel.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_haut_parcours.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/conversation.dart';
@@ -29,8 +28,6 @@ class PageOeuvreConversation extends StatefulWidget {
 class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   late ConversationCubit conversation;
   void Function()? onPanelClose;
-  final GlobalKey exitKey = GlobalKey();
-  final GlobalKey scanKey = GlobalKey();
 
   @override
   void initState() {
@@ -92,19 +89,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
         });
       }
     });
-
-    /* launches the tutoriel when everything is built  */
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (premiereOeuvrePasse == false && !appCubit.state.tutoAuProgrammeFini) {
-        Future.delayed(const Duration(milliseconds: 300), () {
-          Tutoriel.show(context: context, listeTarget: {
-            exitKey: "Appuyez ici pour quitter le parcours",
-            scanKey: "Amusez vous à scanner les QR codes que vous trouverez",
-          });
-          appCubit.utilisateurAFiniTutoAuProgramme();
-        });
-      }
-    });
   }
 
   /* We get the clues */
@@ -133,14 +117,13 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     return BarreDuBasParcours(
       nomParcours:
           context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
-      scanKey: scanKey,
       onPanelClose: onPanelClose,
       body: Scaffold(
         appBar: PreferredSize(
           preferredSize: Size.fromHeight(
             (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
           ),
-          child: BarreDuHautParcours(exitKey: exitKey),
+          child: BarreDuHautParcours(),
         ),
         backgroundColor: AppCouleurs.noir,
         body: SingleChildScrollView(

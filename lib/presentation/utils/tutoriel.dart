@@ -1,78 +1,332 @@
 import 'package:flutter/material.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:visite_musee/presentation/styles/couleurs.dart';
+import 'package:visite_musee/presentation/styles/espacements.dart';
+import 'package:visite_musee/presentation/widgets/atomes/bouton.dart';
+import 'package:visite_musee/presentation/widgets/atomes/icone.dart';
+import 'package:visite_musee/utils/text_formatter.dart';
 
-/**
- * @brief Logic of the tutriel and its design
- */
+import '../styles/polices.dart';
 
 class Tutoriel {
-  /* builder -> you juste have to give him the targets for each tutoriel */
-  static TutorialCoachMark buildTutoriel({
-    required BuildContext context,
-    required List<TargetFocus> targets,
-    double opacity = 0.9,
-  }) {
-    return TutorialCoachMark(
-        targets: targets,
-        pulseEnable: true,
-        colorShadow: Colors.black,
-        opacityShadow: opacity,
-        alignSkip: Alignment.bottomLeft,
-        skipWidget: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          margin: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            border: BoxBorder.all(width: 2.0, color: const Color(0xFFFFFFFF)),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Text(
-            'Passer le tutoriel',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 12,
-            ),
-          ),
-        ));
-  }
-
-  /* launches the tuto, executes the builder, just need to give it some context*/
   static void show({
     required BuildContext context,
-    required Map<GlobalKey, String> listeTarget,
+    required Map<GlobalKey, TutorielEtape> targets,
+    VoidCallback? onFinish,
   }) {
-    /* liste where we are going to put the steps (tergets) of the tutoriel*/
-    final List<TargetFocus> targets = [];
-    final double screenHeight = MediaQuery.of(context).size.height;
+    if (targets.isEmpty) return;
 
-    listeTarget.forEach((key, text) {
-      /* log for the tests */
-      //developer.log("nouveau target");
-      //developer.log(key.toString() + " " + text);
+    final OverlayState overlayState = Overlay.of(context);
+    OverlayEntry? overlayEntry;
 
-      /* we get the position of the element that is currently in focus*/
-      final RenderBox box = key.currentContext!.findRenderObject() as RenderBox;
-      final Offset position = box.localToGlobal(Offset.zero);
+    overlayEntry = OverlayEntry(
+      builder: (context) => _TutorielOverlayWidget(
+        targets: targets,
+        onClose: () {
+          overlayEntry?.remove();
+          if (onFinish != null) onFinish();
+        },
+      ),
+    );
 
-      /* we verify if te element is high or not (no drugs) tu adjust the position of the text*/
-      /* we do this because if we don't the text is always above it and then you can't see it if the element is high on the page*/
-      final ContentAlign align = position.dy < screenHeight / 2
-          /*the element is high so we put the text bellow and vice versa */
-          ? ContentAlign.bottom
-          : ContentAlign.top;
-
-      /* creation ofTargetFocus for every step of the tutoriel*/
-      targets.add(TargetFocus(
-          identify: key.toString(),
-          keyTarget: key,
-          enableOverlayTab: true,
-          contents: [
-            TargetContent(
-              align: align,
-              child: Text(text),
-            ),
-          ]));
-    });
-
-    buildTutoriel(context: (context), targets: targets).show(context: context);
+    overlayState.insert(overlayEntry);
   }
+}
+
+class _TutorielOverlayWidget extends StatefulWidget {
+  final Map<GlobalKey, TutorielEtape> targets;
+  final VoidCallback onClose;
+
+  const _TutorielOverlayWidget({
+    required this.targets,
+    required this.onClose,
+  });
+
+  @override
+  State<_TutorielOverlayWidget> createState() => _TutorielOverlayWidgetState();
+}
+
+class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
+    with SingleTickerProviderStateMixin {
+  int currentIndex = 0;
+  List<MapEntry<GlobalKey, TutorielEtape>> get targetList => widget.targets.entries.toList();
+
+  late AnimationController _animationController;
+  late Animation<double> _opacityAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
+
+    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.easeInOut),
+    );
+
+    _animationController.forward();
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _nextTarget() async {
+    if (currentIndex < targetList.length - 1) {
+      setState(() {
+        currentIndex++;
+      });
+    } else {
+      await _animationController.reverse();
+      widget.onClose();
+    }
+  }
+
+  Future<void> _skip() async {
+    await _animationController.reverse();
+    widget.onClose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentTarget = targetList[currentIndex];
+    final key = currentTarget.key;
+
+    final etape = currentTarget.value;
+    final titre = etape.titre;
+    final text = etape.description;
+
+    final renderBox = key.currentContext?.findRenderObject() as RenderBox?;
+
+    if (renderBox == null) {
+      return GestureDetector(
+        onTap: _nextTarget,
+        child: Container(color: Colors.black54),
+      );
+    }
+
+    final size = renderBox.size;
+    final position = renderBox.localToGlobal(Offset.zero);
+    const double padding = 8.0;
+
+    final rect = Rect.fromLTWH(
+      position.dx - padding,
+      position.dy - padding,
+      size.width + padding * 2,
+      size.height + padding * 2,
+    );
+
+    final screenHeight = MediaQuery.of(context).size.height;
+    final isTopHalf = position.dy < screenHeight / 2;
+
+    return FadeTransition(
+      opacity: _opacityAnimation,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+            children: [
+              CustomPaint(
+                size: Size.infinite,
+                painter: _HolePainter(rect: rect),
+              ),
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeInOut,
+                top: isTopHalf ? rect.bottom + 36 : null,
+                bottom: isTopHalf ? null : (screenHeight - rect.top) + 36,
+                left: 20,
+                right: 20,
+                child: _TutorielTooltip(
+                  titre: titre,
+                  text: text,
+                  currentIndex: currentIndex,
+                  totalSteps: targetList.length,
+                  onNext: _nextTarget,
+                  onSkip: _skip,
+                ),
+              ),
+            ],
+          ))
+    );
+  }
+}
+
+class _HolePainter extends CustomPainter {
+  final Rect rect;
+
+  _HolePainter({required this.rect});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.black.withOpacity(0.85)
+      ..style = PaintingStyle.fill;
+
+    canvas.saveLayer(Offset.zero & size, Paint());
+    canvas.drawRect(Offset.zero & size, paint);
+
+    // TROU : supprime le fond noirci sur le trou
+    final holePaint = Paint()..blendMode = BlendMode.clear;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(16)),
+      holePaint,
+    );
+
+    // --- BORDURE TROU ---
+    final borderPaint = Paint()
+      ..color = AppCouleurs.principale
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.0;
+
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(16)),
+      borderPaint,
+    );
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _HolePainter oldDelegate) {
+    return oldDelegate.rect != rect;
+  }
+}
+
+class _TutorielTooltip extends StatelessWidget {
+  final String titre;
+  final String text;
+  final int currentIndex;
+  final int totalSteps;
+  final VoidCallback onNext;
+  final VoidCallback onSkip;
+
+  const _TutorielTooltip({
+    required this.titre,
+    required this.text,
+    required this.currentIndex,
+    required this.totalSteps,
+    required this.onNext,
+    required this.onSkip,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Align(
+          alignment: Alignment.topRight,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 24, right: 44),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppCouleurs.actuCarrousel,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppCouleurs.principale, width: 4),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsetsGeometry.all(AppEspacements.petit),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                                child: TextFormatter.formatterTexte(
+                                  titre,
+                                  AppCouleurs.blanc,
+                                  baseStyle: AppPolices.titre1,
+                                )
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const CircleAvatar(
+                              radius: 50,
+                              backgroundImage: AssetImage('assets/identite_musee/avatar.png'),
+                            ),
+                            SizedBox(width: AppEspacements.moyenGrand),
+                            Expanded(
+                                child: TextFormatter.formatterTexte(
+                                  text,
+                                  AppCouleurs.blanc,
+                                  baseStyle: AppPolices.paragrapheTexte,
+                                )
+                            )
+                          ],
+                        ),
+                        SizedBox(height: AppEspacements.moyenGrand),
+                        Row(
+                          children: [
+                            if (totalSteps > 1)
+                              ...List.generate(
+                                totalSteps,
+                                    (index) => Container(
+                                  width: index == currentIndex ? 20 : 10,
+                                  height: index == currentIndex ? 20 : 10,
+                                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                                  decoration: BoxDecoration(
+                                    color: index == currentIndex
+                                        ? AppCouleurs.principale
+                                        : Colors.white24,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ),
+                            const Spacer(),
+                            Bouton(
+                              onPressed: onSkip,
+                              texte: "Passer",
+                              largeur: 110,
+                              couleur: AppCouleurs.gris,
+                            ),
+                            const SizedBox(width: 12),
+                            Bouton(
+                              onPressed: onNext,
+                              texte: currentIndex == totalSteps - 1 ? "Terminer" : "Suivant",
+                              largeur: 130,
+                            )
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: -16,
+                  right: -16,
+                  child: Icone(
+                    assetName: 'assets/icons/icon_ampoule.png',
+                    radius: Device.screenType == ScreenType.tablet ? 25.sp : 28.sp,
+                    margin: 8.0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class TutorielEtape {
+  final String titre;
+  final String description;
+
+  const TutorielEtape({
+    required this.titre,
+    required this.description,
+  });
 }
