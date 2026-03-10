@@ -1,6 +1,6 @@
 import 'package:visite_musee/domain/models/quizz.dart'; // Import de votre classe Quiz
 import 'package:visite_musee/domain/models/response.dart';
-import 'package:visite_musee/presentation/widgets/organismes/QuizMessageWidget.dart';
+import 'package:visite_musee/presentation/widgets/organismes/quiz_message_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/conversation_element_widget.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';

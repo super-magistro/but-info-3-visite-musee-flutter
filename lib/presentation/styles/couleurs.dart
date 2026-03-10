@@ -13,8 +13,16 @@ class AppCouleurs {
   static Color actuCarrousel = const Color(0xFF323232);
 
   static Color? grisTresClair = const Color(0xFFD3D3D3);
-  static Color get principale =>
-      Color(int.parse('0xFF${(dotenv.env['COULEUR_MUSEE']!).substring(1)}'));
+  static Color get principale {
+    final couleur = dotenv.env['COULEUR_MUSEE'];
+
+    if (couleur == null || couleur.length < 7) {
+      return const Color(0xFF5EAFFF); // fallback color
+    }
+
+    return Color(int.parse('0xFF${couleur.substring(1)}'));
+  }
+
   static const Color blanc = Colors.white;
 
   static const Color blancFonce = Color(0xFFD2D2D2);

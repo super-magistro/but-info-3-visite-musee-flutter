@@ -6,6 +6,7 @@ import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 import 'package:visite_musee/presentation/cubit/app/app_state.dart';
 import 'package:visite_musee/presentation/cubit/conversation/conversation_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/widgets/organismes/barre_du_bas_parcours.dart';
@@ -15,7 +16,6 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/interfa
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/vars.dart';
 
-import '../../domain/repository/indice_repository.dart';
 import '../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../cubit/indice/indice_cubit.dart';
 import '../widgets/organismes/calque.dart';
@@ -40,17 +40,22 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
   final GlobalKey exitKey = GlobalKey();
   final GlobalKey scanKey = GlobalKey();
   bool isAlerteActive = false;
-  int etape = 1; // 1 = Calque big Zarafa, 2 = Calque onboarding, 3 = Plus de calque
+  int etape =
+      1; // 1 = Calque big Zarafa, 2 = Calque onboarding, 3 = Plus de calque
 
   @override
   void initState() {
     super.initState();
 
-    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise
-      = context.read<ParcoursCubit>().getOeuvreActuelle()?.id == context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
+    final bool oeuvreActuelleEstPremiereOeuvreParcoursScenarise = context
+            .read<ParcoursCubit>()
+            .getOeuvreActuelle()
+            ?.id ==
+        context.read<ParcoursCubit>().state.parcours?.listeOeuvres[0].oeuvreId;
 
     // Il n'y a que la première oeuvre d'un parcours scénarisé qui déclenche les calques
-    if (widget.isParcoursScenarise && oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
+    if (widget.isParcoursScenarise &&
+        oeuvreActuelleEstPremiereOeuvreParcoursScenarise) {
       isAlerteActive = true;
       etape = 1;
     } else {
@@ -118,12 +123,10 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   Future<void> _chargerIndices() async {
     try {
-      final parcoursId = context.read<ParcoursCubit>().state.parcours?.idUnique;
+      final indicesParcours =
+          context.read<ParcoursScenariseCubit>().state.contenuParcours?.indices;
 
-      final indices =
-          await getIt<IndiceRepository>().loadIndicesForParcours(parcoursId!);
-
-      context.read<IndiceCubit>().initialiserIndices(indices);
+      context.read<IndiceCubit>().initialiserIndices(indicesParcours!);
     } catch (e, s) {
       debugPrint('❌ Error initializing IndiceCubit: $e\n$s');
     }
@@ -147,7 +150,6 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
 
   @override
   Widget build(final BuildContext context) {
-
     String image = "zarafa_introduction_enquête.png";
     String texte = widget.infos?.descriptionCourte ?? "";
 
@@ -157,42 +159,42 @@ class _PageOeuvreConversationState extends State<PageOeuvreConversation> {
     }
 
     return Calque(
-        alerteActive: isAlerteActive,
-        nomImage: image,
-        texteAlerte: texte,
-        texteMission: etape == 2 ? widget.infos?.descriptionLongue : null,
-        onTap: passerALetapeSuivante,
-        estCalqueIntroduction: etape == 2,
-        body: BarreDuBasParcours(
-          nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ?? "Mon Parcours",
-          scanKey: scanKey,
+      alerteActive: isAlerteActive,
+      nomImage: image,
+      texteAlerte: texte,
+      texteMission: etape == 2 ? widget.infos?.descriptionLongue : null,
+      onTap: passerALetapeSuivante,
+      estCalqueIntroduction: etape == 2,
+      body: BarreDuBasParcours(
+          nomParcours: context.read<ParcoursCubit>().state.parcours?.titre ??
+              "Mon Parcours",
           onPanelClose: onPanelClose,
           body: Scaffold(
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(
-              (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
+            appBar: PreferredSize(
+              preferredSize: Size.fromHeight(
+                (Device.screenType == ScreenType.tablet) ? 10.h : 15.h,
+              ),
+              child: BarreDuHautParcours(),
             ),
-            child: BarreDuHautParcours(exitKey: exitKey),
-          ),
-          backgroundColor: AppCouleurs.noir,
-          body: SingleChildScrollView(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Container(
-                  height: 100.h,
-                  padding: EdgeInsets.only(
-                    bottom: 40.sp,
+            backgroundColor: AppCouleurs.noir,
+            body: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Container(
+                    height: 100.h,
+                    padding: EdgeInsets.only(
+                      bottom: 40.sp,
+                    ),
+                    child: Conversation(
+                      conversationCubit: conversation,
+                      scrollable: true,
+                    ),
                   ),
-                  child: Conversation(
-                    conversationCubit: conversation,
-                    scrollable: true,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-      )),
+          )),
     );
   }
 }

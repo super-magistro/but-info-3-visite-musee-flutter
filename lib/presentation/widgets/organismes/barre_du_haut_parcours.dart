@@ -5,14 +5,11 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
 import 'package:visite_musee/presentation/styles/decoration.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
-import 'package:visite_musee/presentation/widgets/molecules/bouton_quitter_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/logo_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/titre_parcours.dart';
 
 class BarreDuHautParcours extends StatelessWidget {
-  final GlobalKey exitKey;
   const BarreDuHautParcours({
-    required this.exitKey,
     super.key,
   });
 
@@ -37,7 +34,6 @@ class BarreDuHautParcours extends StatelessWidget {
                   const LogoParcours(),
                   const TitreParcours(),
                   const Spacer(),
-                  BoutonQuitterParcours(keyTuto: exitKey),
                 ],
               ),
             ),
