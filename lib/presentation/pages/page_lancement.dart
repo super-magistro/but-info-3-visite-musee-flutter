@@ -3,6 +3,7 @@ import 'package:flutter/services.dart'; // Nécessaire pour SystemChrome
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/main.dart';
 import 'package:visite_musee/presentation/cubit/publicationCubit/publication_cubit.dart';
+import 'package:visite_musee/domain/repository/media_sync_service.dart';
 
 class PageLancement extends StatefulWidget {
   const PageLancement({super.key});
@@ -73,18 +74,19 @@ class _PageLancementState extends State<PageLancement> {
               ],
             ),
           ),
-
-          // 4. Bouton "C'EST PARTI"
           Positioned(
             bottom: 8.h,
             left: 0,
             right: 0,
             child: Center(
               child: GestureDetector(
-                onTap: () {
-                  // On initialise les données avant de changer de page
+                onTap: () async {
+
+                  await MediaSyncService.synchroniserImages();
                   getIt<PublicationCubit>().publicationTrouvee();
-                  Navigator.pushReplacementNamed(context, '/page_accueil');
+                  if (context.mounted) {
+                    Navigator.pushReplacementNamed(context, '/page_accueil');
+                  }
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 1.8.h),
