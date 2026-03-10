@@ -1,17 +1,18 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_cubit.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
 import 'package:visite_musee/presentation/styles/couleurs.dart';
+import 'package:visite_musee/presentation/styles/polices.dart';
 import 'package:visite_musee/presentation/widgets/organismes/calque.dart';
+import 'package:visite_musee/presentation/widgets/organismes/overlay_recompense.dart';
 import 'package:visite_musee/routes/app_router.dart';
 
 import '../../domain/models/indice.dart';
 import '../cubit/indice/indice_cubit.dart';
 import '../cubit/indice/indice_state.dart';
-import 'package:visite_musee/presentation/widgets/organismes/overlay_recompense.dart';
 
 class PageQuizFinal extends StatefulWidget {
   const PageQuizFinal({super.key});
@@ -32,7 +33,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   // --- VARIABLES POUR L'OVERLAY ET LES INDICES ---
   bool _showOverlayRecompense = false;
-  String _currentIndicePath = 'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png';
+  String _currentIndicePath =
+      'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png';
 
   // NOUVEAU : Liste pour stocker les indices gagnés pendant CE quiz
   final List<Indice> _indicesDecouvertsLocalement = [];
@@ -48,7 +50,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       final state = context.read<ParcoursCubit>().state;
       if (state is ParcoursEnCoursState) {
         final String? idParcours = state.parcours.idUnique.toString();
-        final String response = await DefaultAssetBundle.of(context).loadString('assets/data/parcours-scenarises/parcours_dialogues.json');
+        final String response = await DefaultAssetBundle.of(context).loadString(
+            'assets/data/parcours-scenarises/parcours_dialogues.json');
         final data = await json.decode(response);
         final String enigmeKey = "enigme_finale_parcours_$idParcours";
 
@@ -66,7 +69,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   void _validerReponse() {
     if (_indexSelectionne == null || _configEnigme == null) return;
 
-    final selectedSuspectId = _configEnigme!['suspects'][_indexSelectionne!]['id'];
+    final selectedSuspectId =
+        _configEnigme!['suspects'][_indexSelectionne!]['id'];
     final correctId = _configEnigme!['correctSuspectId'];
 
     if (selectedSuspectId == correctId) {
@@ -91,9 +95,12 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           final indicesList = _configEnigme!['indices'] as List?;
 
           if (indicesList != null && indicesList.length >= nbErreurs) {
-            final indiceData = indicesList[nbErreurs - 1]; // Récupère l'indice correspondant à l'erreur
+            final indiceData = indicesList[
+                nbErreurs - 1]; // Récupère l'indice correspondant à l'erreur
 
-            _currentIndicePath = indiceData['image'] ?? indiceData['value'] ?? _currentIndicePath;
+            _currentIndicePath = indiceData['image'] ??
+                indiceData['value'] ??
+                _currentIndicePath;
             _showOverlayRecompense = true; // Déclenche l'animation du cadeau
 
             // --- AJOUT DE L'INDICE DANS NOTRE LISTE LOCALE ---
@@ -104,7 +111,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
             );
 
             // On vérifie qu'on ne l'a pas déjà ajouté, puis on l'ajoute
-            if (!_indicesDecouvertsLocalement.any((i) => i.id == nouvelIndice.id)) {
+            if (!_indicesDecouvertsLocalement
+                .any((i) => i.id == nouvelIndice.id)) {
               _indicesDecouvertsLocalement.add(nouvelIndice);
             }
           }
@@ -155,8 +163,11 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
         return Calque(
           alerteActive: isAlerteActive,
-          nomImage: aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png',
-          texteAlerte: aGagneLocal ? 'Bravo !\nEnquête résolue !' : 'Oh non !\nTu as échoué...',
+          nomImage:
+              aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png',
+          texteAlerte: aGagneLocal
+              ? 'Bravo !\nEnquête résolue !'
+              : 'Oh non !\nTu as échoué...',
           onTap: _quitterQuiz,
           // --- INTÉGRATION DE L'OVERLAY ICI ---
           body: OverlayRecompense(
@@ -183,16 +194,14 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                             ),
                           ),
                           const SizedBox(width: 15),
-                          Text(
-                            parcours.titre,
-                            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
+                          Text(parcours.titre, style: AppPolices.titre1),
                         ],
                       ),
                     ),
 
                     // 2. Zone Question (Zarafa + Bulle)
-                    _buildZoneQuestion(_configEnigme!['introMessages']?.first ?? "Qui est le coupable ?"),
+                    _buildZoneQuestion(_configEnigme!['introMessages']?.first ??
+                        "Qui est le coupable ?"),
 
                     // 3. Texte Tentatives
                     Align(
@@ -201,7 +210,10 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                         padding: const EdgeInsets.only(right: 20, bottom: 10),
                         child: Text(
                           "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),
@@ -210,7 +222,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                     Expanded(
                       child: GridView.builder(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 2,
                           crossAxisSpacing: 15,
                           mainAxisSpacing: 15,
@@ -248,10 +261,21 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Image Zarafa
-          Image.asset(
-            'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
-            height: 140,
-            fit: BoxFit.contain,
+          SizedBox(
+            width: 200,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 20),
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: 0.6,
+                  child: Image.asset(
+                    'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+            ),
           ),
           const SizedBox(width: 10),
           // Bulle de texte
@@ -268,13 +292,17 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.search, color: AppCouleurs.principale, size: 14),
+                      Icon(Icons.search,
+                          color: AppCouleurs.principale,
+                          size: AppPolices.petitTexte.fontSize),
                       const SizedBox(width: 5),
-                      const Text("À toi de jouer !", style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                      Text("À toi de jouer !",
+                          style: AppPolices.petitTexte
+                              .copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Text(question, style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4)),
+                  Text(question, style: AppPolices.paragrapheTexte),
                 ],
               ),
             ),
@@ -284,9 +312,11 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
     );
   }
 
-  Widget _buildCarteOption(String path, int index, bool estSelectionne, bool estEnEchec) {
+  Widget _buildCarteOption(
+      String path, int index, bool estSelectionne, bool estEnEchec) {
     return GestureDetector(
-      onTap: estEnEchec ? null : () => setState(() => _indexSelectionne = index),
+      onTap:
+          estEnEchec ? null : () => setState(() => _indexSelectionne = index),
       child: Stack(
         children: [
           Container(
@@ -294,13 +324,18 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
               color: const Color(0xFF2C2C2C),
               borderRadius: BorderRadius.circular(15),
               border: Border.all(
-                color: estSelectionne ? AppCouleurs.principale : Colors.transparent,
-                width: 4,
+                color: estSelectionne
+                    ? AppCouleurs.principale
+                    : Colors.transparent,
+                width: 20,
               ),
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(11),
-              child: Image.asset(path, fit: BoxFit.cover, width: double.infinity, height: double.infinity),
+              child: Image.asset(path,
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity),
             ),
           ),
           // Overlay assombri + Croix si erreur
@@ -311,7 +346,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                 borderRadius: BorderRadius.circular(15),
               ),
               child: Center(
-                child: Image.asset('assets/icons/icon_close.png', width: 60, height: 60, color: Colors.white),
+                child: Image.asset('assets/icons/icon_close.png',
+                    width: 120, height: 120, color: Colors.white),
               ),
             ),
         ],
@@ -333,16 +369,14 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppCouleurs.principale,
                 disabledBackgroundColor: const Color(0xFF4A4A4A), // Gris foncé
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30)),
               ),
               child: Text(
-                _indexSelectionne != null ? "Vérifier ma réponse !" : "Sélectionne une réponse !",
-                style: TextStyle(
-                  color: _indexSelectionne != null ? Colors.white : Colors.white54,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 16,
-                ),
-              ),
+                  _indexSelectionne != null
+                      ? "Vérifier ma réponse !"
+                      : "Sélectionne une réponse !",
+                  style: AppPolices.paragrapheTexteEnGras),
             ),
           ),
           const SizedBox(height: 15),
@@ -353,13 +387,12 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
             child: ElevatedButton.icon(
               onPressed: _afficherPopupIndices,
               icon: Icon(Icons.search, color: AppCouleurs.principale),
-              label: const Text(
-                "Besoin d'aide ? Consulte tes indices !",
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-              ),
+              label: Text("Besoin d'aide ? Consulte tes indices !",
+                  style: AppPolices.paragrapheTexteEnGras),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF4A4A4A),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(30)),
               ),
             ),
           ),
@@ -374,10 +407,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       context: context,
       barrierColor: Colors.black.withOpacity(0.8), // Fond semi-transparent
       builder: (BuildContext context) {
-
         return BlocBuilder<IndiceCubit, IndiceState>(
           builder: (context, state) {
-
             // 1. On récupère les indices trouvés tout au long du parcours via le Cubit
             final List<Indice> indicesDevines = state.listeIndices.entries
                 .where((entry) => entry.value == true)
@@ -389,7 +420,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
             return Dialog(
               backgroundColor: const Color(0xFF1E1E1E),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: Column(
@@ -400,8 +432,12 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                       child: GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Container(
-                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 1.5)),
-                          child: const Icon(Icons.close, color: Colors.white, size: 18),
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border:
+                                  Border.all(color: Colors.white, width: 1.5)),
+                          child: const Icon(Icons.close,
+                              color: Colors.white, size: 18),
                         ),
                       ),
                     ),
@@ -409,22 +445,28 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                     const Text(
                       "Voici les indices que tu as pu débloquer au cours du parcours :",
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 20),
                     ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.5),
+                      constraints: BoxConstraints(
+                          maxHeight: MediaQuery.of(context).size.height * 0.5),
                       child: indicesDevines.isEmpty
-                          ? const Text("Aucun indice trouvé pour le moment.", style: TextStyle(color: Colors.grey))
+                          ? const Text("Aucun indice trouvé pour le moment.",
+                              style: TextStyle(color: Colors.grey))
                           : ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: indicesDevines.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 15),
-                        itemBuilder: (context, index) {
-                          final item = indicesDevines[index];
-                          return _buildElementIndicePopup(item);
-                        },
-                      ),
+                              shrinkWrap: true,
+                              itemCount: indicesDevines.length,
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 15),
+                              itemBuilder: (context, index) {
+                                final item = indicesDevines[index];
+                                return _buildElementIndicePopup(item);
+                              },
+                            ),
                     ),
                   ],
                 ),
@@ -449,14 +491,14 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       ),
       child: isImage
           ? ClipRRect(
-        borderRadius: BorderRadius.circular(8),
-        child: Image.asset(indice.value, fit: BoxFit.cover),
-      )
+              borderRadius: BorderRadius.circular(8),
+              child: Image.asset(indice.value, fit: BoxFit.cover),
+            )
           : Text(
-        indice.value,
-        style: const TextStyle(color: Colors.white, fontSize: 13),
-        textAlign: TextAlign.center,
-      ),
+              indice.value,
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+              textAlign: TextAlign.center,
+            ),
     );
   }
 }
