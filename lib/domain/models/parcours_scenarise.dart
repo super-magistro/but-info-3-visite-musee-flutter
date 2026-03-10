@@ -15,6 +15,9 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
   final List<OeuvreParcours> oe;
   final String? cadrePhoto;
   final QuestionParcours questions;
+  final double? notation;
+  final int? nbNotation;
+  final int? temps;
 
   const ParcoursScenarise({
     required this.id,
@@ -27,7 +30,32 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
     required this.oe,
     required this.cadrePhoto,
     required this.questions,
+    this.notation,
+    this.nbNotation,
+    this.temps,
   });
+
+  ParcoursScenarise copyWith({
+    double? notation,
+    int? nbNotation,
+    int? temps,
+  }) {
+    return ParcoursScenarise(
+      id: id,
+      titre: titre,
+      descriptionCourte: descriptionCourte,
+      descriptionLongue: descriptionLongue,
+      image: image,
+      tags: tags,
+      duree: duree,
+      oe: oe,
+      cadrePhoto: cadrePhoto,
+      questions: questions,
+      notation: notation ?? this.notation,
+      nbNotation: nbNotation ?? this.nbNotation,
+      temps: temps ?? this.temps,
+    );
+  }
 
   factory ParcoursScenarise.fromJSON(final Map<String, dynamic> json) {
     try {
@@ -90,6 +118,9 @@ class ParcoursScenarise extends Equatable implements ParcoursInterface {
         duree,
         oe,
         cadrePhoto,
-        questions
+        questions,
+        notation,
+        nbNotation,
+        temps,
       ];
 }

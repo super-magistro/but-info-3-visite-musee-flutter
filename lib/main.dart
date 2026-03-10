@@ -7,9 +7,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get_it/get_it.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:visite_musee/domain/repository/actualite_repository.dart';
+import 'package:visite_musee/domain/repository/notation_repository.dart';
 import 'package:visite_musee/domain/repository/oeuvre_repository.dart';
 import 'package:visite_musee/domain/repository/parcours_repository.dart';
 import 'package:visite_musee/domain/repository/publication_repository.dart';
@@ -38,6 +40,7 @@ final GetIt getIt = GetIt.instance;
 Future<void> setUpRepositoryCubit() async {
   getIt
     ..registerSingleton<ParcoursRepository>(ParcoursRepository())
+    ..registerSingleton<NotationRepository>(NotationRepository())
     ..registerSingleton<PublicationRepository>(PublicationRepository())
     ..registerSingleton<OeuvreRepository>(OeuvreRepository())
     ..registerSingleton<PublicationCubit>(
@@ -77,7 +80,8 @@ Future<void> main() async {
   final Directory baseDir = await getApplicationDocumentsDirectory();
   path = baseDir.path;
   final preloadService = PreloadDataService(
-      assetPath: 'assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
+      assetPath: 'assets/data/parcoursfusion.json');
+      //assetPath: 'assets/data/${dotenv.env["SLUG_MUSEE"]}.json');
   await preloadService.preloadDataWithApiCall();
 
   await setUpRepositoryCubit();

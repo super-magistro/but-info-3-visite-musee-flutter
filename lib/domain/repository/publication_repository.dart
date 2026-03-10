@@ -15,6 +15,11 @@ class PublicationRepository {
     }
   }
 
+  Future<String> get _localPath async {
+    final directory = await getApplicationDocumentsDirectory();
+    return directory.path;
+  }
+
   Future<Musee> trouverPublication() async {
     String jsonString = "";
 

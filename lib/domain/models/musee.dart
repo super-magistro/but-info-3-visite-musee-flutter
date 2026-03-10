@@ -21,10 +21,8 @@ class Musee extends Equatable {
   });
 
   factory Musee.fromJSON(
-    final Map<String, dynamic> json, [
-    final Map<String, dynamic>? jsonScenarise,
-    final Map<String, dynamic>? jsonScenariseImage,
-  ]) {
+    final Map<String, dynamic> json
+  ) {
     try {
       dotenv.env['COULEUR_MUSEE'] =
           json['metadonnees']['couleurMusee'] as String;
