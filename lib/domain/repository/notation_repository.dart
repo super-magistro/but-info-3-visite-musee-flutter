@@ -19,7 +19,7 @@ class NotationRepository {
   static const String _cleStockageNotes = 'notes_en_attente';
 
   String _construireUrl(String parcoursId) => 
-      'https://ns-sae5-y21.labs.iut-larochelle.fr/api/parcours/$parcoursId/noter';
+      'https://ns-sae5-y21.labs.iut-larochelle.fr/api/parcours/$parcoursId';
 
   Future<void> sauvegarderNote({
     required String parcoursId,
@@ -41,11 +41,12 @@ class NotationRepository {
 
       final url = _construireUrl(parcoursId);
       
-      final response = await http.post(
-        Uri.parse(url),
+      final response = await http.patch(
+        Uri.parse(url + "/noter"),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
-          'note': note,
+          'notation': note,
+          'temps': 0
         }),
       ).timeout(const Duration(seconds: 5));
 
@@ -59,7 +60,12 @@ class NotationRepository {
   Future<void> _stockerLocalement(String parcoursId, double note) async {
     final prefs = await SharedPreferences.getInstance();
     List<String> notesEnAttente = prefs.getStringList(_cleStockageNotes) ?? [];
-    notesEnAttente.add(jsonEncode([note, parcoursId]));
+
+    notesEnAttente.add(jsonEncode({
+      'parcours_id': parcoursId,
+      'note': note,
+    }));
+
     await prefs.setStringList(_cleStockageNotes, notesEnAttente);
   }
 
@@ -69,26 +75,49 @@ class NotationRepository {
 
     if (notesEnAttente.isEmpty) return;
 
-    debugPrint("Tentative de synchronisation de ${notesEnAttente.length} notes");
-    
     List<String> notesRestantes = [];
 
     for (String noteStr in notesEnAttente) {
-      final noteData = jsonDecode(noteStr);
-      final String parcoursId = noteData['parcours_id'].toString();
-      final double note = noteData['note'].toDouble();
-      
-      bool succes = await _envoyerNote(parcoursId, note);
-      
-      if (!succes) {
-        notesRestantes.add(noteStr);
+      try {
+        final Map<String, dynamic> noteData = jsonDecode(noteStr);
+        final String parcoursId = noteData['parcours_id'].toString();
+        final double note = (noteData['note'] as num).toDouble();
+
+        bool succes = await _envoyerNote(parcoursId, note);
+
+        if (!succes) {
+          notesRestantes.add(noteStr);
+        }
+      } catch (e) {
+        debugPrint("Erreur lors du décodage d'une note stockée : $e");
       }
     }
 
     await prefs.setStringList(_cleStockageNotes, notesRestantes);
-    
-    if (notesRestantes.isEmpty) {
-      debugPrint("Toutes les notes ont été synchronisées.");
+  }
+
+  Future<Map<String, dynamic>?> getNoteEtTemps(String parcoursId) async {
+    try {
+      // Vérification de la connexion
+      final connectivity = await Connectivity().checkConnectivity();
+      if (connectivity.contains(ConnectivityResult.none)) return null;
+
+      final url = _construireUrl(parcoursId) + "/note";
+
+      final response = await http.get(
+        Uri.parse(url),
+        headers: {'Accept': 'application/json'},
+      ).timeout(const Duration(seconds: 5));
+
+      if (response.statusCode == 200) {
+        return jsonDecode(response.body);
+      } else {
+        debugPrint("Erreur de récupération des notes : ${response.statusCode}");
+        return null;
+      }
+    } catch (e) {
+      debugPrint("Erreur lors de la récupération de la note pour $parcoursId: $e");
+      return null;
     }
   }
 }

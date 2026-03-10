@@ -8,8 +8,11 @@ import 'package:visite_musee/presentation/widgets/atomes/texte.dart';
 import 'package:visite_musee/presentation/widgets/molecules/indicateur_nombre_oeuvre.dart';
 import 'package:visite_musee/presentation/widgets/organismes/info_parcours_scenarise.dart';
 
+import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+
 class CarteParcours extends StatelessWidget {
   const CarteParcours({
+    required this.infos,
     required this.callback,
     required this.nomParcours,
     required this.imageFond,
@@ -18,6 +21,7 @@ class CarteParcours extends StatelessWidget {
     super.key,
   });
 
+  final InfosCarteParcours infos;
   final VoidCallback callback;
   final String nomParcours;
   final String imageFond;
@@ -60,8 +64,8 @@ class CarteParcours extends StatelessWidget {
                           if (isParcoursScenarise)
                           Expanded(
                             child: infoParcoursScenarise(
-                              note: 2,
-                              nbNotation: 67767,
+                              note: infos.note,
+                              nbNotation: infos.nbNote,
                             ),
                           ),
                           SizedBox(width: AppEspacements.petit),
