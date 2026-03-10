@@ -102,6 +102,7 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     final currentTarget = targetList[currentIndex];
     final key = currentTarget.key;
@@ -113,6 +114,7 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
     final renderBox = key.currentContext?.findRenderObject() as RenderBox?;
     final screenHeight = MediaQuery.of(context).size.height;
 
+    // --- CAS OÙ L'ÉLÉMENT N'EST PAS TROUVÉ ---
     if (renderBox == null) {
       return FadeTransition(
         opacity: _opacityAnimation,
@@ -125,7 +127,8 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: screenHeight * 0.7),
+                    constraints: BoxConstraints(maxHeight: screenHeight * 0.8),
+                    // 80% de l'écran max
                     child: _TutorielTooltip(
                       titre: titre,
                       text: text,
@@ -156,13 +159,51 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
 
     final isTopHalf = position.dy < screenHeight * 0.45;
     final isTablet = Device.screenType == ScreenType.tablet;
+
+    // On garde un petit padding visuel de base pour quand ça rentre bien
     final double paddingFromHole = isTablet ? 36.0 : 22.0;
 
-    // --- CALCUL DE LA HAUTEUR MAXIMALE DISPONIBLE ---
-    // On laisse une marge de sécurité de 40px pour ne pas coller aux bords de l'écran
-    final double maxHeight = isTopHalf
-        ? (screenHeight - rect.bottom - paddingFromHole - 40)
-        : (rect.top - paddingFromHole - 40);
+    // Marge de sécurité avec les bords de l'écran (haut et bas)
+    const double safetyMargin = 40.0;
+
+    // --- NOUVEAU CALCUL ---
+    // Au lieu de limiter la bulle pour qu'elle ne touche pas le trou,
+    // on fixe sa position de départ (top ou bottom) près du trou,
+    // mais on lui permet de grandir jusqu'à couvrir une grande partie de l'écran si nécessaire.
+
+    // Si on est en haut (isTopHalf = true), on attache le HAUT de la bulle sous le trou.
+    // La hauteur maximale sera l'espace entre le dessous du trou et le bas de l'écran.
+    // MAIS, si le trou est très bas et qu'on manque de place, on limite simplement à la taille de l'écran.
+
+    double maxHeight = screenHeight - (safetyMargin * 2);
+
+    // On utilise un `Align` dans l'`AnimatedPositioned` pour gérer le débordement.
+    double? topPosition;
+    double? bottomPosition;
+
+    if (isTopHalf) {
+      // Le trou est en haut, on met la bulle en dessous.
+      // Au lieu de la forcer à rester sous le trou si elle est trop grande,
+      // on la positionne en se basant sur le bas de l'écran.
+      topPosition = rect.bottom + paddingFromHole;
+
+      // Si l'espace restant sous le trou est trop petit (< 30% de l'écran),
+      // on détache le 'top' et on attache la bulle au bas de l'écran pour qu'elle puisse remonter sur le trou.
+      if ((screenHeight - topPosition) < screenHeight * 0.3) {
+        topPosition = null;
+        bottomPosition = safetyMargin; // On l'attache en bas
+      }
+    } else {
+      // Le trou est en bas, on met la bulle au-dessus.
+      bottomPosition = (screenHeight - rect.top) + paddingFromHole;
+
+      // Même logique : si l'espace restant au-dessus du trou est trop petit,
+      // on l'attache en haut pour qu'elle puisse descendre sur le trou.
+      if ((screenHeight - bottomPosition) < screenHeight * 0.3) {
+        bottomPosition = null;
+        topPosition = safetyMargin; // On l'attache en haut
+      }
+    }
 
     return FadeTransition(
       opacity: _opacityAnimation,
@@ -177,13 +218,13 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
             AnimatedPositioned(
               duration: const Duration(milliseconds: 300),
               curve: Curves.easeInOut,
-              top: isTopHalf ? rect.bottom + paddingFromHole : null,
-              bottom: isTopHalf
-                  ? null
-                  : (screenHeight - rect.top) + paddingFromHole,
+              // Utilisation des positions calculées intelligemment
+              top: topPosition,
+              bottom: bottomPosition,
               left: 20,
               right: 20,
               child: ConstrainedBox(
+                // La bulle a le droit de prendre jusqu'à l'écran entier (moins les marges)
                 constraints: BoxConstraints(maxHeight: maxHeight),
                 child: _TutorielTooltip(
                   titre: titre,
