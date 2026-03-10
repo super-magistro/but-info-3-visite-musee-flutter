@@ -32,7 +32,6 @@ class PageDetailOeuvre extends StatelessWidget {
 
   final Oeuvre oeuvre;
   final bool dansParcours;
-
   final bool dansGrilleOeuvres;
 
   @override
@@ -69,7 +68,6 @@ class PageDetailOeuvre extends StatelessWidget {
       avatarParDefaut: getIt<PublicationCubit>().musee?.urlAvatar ?? '',
     );
 
-    // Si oeuvre pas dans le parcours en cours alors on affiche la popup de confirmation
     if (!dansParcours &&
         context.read<ParcoursCubit>().state is ParcoursEnCoursState) {
       popupConfirmationHorsParcoursVisible.toggle();
@@ -97,7 +95,6 @@ class PageDetailOeuvre extends StatelessWidget {
               Navigator.pop(context);
             },
           ),
-          // Popup si l'utilisateur tente de scanner une oeuvre qui n'est pas dans le parcours
           BlocBuilder<BoolCubit, bool>(
             builder: (
               final BuildContext context,
@@ -109,7 +106,7 @@ class PageDetailOeuvre extends StatelessWidget {
                     Container(
                       height: 100.h,
                       width: 100.h,
-                      color: AppCouleurs.noir.withOpacity(0.85),
+                      color: AppCouleurs.noir.withValues(alpha: 0.85),
                     ),
                     Center(
                       child: PopupInfo(

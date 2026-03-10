@@ -5,15 +5,15 @@ import 'package:visite_musee/presentation/styles/polices.dart';
 
 class TextFormatter {
   static final double _messageFontSizeColor =
-      Device.screenType == ScreenType.tablet ? 3.w : 4.w;
+  Device.screenType == ScreenType.tablet ? 3.w : 4.w;
 
-  static RichText formatterTexte(final String texte, final Color textcouleur) {
+  static RichText formatterTexte(final String texte, final Color textcouleur, {TextStyle? baseStyle}) {
     List<InlineSpan> children = [];
 
-    // Logo QR code
+    final style = baseStyle ?? AppPolices.petitTexte.copyWith(color: textcouleur);
     if (texte.contains('_')) {
       final List<String> parts = texte.split('_');
-      children.add(_formatMarkdown(parts[0], textcouleur));
+      children.add(_formatMarkdown(parts[0], textcouleur, style));
 
       children.add(WidgetSpan(
         alignment: PlaceholderAlignment.middle,
@@ -37,12 +37,11 @@ class TextFormatter {
       ));
 
       if (parts.length > 1) {
-        children.add(_formatMarkdown(parts[1], textcouleur));
+        children.add(_formatMarkdown(parts[1], textcouleur, style));
       }
     } else if (texte.contains('*:%')) {
-      // Logo carte
       final List<String> parts = texte.split('*:%');
-      children.add(_formatMarkdown(parts[0], textcouleur));
+      children.add(_formatMarkdown(parts[0], textcouleur, style));
 
       children.add(WidgetSpan(
         alignment: PlaceholderAlignment.middle,
@@ -53,11 +52,10 @@ class TextFormatter {
       ));
 
       if (parts.length > 1) {
-        children.add(_formatMarkdown(parts[1], textcouleur));
+        children.add(_formatMarkdown(parts[1], textcouleur, style));
       }
     } else {
-      // Aucun symbole à remplacer
-      children.add(_formatMarkdown(texte, textcouleur));
+      children.add(_formatMarkdown(texte, textcouleur, style));
     }
 
     return RichText(
@@ -65,11 +63,11 @@ class TextFormatter {
     );
   }
 
-  // **
   static TextSpan _formatMarkdown(
-    final String texte,
-    final Color couleurtexte,
-  ) {
+      final String texte,
+      final Color couleurtexte,
+      final TextStyle style,
+      ) {
     if (texte.contains('**')) {
       final List<String> piecesOfText = texte.split('**');
       final List<TextSpan> texteSpans = <TextSpan>[];
@@ -78,9 +76,8 @@ class TextFormatter {
           texteSpans.add(
             TextSpan(
               text: piecesOfText[i],
-              style: AppPolices.petitTexte.copyWith(
+              style: style.copyWith(
                 fontWeight: FontWeight.bold,
-                fontSize: _messageFontSizeColor,
                 decorationThickness: 2,
                 color: AppCouleurs.principale,
               ),
@@ -90,7 +87,7 @@ class TextFormatter {
           texteSpans.add(
             TextSpan(
               text: piecesOfText[i],
-              style: AppPolices.petitTexte.copyWith(color: couleurtexte),
+              style: style.copyWith(color: couleurtexte),
             ),
           );
         }
@@ -99,7 +96,7 @@ class TextFormatter {
     }
     return TextSpan(
       text: texte,
-      style: AppPolices.petitTexte.copyWith(color: couleurtexte),
+      style: style.copyWith(color: couleurtexte),
     );
   }
 

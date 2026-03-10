@@ -1,12 +1,14 @@
 import 'package:equatable/equatable.dart';
 import 'package:visite_musee/domain/models/oeuvre.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
+import 'package:visite_musee/domain/models/parcours_scenarise.dart';
 
 class ContenuLangue extends Equatable {
   const ContenuLangue({
     required this.oeuvres,
     required this.parcours,
     required this.parcoursMoment,
+    required this.parcoursScenarise,
   });
 
   factory ContenuLangue.fromJSON(
@@ -25,6 +27,11 @@ class ContenuLangue extends Equatable {
             (element) => element['id'] == json['parcoursMoment'],
           ),
         ),
+        parcoursScenarise: json['parcoursScenarise'] != null
+            ? List<ParcoursScenarise>.from(
+                (json['parcoursScenarise'] as Iterable)
+                    .map((e) => ParcoursScenarise.fromJSON(e)))
+            : [],
       );
     } catch (e) {
       rethrow;
@@ -34,11 +41,9 @@ class ContenuLangue extends Equatable {
   final List<Oeuvre> oeuvres;
   final List<Parcours> parcours;
   final Parcours parcoursMoment;
+  final List<ParcoursScenarise> parcoursScenarise;
 
   @override
-  List<Object?> get props => [
-        oeuvres,
-        parcours,
-        parcoursMoment,
-      ];
+  List<Object?> get props =>
+      [oeuvres, parcours, parcoursMoment, parcoursScenarise];
 }
