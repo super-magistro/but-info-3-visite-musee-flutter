@@ -18,6 +18,7 @@ class QuestionQuiz extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      key: key,
       margin: EdgeInsets.symmetric(vertical: 1.h),
       padding: EdgeInsets.symmetric(vertical: 2.h),
       width: double.infinity,

@@ -68,6 +68,12 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
     );
 
     _animationController.forward();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (targetList.isNotEmpty) {
+        targetList[currentIndex].value.onStepReached?.call();
+      }
+    });
   }
 
   @override
@@ -81,6 +87,7 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
       setState(() {
         currentIndex++;
       });
+      targetList[currentIndex].value.onStepReached?.call();
     } else {
       await _animationController.reverse();
       widget.onClose();
@@ -104,9 +111,29 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
     final renderBox = key.currentContext?.findRenderObject() as RenderBox?;
 
     if (renderBox == null) {
-      return GestureDetector(
-        onTap: _nextTarget,
-        child: Container(color: Colors.black54),
+      return FadeTransition(
+        opacity: _opacityAnimation,
+        child: Material(
+          type: MaterialType.transparency,
+          child: Stack(
+            children: [
+              Container(color: Colors.black.withOpacity(0.85)),
+              Center( // On centre la bulle
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: _TutorielTooltip(
+                    titre: titre,
+                    text: text,
+                    currentIndex: currentIndex,
+                    totalSteps: targetList.length,
+                    onNext: _nextTarget,
+                    onSkip: _skip,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       );
     }
 
@@ -164,7 +191,7 @@ class _HolePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.black.withOpacity(0.85)
+      ..color = Colors.black.withOpacity(0.75)
       ..style = PaintingStyle.fill;
 
     canvas.saveLayer(Offset.zero & size, Paint());
@@ -295,7 +322,7 @@ class _TutorielTooltip extends StatelessWidget {
                             Bouton(
                               onPressed: onNext,
                               texte: currentIndex == totalSteps - 1 ? "Terminer" : "Suivant",
-                              largeur: 130,
+                              largeur: 140,
                             )
                           ],
                         ),
@@ -324,9 +351,11 @@ class _TutorielTooltip extends StatelessWidget {
 class TutorielEtape {
   final String titre;
   final String description;
+  final VoidCallback? onStepReached;
 
   const TutorielEtape({
     required this.titre,
     required this.description,
+    this.onStepReached,
   });
 }

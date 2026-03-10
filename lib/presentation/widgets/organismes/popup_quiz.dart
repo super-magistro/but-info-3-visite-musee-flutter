@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
 
 import '../../../domain/models/response.dart';
+import '../../../utils/tutoriel_cibles.dart';
 import '../../styles/couleurs.dart';
 import '../../utils/tutoriel.dart';
 import '../atomes/question_quiz.dart';
@@ -28,6 +29,7 @@ class PopupQuiz extends StatefulWidget {
 class _PopupQuizState extends State<PopupQuiz> {
   final GlobalKey titreKey = GlobalKey();
   final GlobalKey tileKey = GlobalKey();
+  final GlobalKey<QuizGrilleState> grilleStateKey = GlobalKey<QuizGrilleState>();
 
 
   @override
@@ -38,22 +40,37 @@ class _PopupQuizState extends State<PopupQuiz> {
       final appCubit = context.read<AppCubit>();
 
       if (!appCubit.state.tutoAuProgrammeFini) {
-
         Future.delayed(const Duration(milliseconds: 100), () {
           if (mounted) {
             Tutoriel.show(
                 context: context,
                 targets: {
-                  titreKey: const TutorielEtape(
+                  TutorielCibles.titre: const TutorielEtape(
                       titre: "Bienvenue sur ton premier **quiz** !",
                       description: "Les quiz te permettent de récupérer des **indices** qui t’aideront à résoudre l’énigme finale !"
                   ),
-                  tileKey: const TutorielEtape(
+                  TutorielCibles.question: const TutorielEtape(
                       titre: "Ta première **question** !",
-                      description: "La question porte toujours sur les anecdotes de l’oeuvre vue précédemment. As-tu bien tout suivi ?"
+                      description: "La question porte toujours sur les anecdotes de l’oeuvre vues précédemment. As-tu bien tout suivi ?"
+                  ),
+                  TutorielCibles.reponses: const TutorielEtape(
+                      titre: "À propos des **réponses**.",
+                      description: "Tu auras toujours le choix entre **4 réponses** mais seulement **2 tentatives**, alors choisis-bien ta réponse !"
+                  ),
+                  TutorielCibles.choix: TutorielEtape(
+                      titre: "Ton premier **choix** !",
+                      description: "Appuie sur une réponse pour la sélectionner.",
+                      onStepReached: () {
+                        grilleStateKey.currentState?.forcerSelectionTuto(3);
+                      }
+                  ),
+                  TutorielCibles.valider: const TutorielEtape(
+                      titre: "Plus qu’à **valider**...",
+                      description: "Une fois ta réponse sélectionnée, appuie ici pour la **valider** et recevoir (ou non) ton indice !"
                   ),
                 },
                 onFinish: () {
+                  grilleStateKey.currentState?.forcerSelectionTuto(null);
                   appCubit.utilisateurAFiniTutoAuProgramme();
                 }
             );
@@ -87,7 +104,7 @@ class _PopupQuizState extends State<PopupQuiz> {
             children: [
               /* header non scrollable */
               Row(
-                key: titreKey,
+                key: TutorielCibles.titre,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   /*sprite the zarafa en mini */
@@ -129,13 +146,14 @@ class _PopupQuizState extends State<PopupQuiz> {
                         children: [
                           QuestionQuiz(
                             question: widget.question,
+                            key: TutorielCibles.question,
                           ),
 
                           const SizedBox(height: 8),
 
                           QuizGrille(
                             reponses: widget.reponses,
-                            key: tileKey,
+                            key: grilleStateKey
                           ),
                         ],
                       )))
