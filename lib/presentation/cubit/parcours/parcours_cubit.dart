@@ -30,6 +30,39 @@ class ParcoursCubit extends Cubit<ParcoursState> {
       required this.parcoursScenarisesRepository})
       : super(const ParcoursInitial());
 
+  bool? parcoursActuelEstScenarise() {
+    if (state is! ParcoursEnCoursState) {
+      return null;
+    } else {
+      final ParcoursEnCoursState parcoursEnCoursState = state as ParcoursEnCoursState;
+      return parcoursEnCoursState.parcours.isScenarise;
+    }
+  }
+
+  void reinitialiserAucuneAnecdoteLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    emit(stateEnCours.copierAvec(auMoinsUneAnecdote: false));
+  }
+
+  void marquerAnecdoteCommeLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+
+    if (!stateEnCours.aLuAuMoinsUneAnecdote) {
+      emit(stateEnCours.copierAvec(auMoinsUneAnecdote: true));
+    }
+  }
+
+  bool aLuAuMoinsUneAnecdote() {
+    if (state is! ParcoursEnCoursState) return false;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    return stateEnCours.aLuAuMoinsUneAnecdote;
+  }
+
   void lancerParcours(
       final String idParcours, final Musee musee, bool isScenarise) {
     // On déclare la variable avec le type de l'interface

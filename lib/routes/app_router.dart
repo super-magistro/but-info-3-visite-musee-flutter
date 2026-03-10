@@ -85,13 +85,18 @@ class AppRouter {
         );
 
       case '/page_oeuvre_conversation':
+        final PageDetailParcoursArguments argument =
+        routeSettings.arguments! as PageDetailParcoursArguments;
         return PageRouteBuilder<Widget>(
           pageBuilder: (
-            final BuildContext context,
-            final Animation<double> animation,
-            final Animation<double> seccondaryAnimation,
-          ) =>
-              const PageOeuvreConversation(),
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> seccondaryAnimation,
+              ) =>
+              PageOeuvreConversation(
+                infos: argument.infos,
+                isParcoursScenarise: argument.isParcoursScenarise ?? false,
+              ),
           transitionDuration: Duration.zero,
         );
 

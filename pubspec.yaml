@@ -63,6 +63,7 @@ dependencies:
   camerawesome: ^2.4.0
   external_path: ^2.2.0
   permission_handler: ^12.0.1
+  flutter_svg: ^2.2.3
 
 
 
@@ -76,6 +77,8 @@ dev_dependencies:
   flutter_lints: ^3.0.2
   flutter_test:
     sdk: flutter
+  path_provider_platform_interface: ^2.1.2
+  plugin_platform_interface: ^2.1.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
