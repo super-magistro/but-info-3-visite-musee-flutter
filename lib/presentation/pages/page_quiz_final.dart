@@ -180,15 +180,46 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
   void _quitterQuiz() async {
     if (!isAlerteActive) return;
 
+
+    final bool resultatFinal = aGagneLocal;
+
     setState(() => isAlerteActive = false);
 
     // Petite pause pour laisser le calque disparaître en douceur
     await Future.delayed(const Duration(milliseconds: 300));
 
     if (mounted) {
-      // 🚨 FIX : On "pop" la page en renvoyant le résultat
-      // ConversationDetailOeuvreParcours va réceptionner ça et rediriger vers la fin
-      Navigator.pop(context, aGagneLocal);
+      final state = context.read<ParcoursCubit>().state;
+
+      if (state is ParcoursEnCoursState) {
+
+        if (resultatFinal) {
+          Navigator.pushReplacementNamed(
+            context,
+            '/page_fin_parcours_conversation',
+            arguments: PageFinParcoursConversationArguments(
+              parcours: state.parcours,
+              // On envoie le vrai résultat du quiz
+              aGagne: true,
+              // On peut retrouver le parcours suggéré en demandant au repository
+              parcoursSuggere: null, // On s'en occupe juste en dessous
+            ),
+          );
+        }else{
+          Navigator.pushReplacementNamed(
+            context,
+            '/page_fin_parcours_conversation',
+            arguments: PageFinParcoursConversationArguments(
+              parcours: state.parcours,
+              // On envoie le vrai résultat du quiz
+              aGagne: false,
+              // On peut retrouver le parcours suggéré en demandant au repository
+              parcoursSuggere: null, // On s'en occupe juste en dessous
+            ),
+          );
+        }
+
+      }
     }
   }
 

@@ -145,7 +145,7 @@ class AppRouter {
           transitionDuration: Duration.zero,
         );
       case '/page_quiz_final':
-        return PageRouteBuilder<Widget>(
+        return PageRouteBuilder<dynamic>(
           pageBuilder: (
               final BuildContext context,
               final Animation<double> animation,
