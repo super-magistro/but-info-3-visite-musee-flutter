@@ -6,6 +6,7 @@ import 'package:visite_musee/presentation/widgets/molecules/details_parcours.dar
 import 'package:visite_musee/presentation/widgets/molecules/indicateur_nombre_oeuvre.dart';
 import 'package:visite_musee/presentation/widgets/molecules/tag.dart';
 import 'package:visite_musee/presentation/widgets/organismes/info_parcours_scenarise.dart';
+
 import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../atomes/image_stockage.dart';
 
@@ -86,16 +87,17 @@ class CarteParcoursDetaillee extends StatelessWidget {
           ),
 
         if (isParcoursScenarise)
-        Expanded(
-          flex: 1,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: AppEspacements.petit),
-            child: infoParcoursScenarise(
-              note: infos.note,
-              nbNotation: infos.nbNote,
+          Expanded(
+            flex: 1,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppEspacements.petit),
+              child: infoParcoursScenarise(
+                note: infos.note,
+                nbNotation: infos.nbNote,
+                temps: infos.temps,
+              ),
             ),
           ),
-        ),
 
         // Indicateur à droite
         IndicateurNombreOeuvre(
@@ -109,13 +111,14 @@ class CarteParcoursDetaillee extends StatelessWidget {
   Widget _buildTagsList() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      physics: const NeverScrollableScrollPhysics(), // On laisse l'ellipsis gérer
+      physics:
+          const NeverScrollableScrollPhysics(), // On laisse l'ellipsis gérer
       child: Row(
         children: tags
             .map((t) => Padding(
-          padding: const EdgeInsets.only(right: 8.0),
-          child: Tag(nom: t),
-        ))
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: Tag(nom: t),
+                ))
             .toList(),
       ),
     );
