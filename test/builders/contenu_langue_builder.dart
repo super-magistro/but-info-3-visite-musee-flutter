@@ -17,6 +17,7 @@ class ContenuLangueBuilder extends DefaultBuilder<ContenuLangue> {
         oeuvres: oeuvres ?? OeuvreBuilder().buildMany(3),
         parcours: parcours ?? ParcoursBuilder().buildMany(3),
         parcoursMoment: parcoursMoment ?? ParcoursBuilder().build(),
+        parcoursScenarise: [],
       );
 
   @override

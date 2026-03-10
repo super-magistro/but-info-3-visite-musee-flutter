@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
-import 'package:visite_musee/domain/repository/indice_repository.dart';
 import 'package:visite_musee/domain/repository/parcoursScenarises_repository.dart';
 import 'package:visite_musee/domain/repository/parcours_repository.dart';
 import 'package:visite_musee/domain/viewmodels/infos_carte_parcours_viewmodel.dart';
@@ -28,16 +27,24 @@ import '../../../builders/oeuvre_parcours_builder.dart';
 import '../../../builders/parcours_builder.dart';
 
 class MockParcoursCubit extends Mock implements ParcoursCubit {}
+
 class MockParcoursRepository extends Mock implements ParcoursRepository {}
-class MockParcoursScenarisesRepository extends Mock implements ParcoursScenarisesRepository {}
+
+class MockParcoursScenarisesRepository extends Mock
+    implements ParcoursScenarisesRepository {}
+
 class MockNavigatorObserver extends Mock implements NavigatorObserver {}
+
 class MockIndiceCubit extends Mock implements IndiceCubit {}
+
 class MockAppCubit extends Mock implements AppCubit {}
+
 class MockPublicationCubit extends Mock implements PublicationCubit {}
-class MockIndiceRepository extends Mock implements IndiceRepository {}
 
 class FakeRoute extends Fake implements Route<dynamic> {}
+
 class FakeBuildContext extends Fake implements BuildContext {}
+
 class FakeGlobalKey extends Fake implements GlobalKey {}
 
 void main() {
@@ -47,7 +54,6 @@ void main() {
   late MockIndiceCubit mockIndiceCubit;
   late MockAppCubit mockAppCubit;
   late MockPublicationCubit mockPublicationCubit;
-  late MockIndiceRepository mockIndiceRepository;
 
   late MockParcoursCubit mockParcoursCubit;
 
@@ -86,13 +92,9 @@ void main() {
 
     final getIt = GetIt.instance;
     mockPublicationCubit = MockPublicationCubit();
-    mockIndiceRepository = MockIndiceRepository();
 
     if (!getIt.isRegistered<PublicationCubit>()) {
       getIt.registerSingleton<PublicationCubit>(mockPublicationCubit);
-    }
-    if (!getIt.isRegistered<IndiceRepository>()) {
-      getIt.registerSingleton<IndiceRepository>(mockIndiceRepository);
     }
   });
 
@@ -105,13 +107,17 @@ void main() {
     final etatInitial = ParcoursEnCoursState(fakeParcours, 0, [], {});
 
     when(() => mockParcoursCubit.state).thenReturn(etatInitial);
-    when(() => mockParcoursCubit.stream).thenAnswer((_) => Stream.value(etatInitial));
+    when(() => mockParcoursCubit.stream)
+        .thenAnswer((_) => Stream.value(etatInitial));
     when(() => mockParcoursCubit.getConversation()).thenReturn([]);
     // IMPORTANT : On dit au mock que l'oeuvre actuelle n'est PLUS la première pour pouvoir tester l'étape 3 (celle sans calque)
-    when(() => mockParcoursCubit.getOeuvreActuelle()).thenReturn(fakeParcours.listeOeuvres[1].oeuvre);
+    when(() => mockParcoursCubit.getOeuvreActuelle())
+        .thenReturn(fakeParcours.listeOeuvres[1].oeuvre);
     when(() => mockParcoursCubit.allerOeuvreSuivante()).thenReturn(null);
-    when(() => mockAppCubit.state).thenReturn(AppState(tutoAuProgrammeFini: true));
-    when(() => mockAppCubit.stream).thenAnswer((_) => Stream.value(AppState(tutoAuProgrammeFini: true)));
+    when(() => mockAppCubit.state)
+        .thenReturn(AppState(tutoAuProgrammeFini: true));
+    when(() => mockAppCubit.stream)
+        .thenAnswer((_) => Stream.value(AppState(tutoAuProgrammeFini: true)));
 
     final emptyConversationCubit = ConversationCubit(
       theme: ConversationTheme.SOMBRE,
@@ -119,18 +125,20 @@ void main() {
       avatarParDefaut: '',
     );
     when(() => mockAppCubit.getTutoAuProgrammeConversation(any(), any()))
-        .thenReturn(Conversation(conversationCubit: emptyConversationCubit, scrollable: false));
+        .thenReturn(Conversation(
+            conversationCubit: emptyConversationCubit, scrollable: false));
 
-    when(() => mockIndiceCubit.state).thenReturn(IndiceState(estInitialise: true, listeIndices: {}, nbIndices: 0, dernierIndiceDecouvert: null));
+    when(() => mockIndiceCubit.state).thenReturn(IndiceState(
+        estInitialise: true, listeIndices: {}, dernierIndiceDecouvert: null));
     when(() => mockIndiceCubit.stream).thenAnswer((_) => const Stream.empty());
 
     when(() => mockPublicationCubit.musee).thenReturn(null);
-    when(() => mockIndiceRepository.loadIndicesForParcours(any())).thenAnswer((_) async => []);
   });
 
   group('Flux "Passer l\'oeuvre"', () {
-
-    testWidgets('1. Scanner : Clic sur "Impossible de scanner" redirige vers la page info', (WidgetTester tester) async {
+    testWidgets(
+        '1. Scanner : Clic sur "Impossible de scanner" redirige vers la page info',
+        (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -141,7 +149,8 @@ void main() {
             return MaterialApp(
               navigatorObservers: [mockObserver],
               routes: {
-                '/page_info_oeuvre_dans_parcours': (context) => const Scaffold(body: Text('PAGE INFO OEUVRE')),
+                '/page_info_oeuvre_dans_parcours': (context) =>
+                    const Scaffold(body: Text('PAGE INFO OEUVRE')),
               },
               home: BlocProvider<ParcoursCubit>.value(
                 value: mockParcoursCubit,
@@ -164,7 +173,9 @@ void main() {
       expect(find.text('PAGE INFO OEUVRE'), findsOneWidget);
     });
 
-    testWidgets('2. "Passer l\'oeuvre" déclenche allerOeuvreSuivante et charge la conversation SANS calque (Etape 3)', (WidgetTester tester) async {
+    testWidgets(
+        '2. "Passer l\'oeuvre" déclenche allerOeuvreSuivante et charge la conversation SANS calque (Etape 3)',
+        (WidgetTester tester) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -174,7 +185,8 @@ void main() {
           builder: (context, orientation, screenType) {
             return MultiBlocProvider(
               providers: [
-                BlocProvider<ParcoursCubit>.value(value: mockParcoursCubit), // <-- Utilise le Mock Sécurisé
+                BlocProvider<ParcoursCubit>.value(value: mockParcoursCubit),
+                // <-- Utilise le Mock Sécurisé
                 BlocProvider<IndiceCubit>.value(value: mockIndiceCubit),
                 BlocProvider<AppCubit>.value(value: mockAppCubit),
               ],
@@ -182,7 +194,8 @@ void main() {
                 navigatorObservers: [mockObserver],
                 onGenerateRoute: (settings) {
                   if (settings.name == '/page_oeuvre_conversation') {
-                    final args = settings.arguments as PageDetailParcoursArguments;
+                    final args =
+                        settings.arguments as PageDetailParcoursArguments;
                     return MaterialPageRoute(
                       builder: (context) => PageOeuvreConversation(
                         infos: args.infos,
@@ -227,11 +240,12 @@ void main() {
       verify(() => mockObserver.didPush(any(), any())).called(greaterThan(0));
 
       expect(find.byType(PageOeuvreConversation), findsOneWidget);
-      expect(find.text("Nouvelle énigme !"), findsNothing, reason: "L'étape 2 (calque) ne doit pas s'afficher");
-      expect(find.text("Description courte"), findsNothing, reason: "L'étape 1 (calque) ne doit pas s'afficher");
+      expect(find.text("Nouvelle énigme !"), findsNothing,
+          reason: "L'étape 2 (calque) ne doit pas s'afficher");
+      expect(find.text("Description courte"), findsNothing,
+          reason: "L'étape 1 (calque) ne doit pas s'afficher");
 
       expect(find.byType(Conversation), findsOneWidget);
     });
-
   });
 }

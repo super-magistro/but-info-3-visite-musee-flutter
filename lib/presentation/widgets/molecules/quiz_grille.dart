@@ -117,13 +117,16 @@ class QuizGrilleState extends State<QuizGrille> {
                     couleur = AppCouleurs.gris;
                   }
 
-                  return QuizCase(
-                    key: index == 3 ? TutorielCibles.choix : null,
-                    titre: reponse.titre,
-                    couleur: couleur,
-                    icone: icone,
-                    estActive: !estErreur,
-                    onTap: () => _selectReponse(index),
+                  return KeyedSubtree(
+                    key: Key('quiz_answer_$index'),
+                    child: QuizCase(
+                      key: index == 3 ? TutorielCibles.choix : null,
+                      titre: reponse.titre,
+                      couleur: couleur,
+                      icone: icone,
+                      estActive: !estErreur,
+                      onTap: () => _selectReponse(index),
+                    ),
                   );
                 }),
               ),
