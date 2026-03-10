@@ -111,6 +111,7 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
     final text = etape.description;
 
     final renderBox = key.currentContext?.findRenderObject() as RenderBox?;
+    final screenHeight = MediaQuery.of(context).size.height;
 
     if (renderBox == null) {
       return FadeTransition(
@@ -121,16 +122,18 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
             children: [
               Container(color: Colors.black.withOpacity(0.85)),
               Center(
-                // On centre la bulle
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _TutorielTooltip(
-                    titre: titre,
-                    text: text,
-                    currentIndex: currentIndex,
-                    totalSteps: targetList.length,
-                    onNext: _nextTarget,
-                    onSkip: _skip,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: screenHeight * 0.7),
+                    child: _TutorielTooltip(
+                      titre: titre,
+                      text: text,
+                      currentIndex: currentIndex,
+                      totalSteps: targetList.length,
+                      onNext: _nextTarget,
+                      onSkip: _skip,
+                    ),
                   ),
                 ),
               ),
@@ -142,49 +145,60 @@ class _TutorielOverlayWidgetState extends State<_TutorielOverlayWidget>
 
     final size = renderBox.size;
     final position = renderBox.localToGlobal(Offset.zero);
-    const double padding = 8.0;
+    const double paddingHole = 8.0;
 
     final rect = Rect.fromLTWH(
-      position.dx - padding,
-      position.dy - padding,
-      size.width + padding * 2,
-      size.height + padding * 2,
+      position.dx - paddingHole,
+      position.dy - paddingHole,
+      size.width + paddingHole * 2,
+      size.height + paddingHole * 2,
     );
 
-    final screenHeight = MediaQuery.of(context).size.height;
-    final isTopHalf = position.dy < screenHeight / 2;
-    final paddingFromHole = Device.screenType == ScreenType.tablet ? 36 : 22;
+    final isTopHalf = position.dy < screenHeight * 0.45;
+    final isTablet = Device.screenType == ScreenType.tablet;
+    final double paddingFromHole = isTablet ? 36.0 : 22.0;
+
+    // --- CALCUL DE LA HAUTEUR MAXIMALE DISPONIBLE ---
+    // On laisse une marge de sécurité de 40px pour ne pas coller aux bords de l'écran
+    final double maxHeight = isTopHalf
+        ? (screenHeight - rect.bottom - paddingFromHole - 40)
+        : (rect.top - paddingFromHole - 40);
 
     return FadeTransition(
-        opacity: _opacityAnimation,
-        child: Material(
-            type: MaterialType.transparency,
-            child: Stack(
-              children: [
-                CustomPaint(
-                  size: Size.infinite,
-                  painter: _HolePainter(rect: rect),
+      opacity: _opacityAnimation,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Stack(
+          children: [
+            CustomPaint(
+              size: Size.infinite,
+              painter: _HolePainter(rect: rect),
+            ),
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+              top: isTopHalf ? rect.bottom + paddingFromHole : null,
+              bottom: isTopHalf
+                  ? null
+                  : (screenHeight - rect.top) + paddingFromHole,
+              left: 20,
+              right: 20,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: maxHeight),
+                child: _TutorielTooltip(
+                  titre: titre,
+                  text: text,
+                  currentIndex: currentIndex,
+                  totalSteps: targetList.length,
+                  onNext: _nextTarget,
+                  onSkip: _skip,
                 ),
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  top: isTopHalf ? rect.bottom + paddingFromHole : null,
-                  bottom: isTopHalf
-                      ? null
-                      : (screenHeight - rect.top) + paddingFromHole,
-                  left: 20,
-                  right: 20,
-                  child: _TutorielTooltip(
-                    titre: titre,
-                    text: text,
-                    currentIndex: currentIndex,
-                    totalSteps: targetList.length,
-                    onNext: _nextTarget,
-                    onSkip: _skip,
-                  ),
-                ),
-              ],
-            )));
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -202,14 +216,12 @@ class _HolePainter extends CustomPainter {
     canvas.saveLayer(Offset.zero & size, Paint());
     canvas.drawRect(Offset.zero & size, paint);
 
-    // TROU : supprime le fond noirci sur le trou
     final holePaint = Paint()..blendMode = BlendMode.clear;
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, const Radius.circular(16)),
       holePaint,
     );
 
-    // --- BORDURE TROU ---
     final borderPaint = Paint()
       ..color = AppCouleurs.principale
       ..style = PaintingStyle.stroke
@@ -248,160 +260,134 @@ class _TutorielTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final bool isTablet = Device.screenType == ScreenType.tablet;
+
+    return Stack(
+      clipBehavior: Clip.none,
       children: [
-        Align(
-          alignment: Alignment.topRight,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 24, right: 44),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: AppCouleurs.actuCarrousel,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: AppCouleurs.principale, width: 4),
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: AppCouleurs.actuCarrousel,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppCouleurs.principale, width: 4),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // TITRE (Toujours visible)
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormatter.formatterTexte(
+                      titre,
+                      AppCouleurs.blanc,
+                      baseStyle: AppPolices.titre1,
+                    ),
                   ),
-                  child: Padding(
-                    padding: EdgeInsetsGeometry.all(
-                        Device.screenType == ScreenType.tablet
-                            ? AppEspacements.petit
-                            : AppEspacements.tresPetit),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                                child: TextFormatter.formatterTexte(
-                              titre,
-                              AppCouleurs.blanc,
-                              baseStyle: AppPolices.titre1,
-                            )),
-                          ],
+                ],
+              ),
+              const SizedBox(height: 16),
+
+              // CONTENU SCROLLABLE (Si la maxHeight du parent est atteinte)
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CircleAvatar(
+                        radius: isTablet ? 50 : 20,
+                        backgroundImage: const AssetImage(
+                            'assets/identite_musee/avatar.png'),
+                      ),
+                      SizedBox(width: AppEspacements.moyenGrand),
+                      Expanded(
+                        child: TextFormatter.formatterTexte(
+                          text,
+                          AppCouleurs.blanc,
+                          baseStyle: AppPolices.paragrapheTexte,
                         ),
-                        const SizedBox(height: 16),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CircleAvatar(
-                              radius: Device.screenType == ScreenType.tablet
-                                  ? 50
-                                  : 20,
-                              backgroundImage: const AssetImage(
-                                  'assets/identite_musee/avatar.png'),
-                            ),
-                            SizedBox(width: AppEspacements.moyenGrand),
-                            Expanded(
-                                child: TextFormatter.formatterTexte(
-                              text,
-                              AppCouleurs.blanc,
-                              baseStyle: AppPolices.paragrapheTexte,
-                            ))
-                          ],
-                        ),
-                        // ... fin de l'avatar et du texte ...
+                      )
+                    ],
+                  ),
+                ),
+              ),
 
-                        SizedBox(
-                            height: Device.screenType == ScreenType.tablet
-                                ? AppEspacements.moyenGrand
-                                : AppEspacements.normal),
+              SizedBox(
+                  height: isTablet
+                      ? AppEspacements.moyenGrand
+                      : AppEspacements.normal),
 
-                        // --- PAGINATION SUR MOBILE (CENTRÉE) ---
-                        if (Device.screenType != ScreenType.tablet &&
-                            totalSteps > 1)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            // <-- L'astuce pour centrer est ici !
-                            children: List.generate(
-                              totalSteps,
-                              (index) => Container(
-                                width: index == currentIndex ? 10 : 5,
-                                height: index == currentIndex ? 10 : 5,
-                                // Ajout de la même logique pour la hauteur
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 4),
-                                decoration: BoxDecoration(
-                                  color: index == currentIndex
-                                      ? AppCouleurs.principale
-                                      : Colors.white24,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                        if (Device.screenType != ScreenType.tablet &&
-                            totalSteps > 1)
-                          SizedBox(height: AppEspacements.normal),
-
-                        // --- PAGINATION SUR TABLETTE ET BOUTONS ---
-                        Row(
-                          // On aligne les boutons à droite (le Spacer poussera les points à gauche sur tablette)
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            // Points de pagination alignés à gauche (uniquement sur tablette)
-                            if (totalSteps > 1 &&
-                                Device.screenType == ScreenType.tablet)
-                              ...List.generate(
-                                totalSteps,
-                                (index) => Container(
-                                  width: index == currentIndex ? 20 : 10,
-                                  height: index == currentIndex ? 20 : 10,
-                                  margin:
-                                      const EdgeInsets.symmetric(horizontal: 4),
-                                  decoration: BoxDecoration(
-                                    color: index == currentIndex
-                                        ? AppCouleurs.principale
-                                        : Colors.white24,
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              ),
-
-                            if (Device.screenType == ScreenType.tablet)
-                              const Spacer(),
-                            // Repousse les boutons à droite sur tablette
-
-                            // Boutons d'action
-                            Bouton(
-                              onPressed: onSkip,
-                              texte: "Passer",
-                              largeur: Device.screenType == ScreenType.tablet
-                                  ? 110
-                                  : 70,
-                              couleur: AppCouleurs.gris,
-                            ),
-                            const SizedBox(width: 12),
-                            Bouton(
-                              onPressed: onNext,
-                              texte: currentIndex == totalSteps - 1
-                                  ? "Terminer"
-                                  : "Suivant",
-                              largeur: Device.screenType == ScreenType.tablet
-                                  ? 140
-                                  : 75,
-                            )
-                          ],
-                        ),
-                      ],
+              // PAGINATION MOBILE
+              if (!isTablet && totalSteps > 1) ...[
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(
+                    totalSteps,
+                    (index) => Container(
+                      width: index == currentIndex ? 10 : 5,
+                      height: index == currentIndex ? 10 : 5,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        color: index == currentIndex
+                            ? AppCouleurs.principale
+                            : Colors.white24,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                   ),
                 ),
-                Positioned(
-                  top: -16,
-                  right: -16,
-                  child: Icone(
-                    assetName: 'assets/icons/icon_ampoule.png',
-                    radius:
-                        Device.screenType == ScreenType.tablet ? 25.sp : 28.sp,
-                    margin: 8.0,
-                  ),
-                ),
+                SizedBox(height: AppEspacements.normal),
               ],
-            ),
+
+              // BOUTONS (Toujours visibles en bas)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  if (totalSteps > 1 && isTablet) ...[
+                    ...List.generate(
+                      totalSteps,
+                      (index) => Container(
+                        width: index == currentIndex ? 20 : 10,
+                        height: index == currentIndex ? 20 : 10,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          color: index == currentIndex
+                              ? AppCouleurs.principale
+                              : Colors.white24,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                    const Spacer(),
+                  ],
+                  Bouton(
+                    onPressed: onSkip,
+                    texte: "Passer",
+                    largeur: isTablet ? 110 : 70,
+                    couleur: AppCouleurs.gris,
+                  ),
+                  const SizedBox(width: 12),
+                  Bouton(
+                    onPressed: onNext,
+                    texte:
+                        currentIndex == totalSteps - 1 ? "Terminer" : "Suivant",
+                    largeur: isTablet ? 140 : 75,
+                  )
+                ],
+              ),
+            ],
+          ),
+        ),
+        // L'AMPOULE
+        Positioned(
+          top: -16,
+          right: -16,
+          child: Icone(
+            assetName: 'assets/icons/icon_ampoule.png',
+            radius: isTablet ? 25.sp : 28.sp,
+            margin: 8.0,
           ),
         ),
       ],
