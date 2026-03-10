@@ -14,6 +14,9 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/vars.da
 import 'package:visite_musee/routes/app_router.dart';
 import 'package:visite_musee/utils/anecdotes_messages_builder.dart';
 
+import '../../../domain/models/parcours_scenarise.dart';
+import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+
 class ConversationDetailOeuvreParcours extends StatelessWidget {
   ConversationDetailOeuvreParcours({
     required this.oeuvre,
@@ -55,13 +58,11 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
       estDerniereOeuvre: estDerniereOeuvre,
       estDansParcours: true,
       naviguerVersFinDeParcours: () async {
-        print(
-            "conversation detail oeuvre parcours - parcours suggéré : ${parcoursSuggere}");
         await Navigator.pushNamed(
           context,
           '/page_fin_parcours_conversation',
           arguments: PageFinParcoursConversationArguments(
-            parcours: parcours, // Utilise l'interface
+            parcours: parcours,
             parcoursSuggere: parcoursSuggere,
             aGagne: true,
           ),
@@ -77,16 +78,62 @@ class ConversationDetailOeuvreParcours extends StatelessWidget {
           ..supprimerDernierMessage()
           ..attendreProchainMessage();
       },
+      passerOeuvre: () async {
+        context
+            .read<ParcoursCubit>()
+            .allerOeuvreSuivante();
+        await Navigator
+            .pushNamed(
+          context,
+          '/page_oeuvre_conversation',
+          arguments: PageDetailParcoursArguments(
+            context.read<ParcoursCubit>().state.parcours!.isScenarise
+                ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
+                : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
+            false,
+            context.read<ParcoursCubit>().state.parcours!.isScenarise,
+          ),
+        );
+      },
+      faireQuiz: () async {
+        if (context.read<ParcoursCubit>().state.parcours!.isScenarise) {
+          await Navigator.pushNamed(
+            context,
+            '/page_quiz_conversation',
+            arguments: PageQuizConversationArguments(
+              getIt<PublicationCubit>().musee!,
+            ),
+          );
+        }
+      },
+      onAnecdoteLue: () {
+        context.read<ParcoursCubit>().marquerAnecdoteCommeLue();
+      }
     );
 
     conversationCubit = ConversationCubit(
-        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(),
+        elementsAAfficher: anecdoteMessagesBuilder.genererMessagesAnecdote(parcours.isScenarise, () {
+          return context.read<ParcoursCubit>().aLuAuMoinsUneAnecdote();
+        }),
         theme: ConversationTheme.SOMBRE,
         avatarParDefaut: musee?.urlAvatar ?? '');
 
-    return Conversation(
-      conversationCubit: conversationCubit,
-      scrollable: false,
+    // Changer le bouton de "Passer l'oeuvre" à "Faire le quiz" si au moins une anecdote a été lue
+    return BlocListener<ParcoursCubit, ParcoursState>(
+      listener: (context, state) {
+        final parcoursCubit = context.read<ParcoursCubit>();
+        final bool aLu = parcoursCubit.aLuAuMoinsUneAnecdote();
+        conversationCubit.mettreAJourMessages(
+          anecdoteMessagesBuilder.genererMessagesAnecdote(
+            parcours.isScenarise,
+                () => aLu,
+          ),
+        );
+      },
+      child: Conversation(
+        conversationCubit: conversationCubit,
+        scrollable: false,
+      ),
     );
   }
 }

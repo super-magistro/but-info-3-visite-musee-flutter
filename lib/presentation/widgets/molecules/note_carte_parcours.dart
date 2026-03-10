@@ -9,11 +9,23 @@ class noteCarteParcours extends StatelessWidget {
     super.key,
   });
 
-  final double note;
-  final int nbNotation;
+  final double? note;
+  final int? nbNotation;
 
   @override
   Widget build(final BuildContext context) {
+    // Si la note est null, on affiche un simple tiret
+    if (note == null) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: AppEspacements.tresPetit),
+        child: Text(
+          "-",
+          style: AppPolices.corpsDeTexte.copyWith(color: Colors.white70),
+        ),
+      );
+    }
+
+    // Sinon, on procède au calcul des étoiles
     return Padding(
       padding: EdgeInsets.only(
         bottom: AppEspacements.tresPetit,
@@ -24,9 +36,11 @@ class noteCarteParcours extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: List.generate(5, (index) {
-              double noteAAfficher =  ((note * 2).roundToDouble())/2;
+              // On utilise ! car on a vérifié la nullité plus haut
+              double noteAAfficher = ((note! * 2).roundToDouble()) / 2;
               double valeurEtoile = index + 1.0;
               IconData icon;
+
               if (noteAAfficher >= valeurEtoile) {
                 icon = Icons.star;
               } else if (noteAAfficher >= valeurEtoile - 0.5) {
@@ -34,6 +48,7 @@ class noteCarteParcours extends StatelessWidget {
               } else {
                 icon = Icons.star_border;
               }
+
               return Icon(
                 icon,
                 color: Colors.white,

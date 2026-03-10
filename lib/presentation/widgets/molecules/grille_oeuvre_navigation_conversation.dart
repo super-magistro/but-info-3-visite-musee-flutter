@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -11,6 +9,11 @@ import 'package:visite_musee/presentation/styles/decoration.dart';
 import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/styles/filtre.dart';
 import 'package:visite_musee/presentation/widgets/atomes/image_stockage.dart';
+
+import '../../../domain/models/parcours.dart';
+import '../../../domain/models/parcours_scenarise.dart';
+import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
+import '../../../routes/app_router.dart';
 
 class GrilleOeuvreNavigationConversation extends StatefulWidget {
   const GrilleOeuvreNavigationConversation({
@@ -63,11 +66,16 @@ class _GrilleOeuvreNavigationConversationState
 
                     context.read<ParcoursCubit>().allerOeuvrePrecise(index);
 
-                    unawaited(
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        '/page_oeuvre_conversation',
-                        (final Route<dynamic> route) => false,
+                    await Navigator
+                        .pushNamed(
+                      context,
+                      '/page_oeuvre_conversation',
+                      arguments: PageDetailParcoursArguments(
+                        context.read<ParcoursCubit>().state.parcours!.isScenarise
+                            ? InfosCarteParcours.fromScenarise(context.read<ParcoursCubit>().state.parcours! as ParcoursScenarise)
+                            : InfosCarteParcours.fromParcours(context.read<ParcoursCubit>().state.parcours!as Parcours),
+                        false,
+                        context.read<ParcoursCubit>().state.parcours!.isScenarise,
                       ),
                     );
                   }

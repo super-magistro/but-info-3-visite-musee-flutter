@@ -65,7 +65,7 @@ class _PageAccueilState extends State<PageAccueil> {
                                 widget.musee.contenuFr.parcoursMoment,
                             musee: widget.musee,
                             parcoursScenarises: widget
-                                .musee.contenuScenarise?.parcoursScenarises,
+                                .musee.contenuFr.parcoursScenarise,
                           ),
                           SizedBox(
                             height: MenuBas.height,

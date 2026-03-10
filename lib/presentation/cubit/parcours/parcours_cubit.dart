@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:responsive_sizer/responsive_sizer.dart';
@@ -10,12 +11,14 @@ import 'package:visite_musee/domain/models/oeuvre_personnalisee.dart';
 import 'package:visite_musee/domain/repository/parcoursScenarises_repository.dart';
 import 'package:visite_musee/domain/repository/parcours_repository.dart';
 import 'package:visite_musee/presentation/cubit/parcours/parcours_state.dart';
+import 'package:visite_musee/presentation/cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/interfaces/element_de_conversation_interface.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_action.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_espacement.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 
+import '../../../domain/models/parcours_scenarise.dart';
 import '../../../domain/viewmodels/parcours_interface.dart';
 import '../../../main.dart';
 import '../../../routes/app_router.dart';
@@ -24,11 +27,14 @@ import '../publicationCubit/publication_cubit.dart';
 class ParcoursCubit extends Cubit<ParcoursState> {
   final ParcoursRepository parcoursRepository;
   final ParcoursScenarisesRepository parcoursScenarisesRepository;
+  final ParcoursScenariseCubit
+      parcoursScenariseCubit; // Ajout du Cubit des questions
   final Stopwatch stopwatch = Stopwatch();
 
   ParcoursCubit(
       {required this.parcoursRepository,
-      required this.parcoursScenarisesRepository})
+      required this.parcoursScenarisesRepository,
+      required this.parcoursScenariseCubit})
       : super(const ParcoursInitial());
 
   /* here i am gonna put things or the timer let's see if it works*/
@@ -47,14 +53,59 @@ class ParcoursCubit extends Cubit<ParcoursState> {
   }
 
   int get elapsedMinutes => stopwatch.elapsed.inMinutes;
+
+  bool? parcoursActuelEstScenarise() {
+    if (state is! ParcoursEnCoursState) {
+      return null;
+    } else {
+      final ParcoursEnCoursState parcoursEnCoursState =
+          state as ParcoursEnCoursState;
+      return parcoursEnCoursState.parcours.isScenarise;
+    }
+  }
+
+  void reinitialiserAucuneAnecdoteLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    emit(stateEnCours.copierAvec(auMoinsUneAnecdote: false));
+  }
+
+  void marquerAnecdoteCommeLue() {
+    if (state is! ParcoursEnCoursState) return;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+
+    if (!stateEnCours.aLuAuMoinsUneAnecdote) {
+      emit(stateEnCours.copierAvec(auMoinsUneAnecdote: true));
+    }
+  }
+
+  bool aLuAuMoinsUneAnecdote() {
+    if (state is! ParcoursEnCoursState) return false;
+
+    final stateEnCours = state as ParcoursEnCoursState;
+    return stateEnCours.aLuAuMoinsUneAnecdote;
+  }
+
   void lancerParcours(
       final String idParcours, final Musee musee, bool isScenarise) {
-    // On déclare la variable avec le type de l'interface
+    if (kDebugMode)
+      print(
+          "DEBUG CUBIT: Lancement parcours ID: $idParcours (Scénarisé: $isScenarise)");
+
     final ParcoursInterface? parcoursChoisi;
 
     if (isScenarise) {
       parcoursChoisi = parcoursScenarisesRepository
-          .recupererOeuvresParcoursScenarise(int.parse(idParcours), musee);
+          .recupererOeuvresParcoursScenarise(idParcours, musee);
+
+      // HYDRATATION DU CUBIT DE SCENARIO
+      if (parcoursChoisi != null && parcoursChoisi is ParcoursScenarise) {
+        if (kDebugMode)
+          print("DEBUG CUBIT: Envoi des questions au ParcoursScenariseCubit");
+        parcoursScenariseCubit.selectionnerParcours(parcoursChoisi.questions);
+      }
     } else {
       parcoursChoisi =
           parcoursRepository.recupererOeuvresParcours(idParcours, musee);
@@ -64,7 +115,6 @@ class ParcoursCubit extends Cubit<ParcoursState> {
 
     final Map<int, bool> oeuvresVues = <int, bool>{};
 
-    // On utilise 'listeOeuvres' qui est commun aux deux via l'interface
     for (final OeuvreParcours oeuvre in parcoursChoisi.listeOeuvres) {
       oeuvresVues[oeuvre.position] = false;
     }
@@ -92,17 +142,13 @@ class ParcoursCubit extends Cubit<ParcoursState> {
       ),
     );
 
-    // On se positionne sur l'oeuvre actuelle afin de pouvoir continuer le parcours à partir de l'oeuvre suivante
-    // Utile dans le cas où l'utilisateur saute une oeuvre grace a la grille dans le panneau "AU PROGRAMME"
     allerOeuvrePrecise(index);
 
-    // quizz après oeuvre
     if (parcoursEnCoursState.parcours.isScenarise) {
       await Navigator.pushNamed(
         context,
         '/page_quiz_conversation',
         arguments: PageQuizConversationArguments(
-          // On suppose que le musée est accessible via votre injection de dépendance
           getIt<PublicationCubit>().musee!,
         ),
       );

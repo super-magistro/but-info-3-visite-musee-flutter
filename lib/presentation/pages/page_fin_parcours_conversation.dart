@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:visite_musee/domain/models/cadre_storage_service.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/domain/repository/notation_repository.dart';
 import 'package:visite_musee/domain/viewmodels/parcours_interface.dart';
@@ -223,7 +224,7 @@ class _PageFinParcoursConversationState
                               nomParcours: widget.parcours.titre,
                               parcoursSuggere: widget.parcoursSuggere,
                               context: context,
-                              onResultatEnigme: (resultat) {
+                              onResultatEnigme: (resultat) async {
                                 setState(() {
                                   aGagneLocal = resultat;
                                   isAlerteActive = true;
@@ -231,6 +232,13 @@ class _PageFinParcoursConversationState
                                     afficherBulleRecompense = true;
                                   }
                                 });
+
+                                if (aGagneLocal &&
+                                    widget.cadrePhotoRoute != null) {
+                                  await CadreStorageService
+                                      .ajouterCadreDebloque(
+                                          widget.cadrePhotoRoute!);
+                                }
                               },
                             ),
                           ),

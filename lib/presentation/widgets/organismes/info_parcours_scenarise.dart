@@ -11,8 +11,8 @@ class infoParcoursScenarise extends StatelessWidget {
     required this.nbNotation,
   });
 
-  final double note;
-  final int nbNotation;
+  final double? note;
+  final int? nbNotation;
 
   @override
   Widget build(final BuildContext context) => Column(
