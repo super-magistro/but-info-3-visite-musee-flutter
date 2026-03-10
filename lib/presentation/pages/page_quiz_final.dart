@@ -184,7 +184,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                   children: [
                     // 1. Header (Bouton Retour + Titre)
                     Padding(
-                      padding: const EdgeInsets.all(16.0),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16.0, vertical: 8.0),
                       child: Row(
                         children: [
                           Container(
@@ -194,12 +195,14 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                             ),
                           ),
                           const SizedBox(width: 15),
-                          Text(parcours.titre, style: AppPolices.titre1),
+                          Expanded(
+                              child: Text(parcours.titre,
+                                  style: AppPolices.titre1)),
                         ],
                       ),
                     ),
 
-                    // 2. Zone Question (Zarafa + Bulle)
+                    // 2. Zone Question (Zarafa + Bulle) - Rendue un peu plus compacte
                     _buildZoneQuestion(_configEnigme!['introMessages']?.first ??
                         "Qui est le coupable ?"),
 
@@ -207,42 +210,68 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: Padding(
-                        padding: const EdgeInsets.only(right: 20, bottom: 10),
+                        padding:
+                            const EdgeInsets.only(right: 20, bottom: 5, top: 5),
                         child: Text(
-                          "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold),
-                        ),
+                            "Tentative ${nbErreurs + 1}/${_configEnigme!['maxErrors'] ?? 3}",
+                            style: AppPolices.paragrapheTexte),
                       ),
                     ),
 
-                    // 4. Grille des images
+                    // 4. Grille des images Dynamique (Zéro Scroll)
                     Expanded(
-                      child: GridView.builder(
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 15,
-                          mainAxisSpacing: 15,
-                          childAspectRatio: 1.1,
+                        // NOUVEAU: LayoutBuilder pour calculer l'espace exact disponible
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            // On déduit l'espace entre les éléments
+                            const double crossAxisSpacing = 15;
+                            const double mainAxisSpacing = 14;
+
+                            // Calcul de la taille d'une cellule pour remplir l'espace
+                            final double availableWidth = constraints.maxWidth;
+                            final double availableHeight =
+                                constraints.maxHeight;
+
+                            final double cellWidth =
+                                (availableWidth - crossAxisSpacing) / 2;
+                            final double cellHeight =
+                                (availableHeight - mainAxisSpacing) / 2;
+
+                            // Calcul du ratio pour que la grille remplisse parfaitement la zone
+                            // Évite la division par zéro avec une sécurité
+                            final double dynamicAspectRatio =
+                                cellHeight > 0 ? (cellWidth / cellHeight) : 1.0;
+
+                            return GridView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              // Scroll désactivé
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 2,
+                                crossAxisSpacing: crossAxisSpacing,
+                                mainAxisSpacing: mainAxisSpacing,
+                                childAspectRatio:
+                                    dynamicAspectRatio, // Ratio magique calculé
+                              ),
+                              itemCount: suspects.length,
+                              itemBuilder: (context, index) {
+                                final suspect = suspects[index];
+                                return _buildCarteOption(
+                                  suspect['imagePath'],
+                                  index,
+                                  _indexSelectionne == index,
+                                  _indexEchecs.contains(index),
+                                );
+                              },
+                            );
+                          },
                         ),
-                        itemCount: suspects.length,
-                        itemBuilder: (context, index) {
-                          final suspect = suspects[index];
-                          return _buildCarteOption(
-                            suspect['imagePath'],
-                            index,
-                            _indexSelectionne == index,
-                            _indexEchecs.contains(index),
-                          );
-                        },
                       ),
                     ),
 
-                    // 5. Boutons du bas
+                    // 5. Boutons du bas (rendus très légèrement plus compacts)
                     _buildBarreAction(),
                   ],
                 ),
@@ -260,15 +289,15 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Image Zarafa
+          // Image Zarafa (réduite de 200 à 120 pour laisser plus de place aux images)
           SizedBox(
-            width: 200,
+            width: 120,
             child: Padding(
-              padding: const EdgeInsets.only(top: 20),
+              padding: const EdgeInsets.only(top: 10), // Padding réduit
               child: ClipRect(
                 child: Align(
                   alignment: Alignment.topCenter,
-                  heightFactor: 0.6,
+                  heightFactor: 0.7, // Ajusté pour bien voir Zarafa
                   child: Image.asset(
                     'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
                     fit: BoxFit.cover,
@@ -281,8 +310,8 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
           // Bulle de texte
           Expanded(
             child: Container(
-              margin: const EdgeInsets.only(top: 20),
-              padding: const EdgeInsets.all(16),
+              margin: const EdgeInsets.only(top: 10), // Margin réduit
+              padding: const EdgeInsets.all(12), // Padding réduit
               decoration: BoxDecoration(
                 color: const Color(0xFF333333),
                 borderRadius: BorderRadius.circular(15),
@@ -301,7 +330,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                               .copyWith(fontWeight: FontWeight.w700)),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 5),
                   Text(question, style: AppPolices.paragrapheTexte),
                 ],
               ),
@@ -318,6 +347,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
       onTap:
           estEnEchec ? null : () => setState(() => _indexSelectionne = index),
       child: Stack(
+        fit: StackFit.expand,
         children: [
           Container(
             decoration: BoxDecoration(
@@ -332,10 +362,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
             ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(11),
-              child: Image.asset(path,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity),
+              child: Image.asset(path, fit: BoxFit.cover),
             ),
           ),
           // Overlay assombri + Croix si erreur
@@ -347,7 +374,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
               ),
               child: Center(
                 child: Image.asset('assets/icons/icon_close.png',
-                    width: 120, height: 120, color: Colors.white),
+                    width: 60, height: 60, color: Colors.white),
               ),
             ),
         ],
@@ -357,18 +384,19 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
 
   Widget _buildBarreAction() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 15),
+      // Marge du bas réduite
       child: Column(
         children: [
           // Bouton Vérifier
           SizedBox(
             width: double.infinity,
-            height: 55,
+            height: 50, // Réduit de 55 à 50
             child: ElevatedButton(
               onPressed: _indexSelectionne != null ? _validerReponse : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppCouleurs.principale,
-                disabledBackgroundColor: const Color(0xFF4A4A4A), // Gris foncé
+                disabledBackgroundColor: const Color(0xFF4A4A4A),
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(30)),
               ),
@@ -379,14 +407,16 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                   style: AppPolices.paragrapheTexteEnGras),
             ),
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: 10), // Réduit de 15 à 10
           // Bouton Indices
           SizedBox(
             width: double.infinity,
-            height: 55,
+            height: 50, // Réduit de 55 à 50
             child: ElevatedButton.icon(
               onPressed: _afficherPopupIndices,
-              icon: Icon(Icons.search, color: AppCouleurs.principale),
+              icon: Icon(Icons.search,
+                  color: AppCouleurs.principale,
+                  size: AppPolices.paragrapheTexteEnGras.fontSize),
               label: Text("Besoin d'aide ? Consulte tes indices !",
                   style: AppPolices.paragrapheTexteEnGras),
               style: ElevatedButton.styleFrom(
@@ -442,21 +472,18 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       "Voici les indices que tu as pu débloquer au cours du parcours :",
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.bold),
+                      style: AppPolices.paragrapheTexteEnGras,
                     ),
                     const SizedBox(height: 20),
                     ConstrainedBox(
                       constraints: BoxConstraints(
                           maxHeight: MediaQuery.of(context).size.height * 0.5),
                       child: indicesDevines.isEmpty
-                          ? const Text("Aucun indice trouvé pour le moment.",
-                              style: TextStyle(color: Colors.grey))
+                          ? Text("Aucun indice trouvé pour le moment.",
+                              style: AppPolices.petitTexteMisEnAvant)
                           : ListView.separated(
                               shrinkWrap: true,
                               itemCount: indicesDevines.length,
@@ -494,11 +521,7 @@ class _PageQuizFinalState extends State<PageQuizFinal> {
               borderRadius: BorderRadius.circular(8),
               child: Image.asset(indice.value, fit: BoxFit.cover),
             )
-          : Text(
-              indice.value,
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-              textAlign: TextAlign.center,
-            ),
+          : Text(indice.value, style: AppPolices.paragrapheTexte),
     );
   }
 }
