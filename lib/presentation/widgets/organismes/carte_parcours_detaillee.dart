@@ -5,6 +5,7 @@ import 'package:visite_musee/presentation/styles/espacements.dart';
 import 'package:visite_musee/presentation/widgets/molecules/details_parcours.dart';
 import 'package:visite_musee/presentation/widgets/molecules/indicateur_nombre_oeuvre.dart';
 import 'package:visite_musee/presentation/widgets/molecules/tag.dart';
+import 'package:visite_musee/presentation/widgets/organismes/info_parcours_scenarise.dart';
 
 import '../../../domain/viewmodels/infos_carte_parcours_viewmodel.dart';
 import '../atomes/image_stockage.dart';
@@ -14,9 +15,9 @@ class CarteParcoursDetaillee extends StatelessWidget {
     required this.infos,
     required this.couleurMusee,
     required this.onClick,
-    super.key,
     required this.tags,
     required this.isParcoursScenarise,
+    super.key,
   });
 
   final InfosCarteParcours infos;
@@ -26,117 +27,111 @@ class CarteParcoursDetaillee extends StatelessWidget {
   final bool isParcoursScenarise;
 
   @override
-  Widget build(final BuildContext context) => SizedBox(
-        child: GestureDetector(
-          onTap: onClick,
-          child: Container(
-            key: const Key('carte-parcours-moment'),
-            width: 95.w,
-            height: 95.w,
-            decoration: BoxDecoration(
-              color: Colors.grey.shade300,
-              borderRadius: AppDecoration.normalRadius,
-            ),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: ClipRRect(
-                      borderRadius: AppDecoration.normalRadius,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          image: DecorationImage(
-                            image: ImageStockage(infos.imagePath),
-                            fit: BoxFit.cover,
-                            colorFilter: ColorFilter.mode(
-                              Colors.black.withOpacity(0.6),
-                              BlendMode.darken,
-                            ),
-                          ),
-                        ),
-                      )),
-                ),
+  Widget build(BuildContext context) {
+    final double paddingValue = Device.screenType == ScreenType.tablet
+        ? AppEspacements.petit
+        : AppEspacements.normal;
 
-                // 2. LE CONTENU TEXTUEL
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: Device.screenType == ScreenType.tablet
-                        ? AppEspacements.petit
-                        : AppEspacements.normal,
-                    left: AppEspacements.normal,
-                    right: AppEspacements.normal,
-                    bottom: AppEspacements.normal,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: <Widget>[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            if (!isParcoursScenarise)
-                              Flexible(
-                                flex: 2,
-                                child: Tag(
-                                  nom: tags[0],
-                                ),
-                              ),
-                            if (isParcoursScenarise)
-                              Flexible(flex: 2, child: Container()),
-                            Flexible(
-                              child: IndicateurNombreOeuvre(
-                                // On utilise les infos du ViewModel
-                                nbOeuvre: infos.nombreEtapesOuOeuvres,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Spacer(),
-                      if (isParcoursScenarise)
-                        if (isParcoursScenarise)
-                          SizedBox(
-                            width: double.infinity,
-                            child: Text.rich(
-                              TextSpan(
-                                children: tags.map((t) {
-                                  return WidgetSpan(
-                                    alignment: PlaceholderAlignment.middle,
-                                    child: Padding(
-                                      padding:
-                                          const EdgeInsets.only(right: 8.0),
-                                      child: Tag(
-                                        nom: t,
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 20,
-                                height: 1.2,
-                              ),
-                            ),
-                          ),
-                      SizedBox(height: AppEspacements.petit),
-                      DetailsParcours(
-                        description: infos.descriptionCourte,
-                        nbMaxLigne: 3,
-                        duree:
-                            infos.duree == null ? 0 : int.parse(infos.duree!),
-                        nbOeuvres: infos.nombreEtapesOuOeuvres,
-                        nomParcours: infos.titre,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+    return GestureDetector(
+      onTap: onClick,
+      child: Container(
+        key: const Key('carte-parcours-moment'),
+        width: 95.w,
+        height: 95.w,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Colors.grey.shade300,
+          borderRadius: AppDecoration.normalRadius,
+          image: DecorationImage(
+            image: ImageStockage(infos.imagePath),
+            fit: BoxFit.cover,
+            colorFilter: ColorFilter.mode(
+              Colors.black.withValues(alpha: 0.6),
+              BlendMode.darken,
             ),
           ),
         ),
-      );
+        child: Padding(
+          padding: EdgeInsets.only(
+            top: paddingValue,
+            left: AppEspacements.normal,
+            right: AppEspacements.normal,
+            bottom: AppEspacements.normal,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(),
+              const Spacer(),
+              if (isParcoursScenarise) _buildTagsList(),
+              SizedBox(height: AppEspacements.petit),
+              _buildFooterDetails(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Ligne supérieure : [Tag optionnel] | [Note] | [Indicateur Oeuvres]
+  Widget _buildHeader() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Tag à gauche (si non scénarisé)
+        if (!isParcoursScenarise && tags.isNotEmpty)
+          Flexible(
+            flex: 2,
+            child: Tag(nom: tags[0]),
+          ),
+
+        if (isParcoursScenarise)
+          Expanded(
+            flex: 1,
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppEspacements.petit),
+              child: infoParcoursScenarise(
+                note: infos.note,
+                nbNotation: infos.nbNote,
+                temps: infos.temps,
+              ),
+            ),
+          ),
+
+        // Indicateur à droite
+        IndicateurNombreOeuvre(
+          nbOeuvre: infos.nombreEtapesOuOeuvres,
+        ),
+      ],
+    );
+  }
+
+  /// Liste horizontale des tags (pour les parcours scénarisés)
+  Widget _buildTagsList() {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics:
+          const NeverScrollableScrollPhysics(), // On laisse l'ellipsis gérer
+      child: Row(
+        children: tags
+            .map((t) => Padding(
+                  padding: const EdgeInsets.only(right: 8.0),
+                  child: Tag(nom: t),
+                ))
+            .toList(),
+      ),
+    );
+  }
+
+  /// Détails textuels en bas de carte
+  Widget _buildFooterDetails() {
+    return DetailsParcours(
+      description: infos.descriptionCourte,
+      nbMaxLigne: 3,
+      duree: int.tryParse(infos.duree ?? '0') ?? 0,
+      nbOeuvres: infos.nombreEtapesOuOeuvres,
+      nomParcours: infos.titre,
+    );
+  }
 }

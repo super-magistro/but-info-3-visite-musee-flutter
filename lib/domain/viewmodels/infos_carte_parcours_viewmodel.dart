@@ -9,6 +9,9 @@ class InfosCarteParcours {
   final String imagePath;
   final int nombreEtapesOuOeuvres;
   final String? duree;
+  final double? note;
+  final int? nbNote;
+  final int? temps;
   final List<String> tags;
 
   InfosCarteParcours(
@@ -19,6 +22,9 @@ class InfosCarteParcours {
       required this.imagePath,
       required this.nombreEtapesOuOeuvres,
       this.duree,
+      this.note,
+      this.nbNote,
+      this.temps,
       this.tags = const <String>[]});
 
   factory InfosCarteParcours.fromParcours(Parcours p) {
@@ -43,6 +49,9 @@ class InfosCarteParcours {
       imagePath: p.image,
       nombreEtapesOuOeuvres: p.duree,
       duree: null,
+      note: p.notation,
+      temps: p.temps,
+      nbNote: p.nbNotation,
       tags: p.tags,
     );
   }

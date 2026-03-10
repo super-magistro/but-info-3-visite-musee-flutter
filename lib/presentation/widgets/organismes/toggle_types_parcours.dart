@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../cubit/parcoursScenarise/parcoursScenarise_cubit.dart';
+import '../../cubit/publicationCubit/publication_cubit.dart';
 import '../../styles/couleurs.dart';
 import '../../styles/polices.dart';
 
@@ -56,6 +57,7 @@ class ToggleTypesParcours extends StatelessWidget {
                     : context
                         .read<ParcoursScenariseCubit>()
                         .selectParcoursScenarises(true);
+                context.read<PublicationCubit>().chargerNotesScenarisees();
               },
               children: <Widget>[
                 Container(

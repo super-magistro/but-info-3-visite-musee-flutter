@@ -18,8 +18,8 @@ import 'package:visite_musee/presentation/widgets/templates/conversation/text_me
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_image_message.dart';
 import 'package:visite_musee/presentation/widgets/templates/conversation/text_message/element_text_message.dart';
 
-import '../../../domain/viewmodels/parcours_interface.dart';
 import '../../../domain/models/parcours_scenarise.dart';
+import '../../../domain/viewmodels/parcours_interface.dart';
 import '../../../main.dart';
 import '../../../routes/app_router.dart';
 import '../publicationCubit/publication_cubit.dart';
@@ -27,7 +27,9 @@ import '../publicationCubit/publication_cubit.dart';
 class ParcoursCubit extends Cubit<ParcoursState> {
   final ParcoursRepository parcoursRepository;
   final ParcoursScenarisesRepository parcoursScenarisesRepository;
-  final ParcoursScenariseCubit parcoursScenariseCubit; // Ajout du Cubit des questions
+  final ParcoursScenariseCubit
+      parcoursScenariseCubit; // Ajout du Cubit des questions
+  final Stopwatch stopwatch = Stopwatch();
 
   ParcoursCubit(
       {required this.parcoursRepository,
@@ -35,11 +37,29 @@ class ParcoursCubit extends Cubit<ParcoursState> {
       required this.parcoursScenariseCubit})
       : super(const ParcoursInitial());
 
+  /* here i am gonna put things or the timer let's see if it works*/
+  void startTimer() {
+    stopwatch.reset();
+    stopwatch.start();
+  }
+
+  int stopTimer() {
+    stopwatch.stop();
+    return stopwatch.elapsed.inMinutes;
+  }
+
+  void resetTimer() {
+    stopwatch.reset();
+  }
+
+  int get elapsedMinutes => stopwatch.elapsed.inMinutes;
+
   bool? parcoursActuelEstScenarise() {
     if (state is! ParcoursEnCoursState) {
       return null;
     } else {
-      final ParcoursEnCoursState parcoursEnCoursState = state as ParcoursEnCoursState;
+      final ParcoursEnCoursState parcoursEnCoursState =
+          state as ParcoursEnCoursState;
       return parcoursEnCoursState.parcours.isScenarise;
     }
   }
@@ -70,17 +90,20 @@ class ParcoursCubit extends Cubit<ParcoursState> {
 
   void lancerParcours(
       final String idParcours, final Musee musee, bool isScenarise) {
-    if (kDebugMode) print("DEBUG CUBIT: Lancement parcours ID: $idParcours (Scénarisé: $isScenarise)");
+    if (kDebugMode)
+      print(
+          "DEBUG CUBIT: Lancement parcours ID: $idParcours (Scénarisé: $isScenarise)");
 
     final ParcoursInterface? parcoursChoisi;
 
     if (isScenarise) {
       parcoursChoisi = parcoursScenarisesRepository
           .recupererOeuvresParcoursScenarise(idParcours, musee);
-      
+
       // HYDRATATION DU CUBIT DE SCENARIO
       if (parcoursChoisi != null && parcoursChoisi is ParcoursScenarise) {
-        if (kDebugMode) print("DEBUG CUBIT: Envoi des questions au ParcoursScenariseCubit");
+        if (kDebugMode)
+          print("DEBUG CUBIT: Envoi des questions au ParcoursScenariseCubit");
         parcoursScenariseCubit.selectionnerParcours(parcoursChoisi.questions);
       }
     } else {
