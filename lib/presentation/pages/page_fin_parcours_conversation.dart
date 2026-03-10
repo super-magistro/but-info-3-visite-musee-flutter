@@ -121,7 +121,7 @@ class _PageFinParcoursConversationState
     NotationRepository().sauvegarderNote(
       parcoursId: widget.parcours.idUnique.toString(),
       note: noteChoisie,
-      temps: temps.toDouble(),
+      temps: temps,
     );
 
     ScaffoldMessenger.of(context).showSnackBar(

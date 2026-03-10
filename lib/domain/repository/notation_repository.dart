@@ -25,7 +25,7 @@ class NotationRepository {
   Future<void> sauvegarderNote({
     required String parcoursId,
     required double note,
-    required double temps,
+    required int temps,
     String? commentaire,
   }) async {
     bool envoye = await _envoyerNote(parcoursId, note, temps);
@@ -37,8 +37,7 @@ class NotationRepository {
     }
   }
 
-  Future<bool> _envoyerNote(
-      String parcoursId, double note, double temps) async {
+  Future<bool> _envoyerNote(String parcoursId, double note, int temps) async {
     try {
       final connectivity = await Connectivity().checkConnectivity();
       if (connectivity.contains(ConnectivityResult.none)) return false;
@@ -61,7 +60,7 @@ class NotationRepository {
   }
 
   Future<void> _stockerLocalement(
-      String parcoursId, double note, double temps) async {
+      String parcoursId, double note, int temps) async {
     final prefs = await SharedPreferences.getInstance();
     List<String> notesEnAttente = prefs.getStringList(_cleStockageNotes) ?? [];
 
@@ -87,7 +86,7 @@ class NotationRepository {
         final Map<String, dynamic> noteData = jsonDecode(noteStr);
         final String parcoursId = noteData['parcours_id'].toString();
         final double note = (noteData['note'] as num).toDouble();
-        final double temps = noteData['temps'].toDouble();
+        final int temps = noteData['temps'];
 
         bool succes = await _envoyerNote(parcoursId, note, temps);
 

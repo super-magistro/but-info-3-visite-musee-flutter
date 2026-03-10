@@ -18,6 +18,7 @@ class CarteParcours extends StatelessWidget {
     required this.imageFond,
     required this.nbOeuvre,
     required this.isParcoursScenarise,
+    this.temps,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class CarteParcours extends StatelessWidget {
   final String imageFond;
   final int nbOeuvre;
   final bool isParcoursScenarise;
+  final int? temps;
 
   @override
   Widget build(final BuildContext context) => GestureDetector(
@@ -56,18 +58,21 @@ class CarteParcours extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Flexible(
-                    child: SizedBox( // Remplacement de Container(width: 50.w)
-                      width: double.infinity, // Prend toute la largeur de la carte
+                    child: SizedBox(
+                      // Remplacement de Container(width: 50.w)
+                      width:
+                          double.infinity, // Prend toute la largeur de la carte
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: <Widget>[
                           if (isParcoursScenarise)
-                          Expanded(
-                            child: infoParcoursScenarise(
-                              note: infos.note,
-                              nbNotation: infos.nbNote,
+                            Expanded(
+                              child: infoParcoursScenarise(
+                                note: infos.note,
+                                nbNotation: infos.nbNote,
+                                temps: infos.temps,
+                              ),
                             ),
-                          ),
                           SizedBox(width: AppEspacements.petit),
                           IndicateurNombreOeuvre(
                             nbOeuvre: nbOeuvre,
