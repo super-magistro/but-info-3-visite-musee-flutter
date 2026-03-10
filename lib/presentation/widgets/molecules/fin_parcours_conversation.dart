@@ -1,6 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart'; // Pour rootBundle
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart'; // Pour dotenv
+import 'package:path_provider/path_provider.dart'; // Pour getApplicationDocumentsDirectory
 import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/domain/models/parcours.dart';
 import 'package:visite_musee/main.dart';
@@ -67,22 +72,63 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   Future<void> _loadConfiguration() async {
     try {
       final parcoursState = BlocProvider.of<ParcoursCubit>(widget.context).state;
-      final String? idParcours = parcoursState.parcours?.idUnique.toString();
+      final String idParcours = parcoursState.parcours?.idUnique.toString() ?? "";
 
-      final String response = await DefaultAssetBundle.of(context).loadString(
-          'assets/data/parcours-scenarises/parcours_dialogues.json');
-      final data = await json.decode(response);
+      if (idParcours.isEmpty) return;
+
+      String jsonString = "";
+
+      // 1. On cherche d'abord le fichier téléchargé (publication.json) en local
+      try {
+        final directory = await getApplicationDocumentsDirectory();
+        final file = File('${directory.path}/publication.json');
+
+        if (await file.exists()) {
+          jsonString = await file.readAsString();
+        }
+      } catch (e) {
+        debugPrint("⚠️ Impossible de lire le fichier local : $e");
+      }
+
+      // 2. Si le fichier local n'existe pas ou est vide, on prend l'asset natif
+      if (jsonString.isEmpty) {
+        final slug = dotenv.env["SLUG_MUSEE"] ?? "default";
+        jsonString = await rootBundle.loadString('assets/data/$slug.json');
+      }
+
+      // 3. On décode le JSON en Map
+      final data = json.decode(jsonString);
+
+      Map<String, dynamic>? enigmeTrouvee;
+
+      // 4. On cherche l'énigme dans l'arborescence (comme pour la page quiz)
+      final contenuFr = data['contenu']?['Fr'];
+
+      if (contenuFr != null) {
+        // A. On cherche d'abord dans les parcours classiques
+        final listParcours = contenuFr['parcours'] as List<dynamic>? ?? [];
+        for (var p in listParcours) {
+          if (p['id'].toString() == idParcours || p['idUnique'].toString() == idParcours) {
+            enigmeTrouvee = p['questions']?['enigme_finale'];
+            break;
+          }
+        }
+
+        // B. Si on ne l'a pas trouvé, on cherche dans les parcours scénarisés
+        if (enigmeTrouvee == null) {
+          final listScenarises = contenuFr['parcoursScenarise'] as List<dynamic>? ?? [];
+          for (var p in listScenarises) {
+            if (p['id'].toString() == idParcours || p['idUnique'].toString() == idParcours) {
+              enigmeTrouvee = p['questions']?['enigme_finale'];
+              break;
+            }
+          }
+        }
+      }
 
       if (mounted) {
         setState(() {
-          final String enigmeKey = "enigme_finale_parcours_$idParcours";
-
-          if (data.containsKey(enigmeKey)) {
-            _config = data[enigmeKey];
-          } else {
-            _config = data['enigme_finale'];
-          }
-
+          _config = enigmeTrouvee;
           _isLoading = false;
 
           final vraisElements = _initialiserElementsScenarises();
@@ -91,7 +137,9 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
       }
     } catch (e) {
       debugPrint("Erreur lors du chargement du JSON: $e");
-      setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
@@ -111,7 +159,11 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   }
 
   List<ElementDeConversation> _initialiserElementsScenarises() {
-    if (_config == null) return [];
+    // 🚨 SÉCURITÉ : Si l'énigme n'est pas trouvée, on charge les textes classiques
+    // pour éviter que l'utilisateur soit bloqué sur une page vide sans boutons
+    if (_config == null) {
+      return _initialiserElementsClassiques();
+    }
 
     final List<ElementDeConversation> elements = [];
 
@@ -121,8 +173,13 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
 
     if (messages != null) {
       for (var msg in messages) {
-        elements.add(ConversationElementTexteMessage(msg, temporisation: 500));
+        // On remplace {nomParcours} si la balise existe dans le texte
+        String texteNettoye = msg.replaceAll("{nomParcours}", widget.nomParcours);
+        elements.add(ConversationElementTexteMessage(texteNettoye, temporisation: 500));
       }
+    } else {
+      // Message par défaut si les clés victoryMessages ou defeatMessages n'existent pas
+      elements.add(ConversationElementTexteMessage("Le parcours est terminé !", temporisation: 500));
     }
 
     if (widget.onResultatEnigme != null) {
@@ -207,8 +264,7 @@ class _FinParcoursConversationState extends State<FinParcoursConversation> {
   @override
   Widget build(final BuildContext context) {
     if (_isLoading) {
-      return const Center(child: CircularProgressIndicator());
-    }
+      return Center(child: CircularProgressIndicator(color: AppCouleurs.principale));    }
 
     return Container(
       padding: EdgeInsets.only(top: AppEspacements.moyenGrand),

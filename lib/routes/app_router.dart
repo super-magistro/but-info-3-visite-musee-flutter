@@ -145,13 +145,13 @@ class AppRouter {
           transitionDuration: Duration.zero,
         );
       case '/page_quiz_final':
-        return PageRouteBuilder<Widget>(
+        return PageRouteBuilder<dynamic>(
           pageBuilder: (
-            final BuildContext context,
-            final Animation<double> animation,
-            final Animation<double> secondaryAnimation,
-          ) =>
-              const PageQuizFinal(),
+              final BuildContext context,
+              final Animation<double> animation,
+              final Animation<double> secondaryAnimation,
+              ) =>
+          const PageQuizFinal(),
           transitionDuration: Duration.zero,
         );
       case '/page_info_oeuvre_hors_parcours':

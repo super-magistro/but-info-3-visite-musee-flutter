@@ -10,7 +10,7 @@ class OverlayRecompense extends StatefulWidget {
   final String cheminIndice;
   final VoidCallback onFermer;
 
-  // NOUVEAU PARAMÈTRE OPTIONNEL
+  // 🚨 LE FAMEUX PARAMÈTRE MANQUANT EST ICI :
   final String? messagePersonnalise;
 
   const OverlayRecompense({
@@ -19,7 +19,7 @@ class OverlayRecompense extends StatefulWidget {
     required this.estVisible,
     required this.cheminIndice,
     required this.onFermer,
-    this.messagePersonnalise, // Ajouté ici
+    this.messagePersonnalise, // Et déclaré ici dans le constructeur
   });
 
   @override
@@ -95,7 +95,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
         onTap: _gererInteraction,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          color: Colors.black.withOpacity(_opaciteFondNoir), // Remplacé withValues par withOpacity pour compatibilité standard
+          color: Colors.black.withOpacity(_opaciteFondNoir),
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -115,7 +115,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
   }
 
   Widget _buildTitreAvecContour() {
-    // MODIFICATION ICI POUR UTILISER LE MESSAGE PERSONNALISÉ
+    // 🚨 C'EST ICI QU'ON UTILISE LE MESSAGE PERSONNALISÉ
     String texte;
     if (_estOuvert) {
       texte = "Indice découvert !";
