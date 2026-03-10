@@ -6,12 +6,12 @@ import 'package:visite_musee/presentation/widgets/molecules/modale_preview_image
 
 class OverlayRecompense extends StatefulWidget {
   final Widget child;
-
   final bool estVisible;
-
   final String cheminIndice;
-
   final VoidCallback onFermer;
+
+  // NOUVEAU PARAMÈTRE OPTIONNEL
+  final String? messagePersonnalise;
 
   const OverlayRecompense({
     super.key,
@@ -19,6 +19,7 @@ class OverlayRecompense extends StatefulWidget {
     required this.estVisible,
     required this.cheminIndice,
     required this.onFermer,
+    this.messagePersonnalise, // Ajouté ici
   });
 
   @override
@@ -38,8 +39,6 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
   @override
   void didUpdateWidget(covariant OverlayRecompense oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // Réinitialise l'état du cadeau si l'overlay vient de se fermer
-    // pour que le prochain affichage montre à nouveau le cadeau fermé.
     if (!widget.estVisible && oldWidget.estVisible) {
       setState(() => _estOuvert = false);
     }
@@ -47,7 +46,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
 
   void _gererInteraction() {
     if (!_estOuvert) {
-      setState(() => _estOuvert = true); // Ouvre le cadeau
+      setState(() => _estOuvert = true);
     } else {
       widget.onFermer();
     }
@@ -56,9 +55,9 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
   void _ouvrirImagePleinEcran() {
     Navigator.of(context).push(
       PageRouteBuilder(
-        opaque: false, // Important pour la transparence
+        opaque: false,
         pageBuilder: (_, __, ___) => ModalePreviewImage(
-          cheminImage: 'assets/data/images/${widget.cheminIndice}',
+          cheminImage: '${widget.cheminIndice}',
         ),
       ),
     );
@@ -80,7 +79,6 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
     );
   }
 
-  /// Construit l'arrière-plan qui devient flou progressivement
   Widget _buildArrierePlanFloute(double sigma) {
     return IgnorePointer(
       ignoring: widget.estVisible,
@@ -91,14 +89,13 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
     );
   }
 
-  /// Construit la couche supérieure sombre et interactive
   Widget _buildOverlayContenu() {
     return Positioned.fill(
       child: GestureDetector(
         onTap: _gererInteraction,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          color: Colors.black.withValues(alpha: _opaciteFondNoir),
+          color: Colors.black.withOpacity(_opaciteFondNoir), // Remplacé withValues par withOpacity pour compatibilité standard
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -118,7 +115,13 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
   }
 
   Widget _buildTitreAvecContour() {
-    final String texte = _estOuvert ? "Indice découvert !" : "Nouvel indice !";
+    // MODIFICATION ICI POUR UTILISER LE MESSAGE PERSONNALISÉ
+    String texte;
+    if (_estOuvert) {
+      texte = "Indice découvert !";
+    } else {
+      texte = widget.messagePersonnalise ?? "Nouvel indice !";
+    }
 
     return Stack(
       alignment: Alignment.center,
@@ -159,7 +162,7 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: _opaciteFondNoir), // Correction compatibilité
+            color: Colors.black.withOpacity(_opaciteFondNoir),
             blurRadius: 80,
             spreadRadius: 10,
           ),
@@ -172,10 +175,9 @@ class _OverlayRecompenseState extends State<OverlayRecompense> {
         },
         child: _estOuvert
             ? GestureDetector(
-          // AU CLIC SUR L'INDICE -> OUVERTURE MODALE
           onTap: _ouvrirImagePleinEcran,
           child: Image.asset(
-            'assets/data/images/${widget.cheminIndice}',
+            '${widget.cheminIndice}',
             key: const ValueKey('indice'),
             fit: BoxFit.contain,
           ),

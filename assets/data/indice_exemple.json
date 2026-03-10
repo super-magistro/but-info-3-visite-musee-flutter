@@ -5,27 +5,27 @@
       {
         "id": "i1_1",
         "type": "image",
-        "value": "8ffb88f4f9776839c0953f9553d07733.jpg"
+        "value": "assets/data/images/8ffb88f4f9776839c0953f9553d07733.jpg"
       },
       {
         "id": "i1_2",
         "type": "image",
-        "value": "branche.jpg"
+        "value": "assets/data/images/branche.jpg"
       },
       {
         "id": "i1_3",
         "type": "image",
-        "value": "d098c45e94f2394d6c37a4e8964df9dc.jpg"
+        "value": "assets/data/images/d098c45e94f2394d6c37a4e8964df9dc.jpg"
       },
       {
         "id": "i1_4",
         "type": "image",
-        "value": "orange.png"
+        "value": "assets/data/images/orange.png"
       },
       {
         "id": "i1_5",
         "type": "image",
-        "value": "caillou.jpg"
+        "value": "assets/data/images/caillou.jpg"
       }
     ]
   },
@@ -35,27 +35,27 @@
       {
         "id": "i2_1",
         "type": "image",
-        "value": "d146d4354a9d233246cf61886b34cb63.png"
+        "value": "assets/data/images/d146d4354a9d233246cf61886b34cb63.png"
       },
       {
         "id": "i2_2",
         "type": "image",
-        "value": "8789e58478e4e315c2f7418cf5b00f1a.png"
+        "value": "assets/data/images/8789e58478e4e315c2f7418cf5b00f1a.png"
       },
       {
         "id": "i2_3",
         "type": "image",
-        "value": "branche.jpg"
+        "value": "assets/data/images/branche.jpg"
       },
       {
         "id": "i2_4",
         "type": "image",
-        "value": "be873cc1a31496121a2d78fc3931826c.jpg"
+        "value": "assets/data/images/be873cc1a31496121a2d78fc3931826c.jpg"
       },
       {
         "id": "i2_5",
         "type": "image",
-        "value": "c7564c7dcd6d05a0eff7ca0c96303b0f.jpg"
+        "value": "assets/data/images/c7564c7dcd6d05a0eff7ca0c96303b0f.jpg"
       }
     ]
   }
