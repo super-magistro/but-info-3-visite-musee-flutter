@@ -49,7 +49,6 @@ class _PageFinParcoursConversationState
   @override
   void initState() {
     super.initState();
-    // On initialise directement avec le résultat passé en paramètre de la page
     aGagneLocal = widget.aGagne;
   }
 
@@ -156,13 +155,6 @@ class _PageFinParcoursConversationState
 
   @override
   Widget build(final BuildContext context) {
-    final String imageZarafa =
-        aGagneLocal ? 'zarafa_outro_win.png' : 'zarafa_outro_lose.png';
-
-    final String texteZarafa = aGagneLocal
-        ? 'Bravo !\nEnquête résolue avec succès !'
-        : 'Oh non !\nPeut-être la prochaine fois...';
-
     return BlocBuilder<ParcoursCubit, ParcoursState>(
       builder: (final BuildContext context, final ParcoursState parcoursState) {
         if (parcoursState is! ParcoursEnCoursState) {
@@ -205,28 +197,21 @@ class _PageFinParcoursConversationState
                         topLeft: Radius.circular(30),
                         topRight: Radius.circular(30),
                       ),
-                      child: Stack(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 80.0),
-                            child: FinParcoursConversation(
-                              nomParcours: widget.parcours.titre,
-                              parcoursSuggere: widget.parcoursSuggere,
-                              context: context,
-                              onResultatEnigme: (resultat) async {
-                                setState(() {
-                                  aGagneLocal = resultat;
-                                  isAlerteActive = true;
-                                  if (aGagneLocal) {
-                                    afficherBulleRecompense = true;
-                                  }
-                                });
-
-                                if (aGagneLocal &&
-                                    widget.cadrePhotoRoute != null) {
-                                  await CadreStorageService
-                                      .ajouterCadreDebloque(
-                                          widget.cadrePhotoRoute!);
+                    ),
+                    child: Stack(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 80.0),
+                          child: FinParcoursConversation(
+                            nomParcours: widget.parcours.titre,
+                            parcoursSuggere: widget.parcoursSuggere,
+                            context: context,
+                            aGagne: aGagneLocal,
+                            onResultatEnigme: (resultat) async {
+                              setState(() {
+                                aGagneLocal = resultat;
+                                if (aGagneLocal) {
+                                  afficherBulleRecompense = true;
                                 }
                               });
 
@@ -238,15 +223,14 @@ class _PageFinParcoursConversationState
                             },
                           ),
                         ),
+                        // 🚨 FIX : Les deux BarreActions sont fusionnées proprement
                         Positioned(
                           bottom: 20,
                           left: 20,
                           right: 20,
                           child: BarreActionsFinParcours(
-                            onHomePressed: () {
-                              Navigator.pushNamedAndRemoveUntil(
-                                  context, '/page_accueil', (route) => false);
-                            },
+                            isRated: _dejaNote,
+                            onNoterPressed: _showPopupNotation,
                             onCameraPressed: _ouvrirCamera,
                           ),
                         ),
@@ -255,28 +239,16 @@ class _PageFinParcoursConversationState
                           Positioned(
                             bottom: 85,
                             right: 20,
-                            child: BarreActionsFinParcours(
-                              isRated: _dejaNote,
-                              onNoterPressed: _showPopupNotation,
-                              onCameraPressed: _ouvrirCamera,
+                            child: BulleRecompense(
+                              imagePath: widget.cadrePhotoRoute!,
+                              onTap: _ouvrirCamera,
+                              onClose: () {
+                                setState(
+                                        () => afficherBulleRecompense = false);
+                              },
                             ),
                           ),
-                          if (afficherBulleRecompense &&
-                              widget.cadrePhotoRoute != null)
-                            Positioned(
-                              bottom: 85,
-                              right: 20,
-                              child: BulleRecompense(
-                                imagePath: widget.cadrePhotoRoute!,
-                                onTap: _ouvrirCamera,
-                                onClose: () {
-                                  setState(
-                                      () => afficherBulleRecompense = false);
-                                },
-                              ),
-                            ),
-                        ],
-                      ),
+                      ],
                     ),
                   ),
                 ],
