@@ -33,7 +33,7 @@ class NotationRepository {
     if (!envoye) {
       debugPrint(
           "Échec de l'envoi direct, stockage local de la note pour le parcours $parcoursId.");
-      await _stockerLocalement(parcoursId, note);
+      await _stockerLocalement(parcoursId, note, temps);
     }
   }
 
@@ -49,7 +49,7 @@ class NotationRepository {
           .patch(
             Uri.parse(url + "/noter"),
             headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'notation': note, 'temps': 0}),
+            body: jsonEncode({'notation': note, 'temps': temps}),
           )
           .timeout(const Duration(seconds: 5));
 
@@ -60,13 +60,15 @@ class NotationRepository {
     }
   }
 
-  Future<void> _stockerLocalement(String parcoursId, double note) async {
+  Future<void> _stockerLocalement(
+      String parcoursId, double note, double temps) async {
     final prefs = await SharedPreferences.getInstance();
     List<String> notesEnAttente = prefs.getStringList(_cleStockageNotes) ?? [];
 
     notesEnAttente.add(jsonEncode({
       'parcours_id': parcoursId,
       'note': note,
+      'temps': temps,
     }));
 
     await prefs.setStringList(_cleStockageNotes, notesEnAttente);
