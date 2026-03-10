@@ -382,7 +382,7 @@ class _TutorielTooltip extends StatelessWidget {
                                   : "Suivant",
                               largeur: Device.screenType == ScreenType.tablet
                                   ? 140
-                                  : 100,
+                                  : 75,
                             )
                           ],
                         ),

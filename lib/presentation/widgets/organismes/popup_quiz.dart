@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:responsive_sizer/responsive_sizer.dart';
 import 'package:visite_musee/presentation/cubit/app/app_cubit.dart';
+import 'package:visite_musee/presentation/styles/espacements.dart';
 
 import '../../../domain/models/response.dart';
 import '../../../utils/tutoriel_cibles.dart';
@@ -29,8 +31,8 @@ class PopupQuiz extends StatefulWidget {
 class _PopupQuizState extends State<PopupQuiz> {
   final GlobalKey titreKey = GlobalKey();
   final GlobalKey tileKey = GlobalKey();
-  final GlobalKey<QuizGrilleState> grilleStateKey = GlobalKey<QuizGrilleState>();
-
+  final GlobalKey<QuizGrilleState> grilleStateKey =
+      GlobalKey<QuizGrilleState>();
 
   @override
   void initState() {
@@ -47,33 +49,32 @@ class _PopupQuizState extends State<PopupQuiz> {
                 targets: {
                   TutorielCibles.titre: const TutorielEtape(
                       titre: "Bienvenue sur ton premier **quiz** !",
-                      description: "Les quiz te permettent de récupérer des **indices** qui t’aideront à résoudre l’énigme finale !"
-                  ),
+                      description:
+                          "Les quiz te permettent de récupérer des **indices** qui t’aideront à résoudre l’énigme finale !"),
                   TutorielCibles.question: const TutorielEtape(
                       titre: "Ta première **question** !",
-                      description: "La question porte toujours sur les anecdotes de l’oeuvre vues précédemment. As-tu bien tout suivi ?"
-                  ),
+                      description:
+                          "La question porte toujours sur les anecdotes de l’oeuvre vues précédemment. As-tu bien tout suivi ?"),
                   TutorielCibles.reponses: const TutorielEtape(
                       titre: "À propos des **réponses**.",
-                      description: "Tu auras toujours le choix entre **4 réponses** mais seulement **2 tentatives**, alors choisis-bien ta réponse !"
-                  ),
+                      description:
+                          "Tu auras toujours le choix entre **4 réponses** mais seulement **2 tentatives**, alors choisis-bien ta réponse !"),
                   TutorielCibles.choix: TutorielEtape(
                       titre: "Ton premier **choix** !",
-                      description: "Appuie sur une réponse pour la sélectionner.",
+                      description:
+                          "Appuie sur une réponse pour la sélectionner.",
                       onStepReached: () {
                         grilleStateKey.currentState?.forcerSelectionTuto(3);
-                      }
-                  ),
+                      }),
                   TutorielCibles.valider: const TutorielEtape(
                       titre: "Plus qu’à **valider**...",
-                      description: "Une fois ta réponse sélectionnée, appuie ici pour la **valider** et recevoir (ou non) ton indice !"
-                  ),
+                      description:
+                          "Une fois ta réponse sélectionnée, appuie ici pour la **valider** et recevoir (ou non) ton indice !"),
                 },
                 onFinish: () {
                   grilleStateKey.currentState?.forcerSelectionTuto(null);
                   appCubit.utilisateurAFiniTutoAuProgramme();
-                }
-            );
+                });
           }
         });
       }
@@ -93,10 +94,11 @@ class _PopupQuizState extends State<PopupQuiz> {
       /* on limite la hauteur de la pop up à 80% de l'écran */
       child: ConstrainedBox(
         constraints: BoxConstraints(
-            maxHeight: screenHeight * 0.8,
+            maxHeight: screenHeight * 0.85,
             /* pour la largeur sur tablette */
             //maxWidth: 500,
-            maxWidth: MediaQuery.of(context).size.width * 0.8),
+            maxWidth: MediaQuery.of(context).size.width *
+                (Device.screenType == ScreenType.tablet ? 0.8 : 0.9)),
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -106,11 +108,11 @@ class _PopupQuizState extends State<PopupQuiz> {
               Row(
                 key: TutorielCibles.titre,
                 mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   /*sprite the zarafa en mini */
                   SizedBox(
-                    width: 80,
+                    width: Device.screenType == ScreenType.tablet ? 150 : 80,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 1.0),
                       child: ClipRect(
@@ -119,26 +121,16 @@ class _PopupQuizState extends State<PopupQuiz> {
                           heightFactor: 0.5,
                           child: Image.asset(
                             'assets/parcours_scenarises/calque_assets/zarafa_introduction_enigme.png',
-                            fit: BoxFit.cover,
+                            fit: BoxFit.fill,
                           ),
                         ),
                       ),
                     ),
                   ),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.auto_awesome,
-                                color: AppCouleurs.principale),
-                            const SizedBox(width: 8),
-                          ],
-                        ),
-                        Titre(contenu: widget.titre),
-                      ],
-                    ),
+                    child: Padding(
+                        padding: EdgeInsets.only(left: AppEspacements.petit),
+                        child: Titre(contenu: widget.titre)),
                   ),
                 ],
               ),
@@ -147,21 +139,17 @@ class _PopupQuizState extends State<PopupQuiz> {
               Flexible(
                   child: SingleChildScrollView(
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          QuestionQuiz(
-                            question: widget.question,
-                            key: TutorielCibles.question,
-                          ),
-
-                          const SizedBox(height: 8),
-
-                          QuizGrille(
-                            reponses: widget.reponses,
-                            key: grilleStateKey
-                          ),
-                        ],
-                      )))
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  QuestionQuiz(
+                    question: widget.question,
+                    key: TutorielCibles.question,
+                  ),
+                  SizedBox(
+                      height: Device.screenType == ScreenType.tablet ? 25 : 10),
+                  QuizGrille(reponses: widget.reponses, key: grilleStateKey),
+                ],
+              )))
             ],
           ),
         ),

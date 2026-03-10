@@ -33,11 +33,19 @@ class QuizGrilleState extends State<QuizGrille> {
     });
   }
 
-  static const List<Icon> _choixIcones = [
-    Icon(Icons.square_outlined, color: Colors.white),
-    Icon(Icons.circle_outlined, color: Colors.white),
-    Icon(Icons.star_border, color: Colors.white),
-    Icon(Icons.change_history, color: Colors.white)
+  static final List<Icon> _choixIcones = [
+    Icon(Icons.square_outlined,
+        color: Colors.white,
+        size: Device.screenType == ScreenType.tablet ? 40 : 20),
+    Icon(Icons.circle_outlined,
+        color: Colors.white,
+        size: Device.screenType == ScreenType.tablet ? 40 : 20),
+    Icon(Icons.star_border,
+        color: Colors.white,
+        size: Device.screenType == ScreenType.tablet ? 40 : 20),
+    Icon(Icons.change_history,
+        color: Colors.white,
+        size: Device.screenType == ScreenType.tablet ? 40 : 20)
   ];
 
   void _selectReponse(int index) {
@@ -124,11 +132,15 @@ class QuizGrilleState extends State<QuizGrille> {
                   opacity: 1,
                   duration: const Duration(milliseconds: 400),
                   child: Column(
-                    children: const [
-                      SizedBox(height: 10),
-                      Text("Bravo! 🐒", style: TextStyle(color: Colors.green, fontSize: 18, fontWeight: FontWeight.bold)),
-                      SizedBox(height: 5),
-                      Text("Tu peux revenir au parcours.", textAlign: TextAlign.center),
+                    children: [
+                      const SizedBox(height: 10),
+                      Text("Bravo! 🐒",
+                          style: AppPolices.paragrapheTexte
+                              .copyWith(color: Colors.green)),
+                      const SizedBox(height: 5),
+                      Text("Tu peux revenir au parcours.",
+                          textAlign: TextAlign.center,
+                          style: AppPolices.petitTexte),
                     ],
                   ),
                 )
@@ -139,17 +151,25 @@ class QuizGrilleState extends State<QuizGrille> {
                   child: Column(
                     children: [
                       const SizedBox(height: 10),
-                      Text("Oh non... 🐒", style: TextStyle(color: Colors.red[800], fontSize: 18, fontWeight: FontWeight.bold)),
+                      Text("Oh non... 🐒",
+                          style: AppPolices.paragrapheTexte
+                              .copyWith(color: Colors.red)),
                       const SizedBox(height: 5),
-                      const Text("Tu t'es trompé deux fois... Dommage...", textAlign: TextAlign.center),
+                      Text("Tu t'es trompé deux fois... Dommage...",
+                          textAlign: TextAlign.center,
+                          style: AppPolices.petitTexte),
                     ],
                   ),
                 ),
               Container(
+                padding: EdgeInsetsGeometry.all(16.0),
                 margin: EdgeInsets.symmetric(vertical: 1.h),
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: (selectedIndex != null || quizReussi || nbTentatives >= 2) ? verifierReponse : null,
+                  onPressed:
+                      (selectedIndex != null || quizReussi || nbTentatives >= 2)
+                          ? verifierReponse
+                          : null,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: (quizReussi)
                         ? Colors.green
@@ -171,10 +191,13 @@ class QuizGrilleState extends State<QuizGrille> {
                         : (nbTentatives >= 2)
                             ? "Passer à la suite"
                             : "Valider",
-                    style: AppPolices.petitTexte.copyWith(
-                      color: AppCouleurs.blanc,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: Device.screenType == ScreenType.tablet
+                        ? AppPolices.paragrapheTexteEnGras.copyWith(
+                            color: AppCouleurs.blanc,
+                          )
+                        : AppPolices.petitTexteMisEnAvant.copyWith(
+                            color: AppCouleurs.blanc,
+                          ),
                   ),
                 ),
               )

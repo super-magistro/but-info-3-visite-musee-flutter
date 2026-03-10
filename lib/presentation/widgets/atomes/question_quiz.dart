@@ -3,6 +3,7 @@ import 'package:responsive_sizer/responsive_sizer.dart';
 
 import '../../../utils/text_formatter.dart';
 import '../../styles/couleurs.dart';
+import '../../styles/polices.dart';
 
 /**
  * @brief belle case contenant une question du quiz
@@ -38,6 +39,7 @@ class QuestionQuiz extends StatelessWidget {
         child: TextFormatter.formatterTexte(
           question,
           AppCouleurs.blanc,
+          baseStyle: AppPolices.paragrapheTexte,
         ),
       ),
     );

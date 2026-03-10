@@ -64,6 +64,14 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     _initialiserContenuQuiz();
   }
 
+  void _onFermetureOverlay() async {
+    setState(() {
+      _afficherOverlay = false;
+      _interactionBloquee = false;
+    });
+    await _allerALaSuite();
+  }
+
   Future<void> _initialiserContenuQuiz() async {
     if (_isInitialized) return;
     _isInitialized = true;
@@ -98,7 +106,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
             "Commencer le quiz",
             AppCouleurs.principale,
             Colors.white,
-                () {
+            () {
               conversationCubit.demanderOuvertureQuiz(scenario.quiz);
             },
           ));
@@ -113,7 +121,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     }
   }
 
-  void _allerALaSuite() {
+  Future<void> _allerALaSuite() async {
     _interactionBloquee = false;
     final parcoursCubit = context.read<ParcoursCubit>();
 
@@ -155,7 +163,7 @@ class _PageQuizConversationState extends State<PageQuizConversation> {
     Navigator.pushNamedAndRemoveUntil(
       context,
       '/page_oeuvre_conversation',
-          (route) => false,
+      (route) => false,
     );
   }
 
